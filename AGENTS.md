@@ -89,7 +89,8 @@ scripts/generate-readme-api.mjs   builds README's API reference; holds one usage
 
 - One `<function-name>.test.ts` beside each file, importing through `./index.js`.
 - Cover the edges, not only the happy path: empty, `null`, `NaN`, negative, zero, huge values, unicode and invalid input.
-- Deterministic by construction: fake timers for anything that waits, `Math.random` mocked, an explicit locale and time zone, and no real network or file I/O.
+- Deterministic by construction: fake timers for anything that waits, `Math.random` mocked, an explicit locale, and no real network or file I/O.
+- Every test runs twice, under `TZ=UTC` and `TZ=America/New_York` (the two projects in `vitest.config.ts`), so a test must pass in both — that is what catches date-only strings read as UTC and DST mistakes.
 - Prove a parser of untrusted strings is linear with an input a quadratic regex would never finish (e.g. 200 000 repeated characters), never with a wall-clock bound — the test timeout catches the regression.
 - Check new tests are order-independent: `pnpm vitest run <paths> --sequence.shuffle --sequence.seed=<n>` for a few seeds (Vitest 4 has no `--repeats` flag).
 

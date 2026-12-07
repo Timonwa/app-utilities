@@ -22,11 +22,16 @@ describe("getArraySortedByKey", () => {
     expect(sorted.map((x) => x.t)).toEqual(["item 1", "item 9", "item 10"]);
   });
 
+  // Local constructors, so the month read back is the same in every time zone.
   it("sorts dates chronologically", () => {
     const sorted = getArraySortedByKey(
-      [{ d: new Date("2026-03-01") }, { d: new Date("2026-01-01") }],
+      [
+        { d: new Date(2026, 2, 1) },
+        { d: new Date(2026, 0, 1) },
+        { d: new Date(2026, 1, 1) },
+      ],
       "d",
     );
-    expect(sorted[0]?.d.getMonth()).toBe(0);
+    expect(sorted.map((x) => x.d.getMonth())).toEqual([0, 1, 2]);
   });
 });
