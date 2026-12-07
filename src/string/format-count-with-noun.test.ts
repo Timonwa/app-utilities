@@ -35,12 +35,30 @@ describe("formatCountWithNoun", () => {
   });
 
   it("degrades instead of throwing", () => {
-    expect(formatCountWithNoun(Number.NaN, taskForms, { locale: "en-US" })).toBe(
-      "NaN tasks",
-    );
     expect(formatCountWithNoun(2, taskForms, { locale: "not a locale!!" })).toMatch(
       /^2 tasks$/,
     );
-    expect(formatCountWithNoun(2, null as never, { locale: "en-US" })).toBe("2");
+    expect(formatCountWithNoun(2, null, { locale: "en-US" })).toBe("2");
+    expect(formatCountWithNoun(2, undefined, { locale: "en-US" })).toBe("2");
+  });
+
+  // It used to print "NaN tasks" and "∞ tasks".
+  it("returns an empty string for a count that is not a finite number", () => {
+    expect(formatCountWithNoun(Number.NaN, taskForms, { locale: "en-US" })).toBe("");
+    expect(
+      formatCountWithNoun(Number.POSITIVE_INFINITY, taskForms, { locale: "en-US" }),
+    ).toBe("");
+    expect(formatCountWithNoun(null, taskForms, { locale: "en-US" })).toBe("");
+    expect(formatCountWithNoun(undefined, taskForms, { locale: "en-US" })).toBe("");
+    expect(
+      formatCountWithNoun(Number.NaN, taskForms, {
+        locale: "en-US",
+        includeCount: false,
+      }),
+    ).toBe("");
+  });
+
+  it("reads null options as the defaults", () => {
+    expect(formatCountWithNoun(1, taskForms, null)).toMatch(/^1 task$/);
   });
 });

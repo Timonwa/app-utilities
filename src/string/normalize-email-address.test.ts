@@ -22,8 +22,22 @@ describe("normalizeEmailAddress", () => {
     expect(normalizeEmailAddress("IAN@X.COM")).toBe("ian@x.com");
   });
 
+  it("removes invisible format characters", () => {
+    expect(normalizeEmailAddress("ada\u200B@example.com")).toBe("ada@example.com");
+    expect(normalizeEmailAddress("\uFEFFada@exam\u00ADple.com\u200D")).toBe(
+      "ada@example.com",
+    );
+  });
+
+  it("folds full-width letters and symbols with NFKC", () => {
+    expect(normalizeEmailAddress("Ａｄａ＠Ｅｘａｍｐｌｅ．ｃｏｍ")).toBe(
+      "ada@example.com",
+    );
+  });
+
   it("tolerates empty and null", () => {
     expect(normalizeEmailAddress("")).toBe("");
-    expect(normalizeEmailAddress(null as unknown as string)).toBe("");
+    expect(normalizeEmailAddress(null)).toBe("");
+    expect(normalizeEmailAddress(undefined)).toBe("");
   });
 });

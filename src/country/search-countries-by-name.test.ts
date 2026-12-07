@@ -18,6 +18,12 @@ describe("searchCountriesByName", () => {
     expect(searchCountriesByName("")).not.toBe(COUNTRIES_LIST);
   });
 
+  it("matches the names earlier releases shipped", () => {
+    expect(searchCountriesByName("turkey").map((c) => c.code)).toEqual(["TR"]);
+    expect(searchCountriesByName("türk").map((c) => c.code)).toEqual(["TR"]);
+    expect(searchCountriesByName("czech").map((c) => c.code)).toEqual(["CZ"]);
+  });
+
   it("returns an empty list for no matches", () => {
     expect(searchCountriesByName("atlantis")).toEqual([]);
   });

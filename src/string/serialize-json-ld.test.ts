@@ -10,6 +10,12 @@ describe("serializeJsonLd", () => {
     );
   });
 
+  it("returns what its documented example shows", () => {
+    expect(serializeJsonLd({ name: "</script>" })).toBe(
+      '{"name":"\\u003c/script\\u003e"}',
+    );
+  });
+
   it("escapes ampersands and the line separators", () => {
     expect(serializeJsonLd({ a: "x & y\u2028z\u2029" })).toBe(
       '{"a":"x \\u0026 y\\u2028z\\u2029"}',

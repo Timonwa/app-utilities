@@ -7,23 +7,91 @@ describe("extractSocialUsername", () => {
     expect(extractSocialUsername("www.x.com/timonwa?ref=x")).toBe("timonwa");
     expect(extractSocialUsername("@timonwa")).toBe("timonwa");
     expect(extractSocialUsername("timonwa")).toBe("timonwa");
+    expect(extractSocialUsername("@timonwa.bsky.social")).toBe("timonwa.bsky.social");
   });
 
   it("cuts everything after the handle segment", () => {
     expect(extractSocialUsername("https://x.com/timonwa/status/123")).toBe("timonwa");
     expect(extractSocialUsername("https://instagram.com/timonwa#reels")).toBe("timonwa");
+    expect(extractSocialUsername("timonwa?ref=bio")).toBe("timonwa");
   });
 
   it("handles platforms that put @ in the URL path", () => {
     expect(extractSocialUsername("https://tiktok.com/@timonwa")).toBe("timonwa");
     expect(extractSocialUsername("https://threads.net/@timonwa")).toBe("timonwa");
+    expect(extractSocialUsername("https://www.threads.com/@timonwa/post/abc")).toBe(
+      "timonwa",
+    );
+    expect(extractSocialUsername("https://youtube.com/@timonwa/videos")).toBe("timonwa");
   });
 
   it("trims surrounding whitespace first", () => {
     expect(extractSocialUsername("  @timonwa  ")).toBe("timonwa");
   });
 
-  it("skips LinkedIn's /in/ path prefix", () => {
+  it("skips LinkedIn's /in/ and /company/ prefixes, on any country subdomain", () => {
     expect(extractSocialUsername("https://linkedin.com/in/timonwa")).toBe("timonwa");
+    expect(extractSocialUsername("https://uk.linkedin.com/in/timonwa/")).toBe("timonwa");
+    expect(extractSocialUsername("linkedin.com/company/acme")).toBe("acme");
+    expect(extractSocialUsername("https://linkedin.com/feed/")).toBe("");
+  });
+
+  // Every Bluesky profile used to come back as "profile".
+  it("reads the handle after Bluesky's /profile/", () => {
+    expect(extractSocialUsername("https://bsky.app/profile/timonwa.bsky.social")).toBe(
+      "timonwa.bsky.social",
+    );
+    expect(extractSocialUsername("https://bsky.app/search?q=x")).toBe("");
+  });
+
+  // m.facebook.com and an uppercase scheme used to return the domain.
+  it("reads mobile subdomains and any letter case in the scheme and host", () => {
+    expect(extractSocialUsername("https://m.facebook.com/timonwa")).toBe("timonwa");
+    expect(extractSocialUsername("https://mobile.twitter.com/timonwa")).toBe("timonwa");
+    expect(extractSocialUsername("HTTPS://WWW.INSTAGRAM.COM/timonwa")).toBe("timonwa");
+    expect(extractSocialUsername("http://fb.com/timonwa")).toBe("timonwa");
+  });
+
+  it("reads a Facebook profile.php id", () => {
+    expect(extractSocialUsername("https://facebook.com/profile.php?id=100012345")).toBe(
+      "100012345",
+    );
+  });
+
+  it("reads YouTube's legacy /c/ and /user/ names but not a /channel/ id", () => {
+    expect(extractSocialUsername("https://youtube.com/c/timonwa")).toBe("timonwa");
+    expect(extractSocialUsername("https://m.youtube.com/user/timonwa")).toBe("timonwa");
+    expect(extractSocialUsername("https://youtube.com/channel/UCabc123")).toBe("");
+  });
+
+  it("returns an empty string for a page that names no profile", () => {
+    expect(extractSocialUsername("https://instagram.com/p/Cx1y2z")).toBe("");
+    expect(extractSocialUsername("https://x.com/i/flow/login")).toBe("");
+    expect(extractSocialUsername("https://github.com/")).toBe("");
+    expect(extractSocialUsername("instagram.com")).toBe("");
+  });
+
+  it("reads GitHub users and organizations", () => {
+    expect(extractSocialUsername("github.com/timonwa/app-utilities")).toBe("timonwa");
+    expect(extractSocialUsername("https://github.com/orgs/acme/people")).toBe("acme");
+  });
+
+  // An unknown host used to come back as its own domain.
+  it("returns an empty string for a site it does not know", () => {
+    expect(extractSocialUsername("https://example.com/timonwa")).toBe("");
+    expect(extractSocialUsername("example.com/timonwa")).toBe("");
+    expect(extractSocialUsername("https://instagram.com.evil.example/timonwa")).toBe("");
+    expect(extractSocialUsername("https://exa mple.com/timonwa")).toBe("");
+  });
+
+  it("reads null and undefined as empty instead of throwing", () => {
+    expect(extractSocialUsername(null)).toBe("");
+    expect(extractSocialUsername(undefined)).toBe("");
+    expect(extractSocialUsername("")).toBe("");
+  });
+
+  it("runs in linear time on long input", () => {
+    expect(extractSocialUsername(`${"?".repeat(200_000)}\n`)).toBe("");
+    expect(extractSocialUsername(`x.com/${"a".repeat(200_000)}`)).toHaveLength(200_000);
   });
 });

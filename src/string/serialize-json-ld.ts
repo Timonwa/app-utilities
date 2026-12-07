@@ -14,7 +14,7 @@ const UNICODE_ESCAPES: Readonly<Record<string, string>> = {
  * same data. Throws like `JSON.stringify` on circular data and BigInt; `undefined`
  * serializes as `"null"`.
  *
- * @example serializeJsonLd({ name: "</script>" }) // '{"name":"\u003c/script\u003e"}'
+ * @example serializeJsonLd({ name: "</script>" }) // '{"name":"\\u003c/script\\u003e"}'
  */
 export function serializeJsonLd(data: unknown): string {
   return (JSON.stringify(data) ?? "null").replace(

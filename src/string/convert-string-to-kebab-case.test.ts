@@ -21,6 +21,21 @@ describe("case conversion keeps digits attached to their word", () => {
   it("still splits camelCase humps and acronyms", () => {
     expect(convertStringToKebabCase("api2Key")).toBe("api2-key");
     expect(convertStringToKebabCase("XMLHttpRequest")).toBe("xml-http-request");
+    expect(convertStringToKebabCase("HTMLElement")).toBe("html-element");
+    expect(convertStringToKebabCase("getHTTPResponseCode")).toBe(
+      "get-http-response-code",
+    );
+    expect(convertStringToKebabCase("ABCDef")).toBe("abc-def");
+    expect(convertStringToKebabCase("IDs")).toBe("i-ds");
+  });
+
+  it("runs in linear time on a long run of capitals", () => {
+    const capitals = "A".repeat(200_000);
+    expect(convertStringToKebabCase(capitals)).toBe("a".repeat(200_000));
+    expect(convertStringToSnakeCase(`${capitals}b`)).toBe(`${"a".repeat(199_999)}_ab`);
+    expect(convertStringToUpperSnakeCase(capitals)).toBe(capitals);
+    expect(convertStringToTitleCase(capitals)).toHaveLength(200_000);
+    expect(convertStringToCamelCase(capitals)).toHaveLength(200_000);
   });
 });
 
