@@ -31,4 +31,21 @@ describe("validateNumberRange", () => {
       message: "Quantity must be at least 0",
     });
   });
+
+  it("rejects NaN, infinities and missing values instead of passing them", () => {
+    for (const value of [
+      Number.NaN,
+      Number("abc"),
+      Number.POSITIVE_INFINITY,
+      -Infinity,
+    ]) {
+      expect(validateNumberRange(value, 1, 10), String(value)).toEqual({
+        valid: false,
+        message: "Value must be a number",
+      });
+    }
+    expect(validateNumberRange(null as never, 0, 5, "Quantity").message).toBe(
+      "Quantity must be a number",
+    );
+  });
 });

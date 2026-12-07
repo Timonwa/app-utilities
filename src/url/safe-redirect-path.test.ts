@@ -22,6 +22,12 @@ describe("safeRedirectPath", () => {
     }
   });
 
+  it("takes URLSearchParams.get's null directly and reads it as missing", () => {
+    const searchParams = new URLSearchParams("next=/account");
+    expect(safeRedirectPath(searchParams.get("redirect"), "/fallback")).toBe("/fallback");
+    expect(safeRedirectPath(searchParams.get("next"), "/fallback")).toBe("/account");
+  });
+
   it("rejects percent-encoded backslash and embedded scheme variants", () => {
     expect(safeRedirectPath("/%5Cevil.com", "/fallback")).toBe("/fallback");
     expect(safeRedirectPath("/a%3A/b", "/fallback")).toBe("/fallback");

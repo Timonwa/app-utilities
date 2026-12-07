@@ -24,4 +24,24 @@ describe("one result shape everywhere", () => {
     expect(validateEmail("first.last+tag@sub.example.co.uk").valid).toBe(true);
     expect(validateEmail("o'brien@example.com").valid).toBe(true);
   });
+
+  it("needs a dot inside the domain, not at its edges", () => {
+    expect(validateEmail("a@.com").valid).toBe(false);
+    expect(validateEmail("a@com.").valid).toBe(false);
+    expect(validateEmail("a@b.c").valid).toBe(true);
+    expect(validateEmail("a@b.c.").valid).toBe(true);
+  });
+
+  it("rejects addresses longer than 254 characters", () => {
+    const domain = "@example.com";
+    expect(validateEmail(`${"a".repeat(254 - domain.length)}${domain}`).valid).toBe(true);
+    expect(validateEmail(`${"a".repeat(255 - domain.length)}${domain}`).valid).toBe(
+      false,
+    );
+  });
+
+  it("stays linear on a 200 000-character input that made the old regex backtrack", () => {
+    expect(validateEmail(`a@${".".repeat(200_000)} `).valid).toBe(false);
+    expect(validateEmail(`a@${"a.".repeat(100_000)}`).valid).toBe(false);
+  });
 });

@@ -19,6 +19,7 @@ function listQueryValues(raw: QueryParams[string]): readonly QueryValue[] {
 
 function formatQueryValue(value: QueryValue | null | undefined): string | undefined {
   if (value === null || value === undefined) return undefined;
+  if (typeof value === "number" && !Number.isFinite(value)) return undefined;
   if (value instanceof Date) {
     return Number.isNaN(value.getTime()) ? undefined : value.toISOString();
   }
@@ -26,8 +27,8 @@ function formatQueryValue(value: QueryValue | null | undefined): string | undefi
 }
 
 /**
- * A URL query string from a plain object: `undefined`, `null` and invalid dates skipped,
- * arrays as repeated keys, dates as ISO strings. Encoded by `URLSearchParams`, so a space
+ * A URL query string from a plain object: `undefined`, `null`, `NaN`, infinities and
+ * invalid dates skipped, arrays as repeated keys, dates as ISO strings. Encoded by `URLSearchParams`, so a space
  * is `+`. `prefix: true` adds "?" when non-empty; `omitEmptyStrings: true` drops "" too.
  *
  * @example buildQueryString({ q: "tea cups", page: 2, tag: ["a", "b"], sort: undefined }) // "q=tea+cups&page=2&tag=a&tag=b"

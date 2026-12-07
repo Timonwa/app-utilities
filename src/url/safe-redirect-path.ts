@@ -11,7 +11,10 @@
  * @returns The redirect when safe, otherwise the fallback
  * @example safeRedirectPath("/account", "/") // "/account"
  */
-export function safeRedirectPath(redirect: string | undefined, fallback: string): string {
+export function safeRedirectPath(
+  redirect: string | null | undefined,
+  fallback: string,
+): string {
   if (!redirect) return fallback;
   if (!redirect.startsWith("/")) return fallback;
   if (redirect.startsWith("//") || redirect.startsWith("/\\")) return fallback;

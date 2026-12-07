@@ -8,7 +8,8 @@ export interface ParseCsvToRowsOptions {
  * Rows of string cells from CSV text, per RFC 4180: quoted fields may hold delimiters,
  * line breaks and doubled quotes; any line ending works; a byte-order mark is dropped.
  * Malformed input (an unclosed quote, a stray quote, text after a closing quote) returns
- * `null` rather than a guess. One linear pass, so large files are safe.
+ * `null` rather than a guess. One linear pass, so large files are safe. Throws a TypeError
+ * for an unsafe delimiter.
  *
  * @example parseCsvToRows('name,note\r\nAda,"said ""hi"", left"') // [["name", "note"], ["Ada", 'said "hi", left']]
  */

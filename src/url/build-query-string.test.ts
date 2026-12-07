@@ -23,6 +23,18 @@ describe("buildQueryString", () => {
     ).toBe("from=2026-01-15T00%3A00%3A00.000Z");
   });
 
+  it("skips NaN and infinite numbers, alone or in arrays", () => {
+    expect(
+      buildQueryString({
+        a: Number.NaN,
+        b: Number.POSITIVE_INFINITY,
+        c: Number.NEGATIVE_INFINITY,
+        page: [1, Number.NaN, 2],
+        zero: -0,
+      }),
+    ).toBe("page=1&page=2&zero=0");
+  });
+
   it("keeps empty strings unless asked to omit them", () => {
     expect(buildQueryString({ q: "", page: 1 })).toBe("q=&page=1");
     expect(buildQueryString({ q: "", page: 1 }, { omitEmptyStrings: true })).toBe(

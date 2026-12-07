@@ -11,7 +11,8 @@ export interface GetClientIpFromHeadersOptions {
 
 const IPV4_PATTERN =
   /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
-const IPV6_PATTERN = /^[0-9a-f:]{2,39}(:\d{1,3}(\.\d{1,3}){3})?$/i;
+const IPV6_CHARACTERS = /^[0-9a-f:.]+$/i;
+const IPV4_MAPPED_PATTERN = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/;
 
 const isFetchHeaders = (headers: HeadersLike): headers is FetchHeaders =>
   "get" in headers && typeof headers.get === "function";
@@ -32,15 +33,32 @@ function normalizeIpAddress(candidate: string): string | null {
   ip = ip.split("%")[0] ?? "";
 
   if (IPV4_PATTERN.test(ip)) return ip;
-  const isIpv6 = IPV6_PATTERN.test(ip) && ip.includes(":") && ip.split("::").length <= 2;
-  return isIpv6 ? ip.toLowerCase() : null;
+  if (!ip.includes(":") || !IPV6_CHARACTERS.test(ip)) return null;
+  return canonicalizeIpv6Address(ip);
+}
+
+// The URL parser is a full IPv6 grammar and yields the canonical compressed lowercase form.
+function canonicalizeIpv6Address(ip: string): string | null {
+  let address: string;
+  try {
+    address = new URL(`http://[${ip}]`).hostname.slice(1, -1);
+  } catch {
+    return null;
+  }
+  const mapped = IPV4_MAPPED_PATTERN.exec(address);
+  if (!mapped?.[1] || !mapped[2]) return address;
+  // An IPv4-mapped address is that IPv4 client, so both forms give one rate-limit key.
+  const high = Number.parseInt(mapped[1], 16);
+  const low = Number.parseInt(mapped[2], 16);
+  return [high >> 8, high & 255, low >> 8, low & 255].join(".");
 }
 
 /**
  * The client's IP from request headers, read so a client cannot spoof it: anyone can
  * prepend fake X-Forwarded-For entries, so it counts from the right past your
- * `trustedProxyCount` proxies (1). Too few entries or a non-IP value is `null`. Behind a
- * platform that sets its own client-IP header, pass that header's name as `header`.
+ * `trustedProxyCount` proxies (1). Too few entries or a non-IP value is `null`; IPv6 comes
+ * back canonical and an IPv4-mapped one as IPv4. Behind a platform that sets its own
+ * client-IP header, pass that header's name as `header`.
  *
  * @example getClientIpFromHeaders(request.headers, { trustedProxyCount: 2 }) // "203.0.113.7"
  */

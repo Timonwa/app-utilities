@@ -51,10 +51,10 @@ describe("retryWithBackoff", () => {
     await runWithFakeTimers(
       retryWithBackoff(createTaskFailingTimes(4), {
         attempts: 5,
-        baseDelayMs: 100,
-        maxDelayMs: 400,
+        baseDelayMillis: 100,
+        maxDelayMillis: 400,
         jitter: false,
-        onRetry: (_error, _attempt, delayMs) => delays.push(delayMs),
+        onRetry: (_error, _attempt, delayMillis) => delays.push(delayMillis),
       }),
     );
     expect(delays).toEqual([100, 200, 400, 400]);
@@ -65,8 +65,8 @@ describe("retryWithBackoff", () => {
     await runWithFakeTimers(
       retryWithBackoff(createTaskFailingTimes(2), {
         attempts: 3,
-        baseDelayMs: 100,
-        onRetry: (_error, _attempt, delayMs) => delays.push(delayMs),
+        baseDelayMillis: 100,
+        onRetry: (_error, _attempt, delayMillis) => delays.push(delayMillis),
       }),
     );
     expect(delays).toEqual([50, 100]);
@@ -84,20 +84,20 @@ describe("retryWithBackoff", () => {
 
   it("lets a finite server-given delay win, and ignores an unusable one", async () => {
     const delays: number[] = [];
-    const record = (_error: unknown, _attempt: number, delayMs: number) =>
-      delays.push(delayMs);
+    const record = (_error: unknown, _attempt: number, delayMillis: number) =>
+      delays.push(delayMillis);
     await runWithFakeTimers(
       retryWithBackoff(createTaskFailingTimes(1), {
-        baseDelayMs: 1000,
-        getRetryDelayMs: () => 3000,
+        baseDelayMillis: 1000,
+        getRetryDelayMillis: () => 3000,
         onRetry: record,
       }),
     );
     await runWithFakeTimers(
       retryWithBackoff(createTaskFailingTimes(1), {
-        baseDelayMs: 1000,
+        baseDelayMillis: 1000,
         jitter: false,
-        getRetryDelayMs: () => Number.POSITIVE_INFINITY,
+        getRetryDelayMillis: () => Number.POSITIVE_INFINITY,
         onRetry: record,
       }),
     );

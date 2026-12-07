@@ -45,9 +45,28 @@ describe("getClientIpFromHeaders", () => {
     expect(
       getClientIpFromHeaders(buildHeaders({ "x-forwarded-for": "fe80::1%eth0" })),
     ).toBe("fe80::1");
+  });
+
+  it("canonicalizes IPv6, so one client always gives one key", () => {
     expect(
-      getClientIpFromHeaders(buildHeaders({ "x-forwarded-for": "::ffff:192.0.2.1" })),
-    ).toBe("::ffff:192.0.2.1");
+      getClientIpFromHeaders(buildHeaders({ "x-forwarded-for": "2001:0DB8:0000::0001" })),
+    ).toBe("2001:db8::1");
+    expect(
+      getClientIpFromHeaders(buildHeaders({ "x-forwarded-for": "2001:db8:0:0:0:0:0:1" })),
+    ).toBe("2001:db8::1");
+  });
+
+  it("unmaps an IPv4-mapped IPv6 address to its IPv4 form", () => {
+    for (const value of [
+      "::ffff:192.0.2.1",
+      "::FFFF:c000:0201",
+      "[::ffff:192.0.2.1]:443",
+    ]) {
+      expect(
+        getClientIpFromHeaders(buildHeaders({ "x-forwarded-for": value })),
+        value,
+      ).toBe("192.0.2.1");
+    }
   });
 
   it("rejects values that are not IP addresses", () => {
@@ -58,11 +77,23 @@ describe("getClientIpFromHeaders", () => {
       "1.2.3",
       "<script>",
       "1::2::3",
+      "cafe:face",
+      "a:b",
+      "1:2:3:4:5:6:7:8:9:10:11:12",
+      "::1]x[::2",
+      "::1/path",
+      "1:2:3:4:5:6:7:8:9",
     ]) {
       expect(
         getClientIpFromHeaders(buildHeaders({ "x-forwarded-for": value })),
         value,
       ).toBeNull();
+    }
+  });
+
+  it("stays linear on a 200 000-character header", () => {
+    for (const value of [`${"1".repeat(200_000)}:x`, `${"a:".repeat(100_000)}g`]) {
+      expect(getClientIpFromHeaders({ "x-forwarded-for": value })).toBeNull();
     }
   });
 
