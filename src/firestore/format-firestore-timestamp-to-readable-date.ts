@@ -1,20 +1,31 @@
-import { formatDateToReadableDate } from "../date/format-date-to-readable-date.js";
-import { formatParsedFirestoreTimestamp } from "./_shared.js";
+import { formatDateToReadableDate } from "../date/index.js";
+import { DEFAULT_FIRESTORE_FALLBACK, formatParsedFirestoreTimestamp } from "./_shared.js";
+
+export interface FormatFirestoreTimestampToReadableDateOptions {
+  locale?: string;
+  fallback?: string;
+  timeZone?: string;
+}
 
 /**
- * A localized long date ("January 15, 2024") from any timestamp shape, with a
- * fallback for anything unparseable — the display formatter wire data needs.
+ * A localized long date ("January 15, 2024" in en-US) from any timestamp shape, on
+ * `timeZone`'s calendar or else the runtime's — pass the zone on a server. `locale`
+ * defaults to the runtime's. The `fallback` (`"—"`) is returned for anything that doesn't
+ * parse, an invalid locale or an unknown zone.
  *
- * @example formatFirestoreTimestampToReadableDate({ _seconds: 1705276800 }) // "January 15, 2024"
+ * @example formatFirestoreTimestampToReadableDate({ _seconds: 1705276800 }, { locale: "en-US", timeZone: "UTC" }) // "January 15, 2024"
  */
 export function formatFirestoreTimestampToReadableDate(
   value: unknown,
-  options?: { locale?: string; fallback?: string },
+  options?: FormatFirestoreTimestampToReadableDateOptions,
 ): string {
   return (
     formatParsedFirestoreTimestamp(value, (date) =>
-      formatDateToReadableDate(date, options?.locale),
+      formatDateToReadableDate(date, {
+        locale: options?.locale,
+        timeZone: options?.timeZone,
+      }),
     ) ||
-    (options?.fallback ?? "—")
+    (options?.fallback ?? DEFAULT_FIRESTORE_FALLBACK)
   );
 }

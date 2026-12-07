@@ -25,6 +25,21 @@ describe("formatFirestoreTimestampToRelativeShort", () => {
 
   it("returns the fallback for unparseable input", () => {
     expect(formatFirestoreTimestampToRelativeShort("junk")).toBe("—");
-    expect(formatFirestoreTimestampToRelativeShort(null, "n/a")).toBe("n/a");
+    expect(formatFirestoreTimestampToRelativeShort(null, { fallback: "n/a" })).toBe(
+      "n/a",
+    );
+  });
+
+  it('returns "now" for the current moment', () => {
+    expect(formatFirestoreTimestampToRelativeShort(new Date(2024, 0, 15, 12))).toBe(
+      "now",
+    );
+  });
+
+  // The second argument used to be a bare fallback string.
+  it("takes the fallback from an options object", () => {
+    expect(formatFirestoreTimestampToRelativeShort({}, { fallback: "—never" })).toBe(
+      "—never",
+    );
   });
 });

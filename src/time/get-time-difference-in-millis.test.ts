@@ -10,7 +10,7 @@ describe("getTimeDifferenceInMillis", () => {
     expect(getTimeDifferenceInMillis("14:00:00", "14:00:30")).toBe(30_000);
   });
 
-  it("is signed — a later start gives a negative result", () => {
+  it("returns a signed result, negative for a later start", () => {
     expect(getTimeDifferenceInMillis("16:30", "14:00")).toBe(-9_000_000);
   });
 

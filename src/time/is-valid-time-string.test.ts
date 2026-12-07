@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { isValidTimeString } from "./index.js";
 
-describe("parsing and ranges", () => {
+describe("isValidTimeString", () => {
   it("rejects impossible clock times", () => {
     expect(isValidTimeString("25:00")).toBe(false);
     expect(isValidTimeString("14:30")).toBe(true);
@@ -18,7 +18,7 @@ describe("parsing and ranges", () => {
     expect(isValidTimeString("")).toBe(false);
   });
 
-  it("is false for null and undefined", () => {
+  it("returns false for null and undefined", () => {
     expect(isValidTimeString(null)).toBe(false);
     expect(isValidTimeString(undefined)).toBe(false);
   });

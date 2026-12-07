@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addMinutesToTime } from "./index.js";
 
-describe("clock arithmetic", () => {
+describe("addMinutesToTime", () => {
   it("adds minutes, wrapping midnight", () => {
     expect(addMinutesToTime("14:30", 45)).toBe("15:15");
     expect(addMinutesToTime("23:30", 45)).toBe("00:15");

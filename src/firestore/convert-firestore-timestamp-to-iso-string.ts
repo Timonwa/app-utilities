@@ -1,15 +1,15 @@
-import {
-  convertFirestoreTimestampToDate,
-  type FirestoreTimestampInput,
-} from "./convert-firestore-timestamp-to-date.js";
+import type { FirestoreTimestampInput } from "./convert-firestore-timestamp-to-date.js";
+import { parseFirestoreTimestampToDate } from "./parse-firestore-timestamp-to-date.js";
 
 /**
- * Exact conversion of a Timestamp (live or serialized) to a full ISO 8601 string.
+ * Converts a Timestamp (live or serialized) to a full ISO 8601 string in UTC, to the
+ * millisecond: finer nanoseconds are dropped. `""` for `null` or a value that isn't a valid
+ * timestamp, matching `convertDateToIsoString`.
  *
- * @example convertFirestoreTimestampToISOString({ seconds: 1705276800, nanoseconds: 0 }) // "2024-01-15T00:00:00.000Z"
+ * @example convertFirestoreTimestampToIsoString({ seconds: 1705276800, nanoseconds: 0 }) // "2024-01-15T00:00:00.000Z"
  */
-export function convertFirestoreTimestampToISOString(
-  timestamp: FirestoreTimestampInput,
+export function convertFirestoreTimestampToIsoString(
+  timestamp: FirestoreTimestampInput | null | undefined,
 ): string {
-  return convertFirestoreTimestampToDate(timestamp).toISOString();
+  return parseFirestoreTimestampToDate(timestamp)?.toISOString() ?? "";
 }

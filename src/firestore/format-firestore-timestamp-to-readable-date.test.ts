@@ -8,10 +8,10 @@ import {
   formatFirestoreTimestampToRelative,
   formatFirestoreTimestampToRelativeShort,
   formatFirestoreTimestampToShortDate,
-  getTimeFromFirestoreTimestamp,
+  formatFirestoreTimestampToTime,
 } from "./index.js";
 
-describe("format family", () => {
+describe("formatFirestoreTimestampToReadableDate", () => {
   const wire = { _seconds: SECONDS, _nanoseconds: 0 };
   it("formats readable, short, iso, ordinal, and time from wire shapes", () => {
     expect(formatFirestoreTimestampToReadableDate(wire)).toContain("January");
@@ -21,19 +21,21 @@ describe("format family", () => {
     );
     expect(formatFirestoreTimestampToIsoDate(new Date(2024, 0, 15))).toBe("2024-01-15");
     expect(formatFirestoreTimestampToOrdinalDate(wire)).toContain("Jan");
-    expect(getTimeFromFirestoreTimestamp(new Date(2024, 0, 15, 15, 30, 45))).toBe(
+    expect(formatFirestoreTimestampToTime(new Date(2024, 0, 15, 15, 30, 45))).toBe(
       "15:30:45",
     );
   });
-  it("every formatter degrades to its fallback instead of throwing", () => {
+  it("degrades every formatter to its fallback instead of throwing", () => {
     expect(formatFirestoreTimestampToReadableDate("junk")).toBe("—");
     expect(formatFirestoreTimestampToRelative(null, { fallback: "n/a" })).toBe("n/a");
-    expect(formatFirestoreTimestampToIsoDate(undefined, "never")).toBe("never");
-    expect(getTimeFromFirestoreTimestamp({}, "--:--")).toBe("--:--");
+    expect(formatFirestoreTimestampToIsoDate(undefined, { fallback: "never" })).toBe(
+      "never",
+    );
+    expect(formatFirestoreTimestampToTime({}, { fallback: "--:--" })).toBe("--:--");
   });
 
   // These used to parse to an Invalid Date and throw or print "NaN-NaN-NaN", "in NaNy".
-  it("every formatter degrades to its fallback for out-of-range and non-finite input", () => {
+  it("degrades every formatter to its fallback for out-of-range and non-finite input", () => {
     for (const value of INVALID_TIMESTAMP_INPUTS) {
       expect(formatFirestoreTimestampToReadableDate(value)).toBe("—");
       expect(formatFirestoreTimestampToReadableDateTime(value)).toBe("—");
@@ -42,7 +44,7 @@ describe("format family", () => {
       expect(formatFirestoreTimestampToOrdinalDate(value)).toBe("—");
       expect(formatFirestoreTimestampToRelative(value, { locale: "en" })).toBe("—");
       expect(formatFirestoreTimestampToRelativeShort(value)).toBe("—");
-      expect(getTimeFromFirestoreTimestamp(value)).toBe("—");
+      expect(formatFirestoreTimestampToTime(value)).toBe("—");
     }
   });
 
@@ -58,5 +60,33 @@ describe("format family", () => {
     expect(
       formatFirestoreTimestampToReadableDate(new Date(2024, 0, 15), { locale: "fr" }),
     ).toBe("15 janvier 2024");
+  });
+
+  describe("with a timeZone", () => {
+    const wire = { _seconds: SECONDS + 20 * 3600 };
+
+    it("formats on the given zone's calendar", () => {
+      expect(
+        formatFirestoreTimestampToReadableDate(wire, {
+          locale: "en-US",
+          timeZone: "Asia/Tokyo",
+        }),
+      ).toBe("January 16, 2024");
+      expect(
+        formatFirestoreTimestampToReadableDate(wire, {
+          locale: "en-US",
+          timeZone: "UTC",
+        }),
+      ).toBe("January 15, 2024");
+    });
+
+    it("returns the fallback for an unknown zone instead of throwing", () => {
+      expect(
+        formatFirestoreTimestampToReadableDate(wire, {
+          timeZone: "Not/AZone",
+          fallback: "n/a",
+        }),
+      ).toBe("n/a");
+    });
   });
 });

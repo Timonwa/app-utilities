@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeTimestampLike, SECONDS } from "./_test-helpers.js";
+import { MILLIS, makeTimestampLike, SECONDS } from "./_test-helpers.js";
 import { isFirestoreTimestamp } from "./index.js";
 
 describe("isFirestoreTimestamp", () => {
@@ -11,7 +11,7 @@ describe("isFirestoreTimestamp", () => {
   });
   it("rejects null, dates, and part-shaped objects", () => {
     expect(isFirestoreTimestamp(null)).toBe(false);
-    expect(isFirestoreTimestamp(new Date())).toBe(false);
+    expect(isFirestoreTimestamp(new Date(MILLIS))).toBe(false);
     expect(isFirestoreTimestamp({ seconds: 1, nanoseconds: 0 })).toBe(false);
   });
 });

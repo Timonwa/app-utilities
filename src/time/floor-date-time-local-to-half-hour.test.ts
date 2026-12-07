@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { floorDateTimeLocalToHalfHour, floorDateTimeLocalToHour } from "./index.js";
+import { floorDateTimeLocalToHalfHour } from "./index.js";
 
-describe("datetime-local flooring", () => {
-  it("floors to hour and half-hour", () => {
-    expect(floorDateTimeLocalToHour("2026-09-23T10:42")).toBe("2026-09-23T10:00");
+describe("floorDateTimeLocalToHalfHour", () => {
+  it("floors to the preceding half-hour", () => {
     expect(floorDateTimeLocalToHalfHour("2026-09-23T10:42")).toBe("2026-09-23T10:30");
     expect(floorDateTimeLocalToHalfHour("2026-09-23T10:12")).toBe("2026-09-23T10:00");
   });
@@ -11,11 +10,24 @@ describe("datetime-local flooring", () => {
   it("leaves values already on the boundary alone", () => {
     expect(floorDateTimeLocalToHalfHour("2026-09-23T10:30")).toBe("2026-09-23T10:30");
     expect(floorDateTimeLocalToHalfHour("2026-09-23T10:00")).toBe("2026-09-23T10:00");
-    expect(floorDateTimeLocalToHour("2026-09-23T10:00")).toBe("2026-09-23T10:00");
   });
 
-  it("returns empty for empty input", () => {
-    expect(floorDateTimeLocalToHalfHour("")).toBe("");
-    expect(floorDateTimeLocalToHour("")).toBe("");
+  // Used to slice any string, so "garbage" came back as "garbage00".
+  it("returns an empty string for anything that isn't exactly YYYY-MM-DDTHH:mm", () => {
+    for (const value of [
+      "",
+      "garbage",
+      "2026-09-23",
+      "2026-09-23T10:42:30",
+      "2024-02-30T10:42",
+      "2026-09-23T25:00",
+    ]) {
+      expect(floorDateTimeLocalToHalfHour(value)).toBe("");
+    }
+  });
+
+  it("returns an empty string for null and undefined", () => {
+    expect(floorDateTimeLocalToHalfHour(null)).toBe("");
+    expect(floorDateTimeLocalToHalfHour(undefined)).toBe("");
   });
 });

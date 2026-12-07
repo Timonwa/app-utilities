@@ -1,7 +1,7 @@
 import { formatDateToDateTimeLocal } from "../date/index.js";
 import { parseFirestoreTimestampToDate } from "./parse-firestore-timestamp-to-date.js";
 
-export interface ConvertFirestoreTimestampToDateTimeLocalOptions {
+export interface FormatFirestoreTimestampToDateTimeLocalOptions {
   timeZone?: string;
 }
 
@@ -11,11 +11,11 @@ export interface ConvertFirestoreTimestampToDateTimeLocalOptions {
  * clock. Without `timeZone` it uses the runtime's zone, so a server and a browser can disagree;
  * pass the zone when rendering on the server. `""` for anything unparseable or an unknown zone.
  *
- * @example convertFirestoreTimestampToDateTimeLocal({ _seconds: 1789459200 }, { timeZone: "Africa/Lagos" }) // "2026-09-15T09:00"
+ * @example formatFirestoreTimestampToDateTimeLocal({ _seconds: 1789459200 }, { timeZone: "Africa/Lagos" }) // "2026-09-15T09:00"
  */
-export function convertFirestoreTimestampToDateTimeLocal(
+export function formatFirestoreTimestampToDateTimeLocal(
   value: unknown,
-  options?: ConvertFirestoreTimestampToDateTimeLocalOptions,
+  options?: FormatFirestoreTimestampToDateTimeLocalOptions,
 ): string {
   const date = parseFirestoreTimestampToDate(value);
   if (!date) return "";

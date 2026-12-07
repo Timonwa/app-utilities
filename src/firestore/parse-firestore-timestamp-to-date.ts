@@ -1,13 +1,15 @@
+import { readIsoInstantString } from "../date/_shared.js";
+
 // The largest distance from the epoch a Date can hold, in either direction.
 const MAX_DATE_MILLIS = 8.64e15;
 const NANOSECONDS_PER_SECOND = 1_000_000_000;
 
 /**
- * Best-effort parse of any Firestore timestamp representation into a new JS Date: a Timestamp
- * instance or `{ seconds, nanoseconds }`, the `{ _seconds, _nanoseconds }` REST shape, a valid
- * Date (copied) or unix milliseconds. Returns `null` for anything else — non-finite seconds,
- * nanoseconds outside `[0, 1e9)`, a moment outside the Date range, an Invalid Date — and never
- * guesses. No Firebase dependency: the shapes are duck-typed.
+ * Parses any Firestore timestamp representation into a new Date: a Timestamp or
+ * `{ seconds, nanoseconds }`, the `{ _seconds, _nanoseconds }` REST shape, a valid Date
+ * (copied), unix milliseconds, or an ISO date-time with a Z or offset. `null` for anything
+ * else — a bare date or offset-free string, non-finite seconds, nanoseconds outside
+ * `[0, 1e9)`, a moment outside the Date range — so it never guesses.
  *
  * @example parseFirestoreTimestampToDate({ _seconds: 1705276800, _nanoseconds: 0 })?.toISOString() // "2024-01-15T00:00:00.000Z"
  */
@@ -15,6 +17,7 @@ export function parseFirestoreTimestampToDate(value: unknown): Date | null {
   if (value == null) return null;
   if (value instanceof Date) return createDateInRange(value.getTime());
   if (typeof value === "number") return createDateInRange(value);
+  if (typeof value === "string") return readIsoInstantString(value);
   if (typeof value !== "object") return null;
 
   const seconds =

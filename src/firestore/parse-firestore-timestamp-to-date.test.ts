@@ -56,11 +56,37 @@ describe("parseFirestoreTimestampToDate", () => {
       })?.getTime(),
     ).toBe(MILLIS + 999);
   });
-  it("never guesses: null, undefined, strings, NaN, and shapeless objects parse to null", () => {
+  it("returns null for null, undefined, NaN and shapeless objects", () => {
     expect(parseFirestoreTimestampToDate(null)).toBeNull();
     expect(parseFirestoreTimestampToDate(undefined)).toBeNull();
-    expect(parseFirestoreTimestampToDate("2024-01-15")).toBeNull();
     expect(parseFirestoreTimestampToDate(Number.NaN)).toBeNull();
     expect(parseFirestoreTimestampToDate({ sec: SECONDS })).toBeNull();
+  });
+
+  // Strings used to be rejected outright, though APIs send timestamps as ISO date-times.
+  it("parses an ISO date-time with a Z or an offset to that instant", () => {
+    expect(parseFirestoreTimestampToDate("2024-01-15T00:00:00Z")?.getTime()).toBe(MILLIS);
+    expect(parseFirestoreTimestampToDate("2024-01-15T00:00:00.000Z")?.getTime()).toBe(
+      MILLIS,
+    );
+    expect(parseFirestoreTimestampToDate("2024-01-15T01:00:00+01:00")?.getTime()).toBe(
+      MILLIS,
+    );
+    expect(parseFirestoreTimestampToDate("2024-01-14T19:00:00-05:00")?.getTime()).toBe(
+      MILLIS,
+    );
+  });
+
+  it("returns null for a date-only string, one with no offset, or a non-ISO one", () => {
+    for (const value of [
+      "2024-01-15",
+      "2024-01-15T00:00:00",
+      "2024-02-31T00:00:00Z",
+      "Mon, 15 Jan 2024 00:00:00 GMT",
+      "soon",
+      "",
+    ]) {
+      expect(parseFirestoreTimestampToDate(value)).toBeNull();
+    }
   });
 });

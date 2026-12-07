@@ -5,11 +5,14 @@ import {
   isValidFirestoreTimestampInput,
 } from "./index.js";
 
-describe("serialized creators", () => {
-  it("now() is a valid parser input", () => {
+describe("createSerializedFirestoreTimestampNow", () => {
+  it("returns a shape the parser reads", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(MILLIS));
     expect(isValidFirestoreTimestampInput(createSerializedFirestoreTimestampNow())).toBe(
       true,
     );
+    vi.useRealTimers();
   });
 
   it("snapshots the frozen clock exactly", () => {

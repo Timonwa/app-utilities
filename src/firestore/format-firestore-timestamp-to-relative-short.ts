@@ -1,15 +1,23 @@
-import { formatDateToRelativeShort } from "../date/format-date-to-relative-short.js";
-import { formatParsedFirestoreTimestamp } from "./_shared.js";
+import { formatDateToRelativeShort } from "../date/index.js";
+import { DEFAULT_FIRESTORE_FALLBACK, formatParsedFirestoreTimestamp } from "./_shared.js";
+
+export interface FormatFirestoreTimestampToRelativeShortOptions {
+  fallback?: string;
+}
 
 /**
- * Compact relative time for tight UI ("5m ago", "in 3d") from any timestamp
- * shape, with a fallback for anything unparseable.
+ * Compact relative time for tight UI ("5m ago", "in 3d", "now") from any timestamp shape;
+ * English only, like `formatDateToRelativeShort`. The `fallback` (`"—"`) is returned for
+ * anything that doesn't parse.
  *
- * @example formatFirestoreTimestampToRelativeShort(doc.createdAt) // "5m ago"
+ * @example formatFirestoreTimestampToRelativeShort({ seconds: Math.floor(Date.now() / 1000) - 300 }) // "5m ago"
  */
 export function formatFirestoreTimestampToRelativeShort(
   value: unknown,
-  fallback = "—",
+  options?: FormatFirestoreTimestampToRelativeShortOptions,
 ): string {
-  return formatParsedFirestoreTimestamp(value, formatDateToRelativeShort) || fallback;
+  return (
+    formatParsedFirestoreTimestamp(value, formatDateToRelativeShort) ||
+    (options?.fallback ?? DEFAULT_FIRESTORE_FALLBACK)
+  );
 }

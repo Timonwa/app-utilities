@@ -3,7 +3,7 @@ import { createSerializedFirestoreTimestampFromMillis } from "./create-serialize
 /**
  * The `{ seconds, nanoseconds }` wire shape for the current moment.
  *
- * @example createSerializedFirestoreTimestampNow() // { seconds: 1705276800, nanoseconds: 0 }
+ * @example createSerializedFirestoreTimestampNow() // { seconds: 1796639400, nanoseconds: 0 }
  */
 export function createSerializedFirestoreTimestampNow(): {
   seconds: number;

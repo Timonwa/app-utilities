@@ -14,4 +14,26 @@ describe("floorDateTimeLocalToHour", () => {
   it("returns an empty string for empty input", () => {
     expect(floorDateTimeLocalToHour("")).toBe("");
   });
+
+  // Used to slice any string, so "garbage" came back as "garbage:00".
+  it("returns an empty string for anything that isn't exactly YYYY-MM-DDTHH:mm", () => {
+    for (const value of [
+      "garbage",
+      "2026-09-23",
+      "2026-09-23T10",
+      "2026-09-23T10:42:30",
+      "2026-09-23 10:42",
+      "2026-13-01T10:42",
+      "2026-02-30T10:42",
+      "2026-09-23T24:00",
+      "2026-09-23T10:60",
+    ]) {
+      expect(floorDateTimeLocalToHour(value)).toBe("");
+    }
+  });
+
+  it("returns an empty string for null and undefined", () => {
+    expect(floorDateTimeLocalToHour(null)).toBe("");
+    expect(floorDateTimeLocalToHour(undefined)).toBe("");
+  });
 });

@@ -1,16 +1,26 @@
-import { formatDateToIsoDate } from "../date/format-date-to-iso-date.js";
-import { formatParsedFirestoreTimestamp } from "./_shared.js";
+import { formatDateToIsoDate } from "../date/index.js";
+import { DEFAULT_FIRESTORE_FALLBACK, formatParsedFirestoreTimestamp } from "./_shared.js";
+
+export interface FormatFirestoreTimestampToIsoDateOptions {
+  fallback?: string;
+  timeZone?: string;
+}
 
 /**
- * The LOCAL calendar date of any timestamp shape as YYYY-MM-DD — not the UTC
- * date, which is a different day for part of every timezone's evening or
- * morning. Returns the fallback for anything unparseable.
+ * The calendar date of any timestamp shape as YYYY-MM-DD, in `timeZone` or else the
+ * runtime's zone — never the UTC date by accident, so pass the zone on a server. The
+ * `fallback` (`"—"`) is returned for anything that doesn't parse or an unknown zone.
  *
- * @example formatFirestoreTimestampToIsoDate({ _seconds: 1705276800 }) // "2024-01-15"
+ * @example formatFirestoreTimestampToIsoDate({ _seconds: 1705276800 }, { timeZone: "America/New_York" }) // "2024-01-14"
  */
 export function formatFirestoreTimestampToIsoDate(
   value: unknown,
-  fallback = "—",
+  options?: FormatFirestoreTimestampToIsoDateOptions,
 ): string {
-  return formatParsedFirestoreTimestamp(value, formatDateToIsoDate) || fallback;
+  return (
+    formatParsedFirestoreTimestamp(value, (date) =>
+      formatDateToIsoDate(date, { timeZone: options?.timeZone }),
+    ) ||
+    (options?.fallback ?? DEFAULT_FIRESTORE_FALLBACK)
+  );
 }

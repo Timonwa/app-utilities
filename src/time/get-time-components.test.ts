@@ -17,4 +17,11 @@ describe("getTimeComponents", () => {
       seconds: 0,
     });
   });
+
+  // `null.getHours()` used to throw, and an Invalid Date gave NaN components.
+  it("returns null for an Invalid Date, null and undefined", () => {
+    expect(getTimeComponents(new Date(Number.NaN))).toBeNull();
+    expect(getTimeComponents(null)).toBeNull();
+    expect(getTimeComponents(undefined)).toBeNull();
+  });
 });

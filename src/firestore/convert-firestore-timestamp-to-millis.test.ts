@@ -22,4 +22,31 @@ describe("convertFirestoreTimestampToMillis", () => {
   it("handles the epoch as zero", () => {
     expect(convertFirestoreTimestampToMillis({ seconds: 0, nanoseconds: 0 })).toBe(0);
   });
+
+  describe("precision and invalid input", () => {
+    it("truncates sub-millisecond precision by flooring", () => {
+      expect(
+        convertFirestoreTimestampToMillis({ seconds: 0, nanoseconds: 999_999 }),
+      ).toBe(0);
+      expect(
+        convertFirestoreTimestampToMillis({ seconds: 0, nanoseconds: 1_999_999 }),
+      ).toBe(1);
+      expect(
+        convertFirestoreTimestampToMillis({ seconds: -1, nanoseconds: 500_000_000 }),
+      ).toBe(-500);
+    });
+
+    it("returns NaN for null and values that aren't valid timestamps", () => {
+      const invalid: unknown[] = [
+        null,
+        undefined,
+        { seconds: Number.POSITIVE_INFINITY },
+        {},
+      ];
+      for (const value of invalid) {
+        // @ts-expect-error -- untyped callers can pass anything
+        expect(convertFirestoreTimestampToMillis(value)).toBeNaN();
+      }
+    });
+  });
 });

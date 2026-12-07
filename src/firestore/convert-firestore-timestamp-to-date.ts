@@ -8,15 +8,15 @@ export type FirestoreTimestampInput =
   | { seconds: number; nanoseconds: number; toDate: () => Date; toMillis: () => number };
 
 /**
- * Exact conversion of a Timestamp (live or serialized) to a JS Date — the typed
- * counterpart of `parseFirestoreTimestampToDate`, for values already known to be
- * timestamps. For `unknown` input, parse instead.
+ * Converts a Timestamp (live or serialized) to a new Date — the typed counterpart of
+ * `parseFirestoreTimestampToDate`, for values already known to be timestamps. Nanoseconds
+ * are floored to the millisecond. Invalid Date for `null` or a value that isn't a valid
+ * timestamp (`NaN` seconds, say); for `unknown` input, parse instead.
  *
- * @example convertFirestoreTimestampToDate({ seconds: 1705276800, nanoseconds: 0 }) // Date
+ * @example convertFirestoreTimestampToDate({ seconds: 1705276800, nanoseconds: 0 }).toISOString() // "2024-01-15T00:00:00.000Z"
  */
 export function convertFirestoreTimestampToDate(
-  timestamp: FirestoreTimestampInput,
+  timestamp: FirestoreTimestampInput | null | undefined,
 ): Date {
-  // A typed input can still hold NaN seconds; keep returning the Invalid Date it always did.
   return parseFirestoreTimestampToDate(timestamp) ?? new Date(Number.NaN);
 }

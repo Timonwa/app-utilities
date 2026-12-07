@@ -6,7 +6,7 @@ import {
   parseFirestoreTimestampToDate,
 } from "./index.js";
 
-describe("serialized creators", () => {
+describe("createSerializedFirestoreTimestampFromMillis", () => {
   it("round-trips through the parser, preserving sub-second precision", () => {
     const shape = createSerializedFirestoreTimestampFromMillis(MILLIS + 500);
     expect(shape).toEqual({ seconds: SECONDS, nanoseconds: 500_000_000 });

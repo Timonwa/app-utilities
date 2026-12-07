@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { INVALID_TIMESTAMP_INPUTS, MILLIS, makeTimestampLike } from "./_test-helpers.js";
 import { isValidFirestoreTimestampInput } from "./index.js";
 
-describe("guards", () => {
-  it("isValidFirestoreTimestampInput mirrors the parser", () => {
+describe("isValidFirestoreTimestampInput", () => {
+  it("mirrors the parser", () => {
     expect(isValidFirestoreTimestampInput(MILLIS)).toBe(true);
     expect(isValidFirestoreTimestampInput("soon")).toBe(false);
   });
