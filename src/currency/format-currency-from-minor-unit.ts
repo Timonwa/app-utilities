@@ -1,28 +1,30 @@
+import { createNumberFormat } from "../number/_shared.js";
+import { isNumber } from "../number/is-number.js";
 import { getCurrencyFractionDigits } from "./get-currency-fraction-digits.js";
 
+export interface FormatCurrencyFromMinorUnitOptions {
+  locale?: string;
+}
+
 /**
- * Formats an amount held in minor units (kobo, cents) as a localized currency string.
- * The divisor comes from the currency itself, so JPY (no minor unit) and KWD (three
- * digits) format correctly, not just two-decimal currencies.
- *
- * Storing money in minor units and formatting at the edge is the pattern this exists
- * for; if you hold main units already, use Intl directly or `formatCompactCurrencyAmount`.
+ * Formats an amount held in minor units (kobo, cents) as a localized currency string,
+ * dividing by the currency's ISO 4217 minor units and showing Intl's display digits, so
+ * 12345 HUF fillér shows as 123 forints. Returns `""` for a missing or non-finite amount
+ * and the bare amount for an unknown currency; an invalid locale falls back to the
+ * runtime's.
  *
  * @example formatCurrencyFromMinorUnit(123450, "NGN", { locale: "en-NG" }) // "₦1,234.50"
  * @example formatCurrencyFromMinorUnit(500, "JPY", { locale: "ja-JP" }) // "￥500"
  */
 export function formatCurrencyFromMinorUnit(
-  minorUnitAmount: number | bigint,
+  minorUnitAmount: number | bigint | null | undefined,
   currency: string,
-  options: { locale?: string } = {},
+  options?: FormatCurrencyFromMinorUnitOptions | null,
 ): string {
-  try {
-    const divisor = 10 ** getCurrencyFractionDigits(currency);
-    return new Intl.NumberFormat(options.locale, {
-      style: "currency",
-      currency,
-    }).format(Number(minorUnitAmount) / divisor);
-  } catch {
-    return String(minorUnitAmount);
-  }
+  const amount =
+    typeof minorUnitAmount === "bigint" ? Number(minorUnitAmount) : minorUnitAmount;
+  if (!isNumber(amount)) return "";
+  const formatter = createNumberFormat(options?.locale, { style: "currency", currency });
+  if (!formatter) return String(minorUnitAmount);
+  return formatter.format(amount / 10 ** getCurrencyFractionDigits(currency));
 }

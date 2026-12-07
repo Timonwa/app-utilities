@@ -15,9 +15,18 @@ describe("isValidCurrencyString", () => {
   it("rejects unparseable strings", () => {
     expect(isValidCurrencyString("free")).toBe(false);
     expect(isValidCurrencyString("")).toBe(false);
+    expect(isValidCurrencyString(null)).toBe(false);
+  });
+
+  // Inherited from parseCurrencyString, which no longer guesses.
+  it("rejects ambiguous strings", () => {
+    expect(isValidCurrencyString("1,5")).toBe(false);
+    expect(isValidCurrencyString("5 apples 3")).toBe(false);
+    expect(isValidCurrencyString("1.23,45")).toBe(false);
   });
 
   it("rejects negative amounts", () => {
     expect(isValidCurrencyString("-5.00")).toBe(false);
+    expect(isValidCurrencyString("(5.00)")).toBe(false);
   });
 });

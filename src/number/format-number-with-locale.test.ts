@@ -18,3 +18,23 @@ describe("formatNumberWithLocale", () => {
     expect(formatNumberWithLocale("12" as unknown as number)).toBe("");
   });
 });
+
+describe("formatNumberWithLocale guards", () => {
+  it("returns an empty string for missing and non-finite values", () => {
+    expect(formatNumberWithLocale(null)).toBe("");
+    expect(formatNumberWithLocale(undefined)).toBe("");
+    expect(formatNumberWithLocale(Number.NaN, "en-US")).toBe("");
+    expect(formatNumberWithLocale(Number.POSITIVE_INFINITY, "en-US")).toBe("");
+    expect(formatNumberWithLocale(Number.NEGATIVE_INFINITY, "en-US")).toBe("");
+  });
+
+  it("falls back to the runtime locale for an invalid one", () => {
+    expect(formatNumberWithLocale(1234.5, "en_US")).toBe(
+      new Intl.NumberFormat().format(1234.5),
+    );
+  });
+
+  it("returns an empty string for options Intl rejects", () => {
+    expect(formatNumberWithLocale(1.5, "en-US", { maximumFractionDigits: 101 })).toBe("");
+  });
+});

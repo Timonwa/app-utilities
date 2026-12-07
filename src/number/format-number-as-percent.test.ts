@@ -25,3 +25,18 @@ describe("formatNumberAsPercent", () => {
     expect(formatNumberAsPercent("0.5" as unknown as number)).toBe("");
   });
 });
+
+describe("formatNumberAsPercent guards", () => {
+  it("returns an empty string for missing and non-finite values", () => {
+    expect(formatNumberAsPercent(null)).toBe("");
+    expect(formatNumberAsPercent(undefined)).toBe("");
+    expect(formatNumberAsPercent(Number.NaN)).toBe("");
+    expect(formatNumberAsPercent(Number.POSITIVE_INFINITY)).toBe("");
+    expect(formatNumberAsPercent(Number.NEGATIVE_INFINITY)).toBe("");
+  });
+
+  it("clamps out-of-range decimals instead of throwing", () => {
+    expect(formatNumberAsPercent(0.5, 101)).toBe(`${(50).toFixed(100)}%`);
+    expect(formatNumberAsPercent(0.5, -1)).toBe("50%");
+  });
+});

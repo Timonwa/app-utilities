@@ -20,3 +20,18 @@ describe("formatNumberWithCommas", () => {
     expect(formatNumberWithCommas(-9876.5, 1)).toBe("-9,876.5");
   });
 });
+
+describe("formatNumberWithCommas guards", () => {
+  it("returns an empty string for missing and non-finite values", () => {
+    expect(formatNumberWithCommas(null)).toBe("");
+    expect(formatNumberWithCommas(undefined)).toBe("");
+    expect(formatNumberWithCommas(Number.NaN)).toBe("");
+    expect(formatNumberWithCommas(Number.POSITIVE_INFINITY)).toBe("");
+    expect(formatNumberWithCommas(Number.NEGATIVE_INFINITY)).toBe("");
+  });
+
+  it("clamps out-of-range decimals instead of throwing", () => {
+    expect(formatNumberWithCommas(1234.5, 101)).toBe(`1,234.5${"0".repeat(99)}`);
+    expect(formatNumberWithCommas(1234.5, -1)).toBe("1,235");
+  });
+});

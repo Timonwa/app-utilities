@@ -17,3 +17,23 @@ describe("formatCompactCurrencyAmount", () => {
     expect(formatCompactCurrencyAmount(1500, "NOPE", { locale: "en-US" })).toBe("1500");
   });
 });
+
+describe("formatCompactCurrencyAmount guards", () => {
+  it("returns an empty string for missing and non-finite amounts", () => {
+    expect(formatCompactCurrencyAmount(null, "USD", { locale: "en-US" })).toBe("");
+    expect(formatCompactCurrencyAmount(undefined, "USD", { locale: "en-US" })).toBe("");
+    expect(formatCompactCurrencyAmount(Number.NaN, "USD", { locale: "en-US" })).toBe("");
+    expect(
+      formatCompactCurrencyAmount(Number.POSITIVE_INFINITY, "USD", { locale: "en-US" }),
+    ).toBe("");
+    expect(
+      formatCompactCurrencyAmount(Number.NEGATIVE_INFINITY, "USD", { locale: "en-US" }),
+    ).toBe("");
+  });
+
+  it("falls back to the runtime locale for an invalid one", () => {
+    expect(formatCompactCurrencyAmount(2300, "USD", { locale: "en_US" })).toBe(
+      formatCompactCurrencyAmount(2300, "USD"),
+    );
+  });
+});

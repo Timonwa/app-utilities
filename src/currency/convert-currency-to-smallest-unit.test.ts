@@ -25,3 +25,25 @@ describe("convertCurrencyToSmallestUnit", () => {
     expect(convertCurrencyToMainUnit(convertCurrencyToSmallestUnit(12.5))).toBe(12.5);
   });
 });
+
+describe("convertCurrencyToSmallestUnit with ISO 4217 minor units", () => {
+  // Intl's display digits are 0 for these, which made the result 100× too small.
+  it("multiplies by the ISO minor unit, not Intl's display digits", () => {
+    expect(convertCurrencyToSmallestUnit(1000, "HUF")).toBe(100_000);
+    expect(convertCurrencyToSmallestUnit(1000, "IDR")).toBe(100_000);
+    expect(convertCurrencyToSmallestUnit(1000, "IQD")).toBe(1_000_000);
+    expect(convertCurrencyToSmallestUnit(1000, "huf")).toBe(100_000);
+    expect(convertCurrencyToSmallestUnit(1000, "USD")).toBe(100_000);
+    expect(convertCurrencyToSmallestUnit(1000, "JPY")).toBe(1000);
+    expect(convertCurrencyToSmallestUnit(1, "KWD")).toBe(1000);
+    expect(convertCurrencyToSmallestUnit(1, "NOPE")).toBe(100);
+  });
+
+  // 1.005 * 100 is 100.49999999999999 in floating point.
+  it("rounds half away from zero on the decimal value", () => {
+    expect(convertCurrencyToSmallestUnit(1.005)).toBe(101);
+    expect(convertCurrencyToSmallestUnit(4.305)).toBe(431);
+    expect(convertCurrencyToSmallestUnit(-0.005)).toBe(-1);
+    expect(convertCurrencyToSmallestUnit(-0.004)).toBe(0);
+  });
+});

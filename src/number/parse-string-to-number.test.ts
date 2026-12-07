@@ -20,3 +20,36 @@ describe("parseStringToNumber", () => {
     expect(parseStringToNumber("Infinity")).toBeNull();
   });
 });
+
+describe("parseStringToNumber decimal grammar", () => {
+  // Number() reads all three as integers in base 16, 2 and 8.
+  it("rejects hex, binary and octal literals", () => {
+    expect(parseStringToNumber("0x10")).toBeNull();
+    expect(parseStringToNumber("0b11")).toBeNull();
+    expect(parseStringToNumber("0o17")).toBeNull();
+    expect(parseStringToNumber("0X1F")).toBeNull();
+  });
+
+  it("accepts every plain decimal form", () => {
+    expect(parseStringToNumber("+5")).toBe(5);
+    expect(parseStringToNumber(".5")).toBe(0.5);
+    expect(parseStringToNumber("5.")).toBe(5);
+    expect(parseStringToNumber("1.5E-3")).toBe(0.0015);
+    expect(parseStringToNumber("007")).toBe(7);
+  });
+
+  it("rejects other non-decimal input", () => {
+    expect(parseStringToNumber(".")).toBeNull();
+    expect(parseStringToNumber("1_000")).toBeNull();
+    expect(parseStringToNumber("1,000")).toBeNull();
+    expect(parseStringToNumber("1e")).toBeNull();
+    expect(parseStringToNumber("--1")).toBeNull();
+    expect(parseStringToNumber("1e400")).toBeNull();
+    expect(parseStringToNumber(null)).toBeNull();
+    expect(parseStringToNumber(undefined)).toBeNull();
+  });
+
+  it("stays linear on long hostile input", () => {
+    expect(parseStringToNumber(`${"1".repeat(200_000)}x`)).toBeNull();
+  });
+});

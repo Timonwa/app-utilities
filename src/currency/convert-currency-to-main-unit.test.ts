@@ -20,3 +20,12 @@ describe("minor-unit conversion", () => {
     expect(convertCurrencyToMainUnit(1250, "NOPE")).toBe(12.5);
   });
 });
+
+describe("convertCurrencyToMainUnit with ISO 4217 minor units", () => {
+  it("divides by the ISO minor unit, not Intl's display digits", () => {
+    expect(convertCurrencyToMainUnit(100_000, "HUF")).toBe(1000);
+    expect(convertCurrencyToMainUnit(100_000, "IDR")).toBe(1000);
+    expect(convertCurrencyToMainUnit(1_000_000, "IQD")).toBe(1000);
+    expect(convertCurrencyToMainUnit(100_000, "huf")).toBe(1000);
+  });
+});

@@ -18,4 +18,37 @@ describe("roundNumberToDecimal", () => {
   it("handles negatives", () => {
     expect(roundNumberToDecimal(-1.234, 1)).toBe(-1.2);
   });
+
+  // Math.round(x * 100) / 100 gives 1, 2.67 and 4.3: the product lands just below .5.
+  it("rounds the decimal the number prints as, not its binary approximation", () => {
+    expect(roundNumberToDecimal(1.005, 2)).toBe(1.01);
+    expect(roundNumberToDecimal(2.675, 2)).toBe(2.68);
+    expect(roundNumberToDecimal(4.305, 2)).toBe(4.31);
+  });
+
+  it("rounds half away from zero", () => {
+    expect(roundNumberToDecimal(0.125, 2)).toBe(0.13);
+    expect(roundNumberToDecimal(-0.125, 2)).toBe(-0.13);
+    expect(roundNumberToDecimal(-2.5, 0)).toBe(-3);
+  });
+
+  it("returns 0, not -0, for zero", () => {
+    expect(roundNumberToDecimal(0, 2)).toBe(0);
+    expect(roundNumberToDecimal(-0, 2)).toBe(0);
+  });
+
+  it("handles exponent notation, huge precision and negative places", () => {
+    expect(roundNumberToDecimal(1e21, 2)).toBe(1e21);
+    expect(roundNumberToDecimal(1.5e-7, 7)).toBe(2e-7);
+    expect(roundNumberToDecimal(1e-7, 2)).toBe(0);
+    expect(roundNumberToDecimal(1.005, 400)).toBe(1.005);
+    expect(roundNumberToDecimal(1250, -2)).toBe(1300);
+  });
+
+  it("passes non-finite values through", () => {
+    expect(roundNumberToDecimal(Number.NaN, 2)).toBeNaN();
+    expect(roundNumberToDecimal(Number.NEGATIVE_INFINITY, 2)).toBe(
+      Number.NEGATIVE_INFINITY,
+    );
+  });
 });

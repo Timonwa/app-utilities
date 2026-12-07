@@ -25,3 +25,14 @@ describe("formatCurrencyMapFromMinorUnits", () => {
     expect(formatCurrencyMapFromMinorUnits({})).toEqual([]);
   });
 });
+
+describe("formatCurrencyMapFromMinorUnits docblock example", () => {
+  it("holds with the explicit locale it shows", () => {
+    expect(
+      formatCurrencyMapFromMinorUnits(
+        { NGN: 12_000_000, USD: 4500 },
+        { locale: "en-NG" },
+      ),
+    ).toEqual(["₦120,000.00", "US$45.00"]);
+  });
+});

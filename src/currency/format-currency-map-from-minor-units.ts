@@ -5,8 +5,7 @@ import { formatCurrencyFromMinorUnit } from "./format-currency-from-minor-unit.j
  * descending amount — for a stat card showing revenue across currencies. Zero-valued
  * currencies are dropped by default, because an empty line earns no place on a card.
  *
- * @example formatCurrencyMapFromMinorUnits({ NGN: 12_000_000, USD: 4500 })
- * // ["₦120,000.00", "$45.00"]
+ * @example formatCurrencyMapFromMinorUnits({ NGN: 12_000_000, USD: 4500 }, { locale: "en-NG" }) // ["₦120,000.00", "US$45.00"]
  */
 export function formatCurrencyMapFromMinorUnits(
   values: Record<string, number>,

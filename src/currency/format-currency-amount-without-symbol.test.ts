@@ -19,3 +19,20 @@ describe("formatCurrencyAmountWithoutSymbol", () => {
     expect(formatCurrencyAmountWithoutSymbol(-1234.5, "en-US")).toBe("-1,234.50");
   });
 });
+
+describe("formatCurrencyAmountWithoutSymbol guards", () => {
+  // A missing price must not read as "0.00", which looks free.
+  it("returns an empty string for missing and non-finite amounts", () => {
+    expect(formatCurrencyAmountWithoutSymbol(null, "en-US")).toBe("");
+    expect(formatCurrencyAmountWithoutSymbol(undefined, "en-US")).toBe("");
+    expect(formatCurrencyAmountWithoutSymbol(Number.NaN, "en-US")).toBe("");
+    expect(formatCurrencyAmountWithoutSymbol(Number.POSITIVE_INFINITY, "en-US")).toBe("");
+    expect(formatCurrencyAmountWithoutSymbol(Number.NEGATIVE_INFINITY, "en-US")).toBe("");
+  });
+
+  it("falls back to the runtime locale for an invalid one", () => {
+    expect(formatCurrencyAmountWithoutSymbol(1234.5, "en_US")).toBe(
+      formatCurrencyAmountWithoutSymbol(1234.5),
+    );
+  });
+});

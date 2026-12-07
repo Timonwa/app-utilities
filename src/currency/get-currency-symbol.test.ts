@@ -14,3 +14,9 @@ describe("getCurrencySymbol", () => {
     expect(getCurrencySymbol("JPY", "ja-JP")).toBe("￥");
   });
 });
+
+describe("getCurrencySymbol docblock example", () => {
+  it("holds with the explicit locale it shows", () => {
+    expect(getCurrencySymbol("NGN", "en-NG")).toBe("₦");
+  });
+});
