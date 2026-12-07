@@ -1,16 +1,16 @@
 /**
- * Copies text to the clipboard.
+ * Copies text to the clipboard, resolving `true` on success and `false` if unsupported,
+ * denied, or not in a browser. `null` and `undefined` copy an empty string.
  *
- * @returns `true` on success; `false` if unsupported, denied, or not in a browser
- * @example
- * const copied = await copyTextToClipboard("K3F7-9TXM");
- * setLabel(copied ? "Copied" : "Press ⌘C");
+ * @example const copied = await copyTextToClipboard("K3F7-9TXM"); // true
  */
-export async function copyTextToClipboard(text: string): Promise<boolean> {
+export async function copyTextToClipboard(
+  text: string | null | undefined,
+): Promise<boolean> {
   if (typeof navigator === "undefined" || !navigator.clipboard) return false;
 
   try {
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(text ?? "");
     return true;
   } catch {
     return false;

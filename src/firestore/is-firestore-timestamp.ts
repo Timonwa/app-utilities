@@ -1,12 +1,10 @@
 /**
- * Whether a value walks and quacks like a Firestore Timestamp instance —
- * numeric `seconds` and `nanoseconds` plus the `toDate`/`toMillis` methods.
- * Duck-typed on purpose: an `instanceof Timestamp` check would make Firebase a
- * dependency, and admin-SDK and client-SDK Timestamps are different classes
- * anyway. Serialized `{ _seconds }` shapes do NOT pass — those are wire data,
- * not a live Timestamp; parse them with `parseFirestoreTimestampToDate`.
+ * Whether a value is a live Firestore Timestamp: numeric `seconds` and `nanoseconds` plus
+ * `toDate` and `toMillis` methods. Duck-typed so Firebase isn't a dependency, and the admin
+ * and client SDKs' Timestamps are different classes anyway. A serialized `{ _seconds }`
+ * shape is wire data and fails; parse it with `parseFirestoreTimestampToDate`.
  *
- * @example isFirestoreTimestamp(Timestamp.now()) // true
+ * @example isFirestoreTimestamp({ seconds: 0, nanoseconds: 0, toDate: () => new Date(0), toMillis: () => 0 }) // true
  */
 export function isFirestoreTimestamp(value: unknown): value is {
   seconds: number;
@@ -14,12 +12,11 @@ export function isFirestoreTimestamp(value: unknown): value is {
   toDate: () => Date;
   toMillis: () => number;
 } {
-  if (value == null || typeof value !== "object") return false;
-  const timestamp = value as Record<string, unknown>;
+  if (value === null || typeof value !== "object") return false;
   return (
-    typeof timestamp.seconds === "number" &&
-    typeof timestamp.nanoseconds === "number" &&
-    typeof timestamp.toDate === "function" &&
-    typeof timestamp.toMillis === "function"
+    typeof Reflect.get(value, "seconds") === "number" &&
+    typeof Reflect.get(value, "nanoseconds") === "number" &&
+    typeof Reflect.get(value, "toDate") === "function" &&
+    typeof Reflect.get(value, "toMillis") === "function"
   );
 }

@@ -25,4 +25,27 @@ describe("isFirestoreTimestampToday", () => {
     expect(isFirestoreTimestampToday("junk")).toBe(false);
     expect(isFirestoreTimestampToday(undefined)).toBe(false);
   });
+
+  it("uses the timeZone's calendar day when one is given", () => {
+    vi.setSystemTime(new Date("2024-01-15T23:30:00Z"));
+    expect(
+      isFirestoreTimestampToday(
+        { seconds: Date.UTC(2024, 0, 16, 0, 30) / 1000 },
+        {
+          timeZone: "Africa/Lagos",
+        },
+      ),
+    ).toBe(true);
+    expect(
+      isFirestoreTimestampToday(
+        { seconds: Date.UTC(2024, 0, 15, 12) / 1000 },
+        {
+          timeZone: "Africa/Lagos",
+        },
+      ),
+    ).toBe(false);
+    expect(isFirestoreTimestampToday(new Date(), { timeZone: "Mars/Olympus" })).toBe(
+      false,
+    );
+  });
 });

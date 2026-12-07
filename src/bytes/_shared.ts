@@ -11,8 +11,15 @@ export const UNIT_MULTIPLIERS = {
 
 export { BYTES_IN_KB };
 
-export type ByteUnit = keyof typeof UNIT_MULTIPLIERS;
+export const BYTE_UNITS = [
+  "B",
+  "KB",
+  "MB",
+  "GB",
+  "TB",
+  "PB",
+] as const satisfies readonly (keyof typeof UNIT_MULTIPLIERS)[];
 
-/** How full something is, as a band rather than a colour. The app maps a level to its
- *  own design tokens — a utilities package has no business naming colours. */
-export type UsageLevel = "low" | "medium" | "high" | "critical";
+export function isByteUnit(unit: string): unit is keyof typeof UNIT_MULTIPLIERS {
+  return Object.hasOwn(UNIT_MULTIPLIERS, unit);
+}

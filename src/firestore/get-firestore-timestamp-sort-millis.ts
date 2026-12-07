@@ -1,17 +1,13 @@
 import { parseFirestoreTimestampToDate } from "./parse-firestore-timestamp-to-date.js";
 
 /**
- * Unix milliseconds from any Firestore timestamp representation, with `0` for
- * anything unparseable — a deliberate "very old" sentinel so sort and compare
- * pipelines never branch on null. When the real parse-or-null contract matters,
- * use `parseFirestoreTimestampToDate` instead.
+ * Unix milliseconds from any timestamp shape `parseFirestoreTimestampToDate` reads, with
+ * `0` for anything else — a deliberate "very old" sentinel, so a `(a, b) => a - b` sort
+ * never sees `NaN`. It never calls the value's own methods, so a throwing `toMillis`
+ * can't break a sort. For the parse-or-null contract, parse instead.
  *
  * @example getFirestoreTimestampSortMillis({ _seconds: 1705276800 }) // 1705276800000
  */
 export function getFirestoreTimestampSortMillis(value: unknown): number {
-  if (value && typeof value === "object" && "toMillis" in value) {
-    const timestamp = value as { toMillis: () => number };
-    return timestamp.toMillis();
-  }
   return parseFirestoreTimestampToDate(value)?.getTime() ?? 0;
 }

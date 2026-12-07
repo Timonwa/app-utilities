@@ -5,7 +5,10 @@ import { toArrayView } from "./_shared.js";
  *
  * @example getArrayDifference([1, 2, 3], [2, 4]) // [1, 3]
  */
-export function getArrayDifference<T>(array: T[], exclude: T[]): T[] {
+export function getArrayDifference<T>(
+  array: readonly T[] | null | undefined,
+  exclude: readonly T[] | null | undefined,
+): T[] {
   const source = toArrayView(array);
   if (source.length === 0) return [];
 

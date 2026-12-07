@@ -1,8 +1,13 @@
 /**
- * Narrows an unknown value to `Error` via `instanceof`.
+ * Narrows an unknown value to `Error` via `instanceof`; `false` rather than an exception for a
+ * revoked proxy.
  *
- * @example isError(new Error("oops")) // true
+ * @example isError(new TypeError("oops")) // true
  */
 export function isError(value: unknown): value is Error {
-  return value instanceof Error;
+  try {
+    return value instanceof Error;
+  } catch {
+    return false;
+  }
 }

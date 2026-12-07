@@ -1,22 +1,45 @@
+import {
+  type DurationStyle,
+  formatDurationFields,
+  readWholeDuration,
+} from "./_shared.js";
+
+export interface FormatMillisToDurationOptions {
+  /** Defaults to "en"; an invalid one falls back to the runtime's. */
+  locale?: string;
+  /** Defaults to "long"; "short" and "narrow" abbreviate the units ("1 hr", "1h"). */
+  style?: DurationStyle;
+}
+
 /**
- * Formats a duration in milliseconds as a human-readable string.
- * @param ms - Duration in milliseconds
- * @returns Human-readable duration string
+ * A duration in milliseconds as words through `Intl.DurationFormat`, naming each non-zero
+ * unit from days to seconds — "1 day, 1 hour, 1 minute, 1 second" with the defaults,
+ * `locale: "en"` and `style: "long"` (`"short"` and `"narrow"` abbreviate); an invalid
+ * locale falls back to the runtime's. English where the runtime lacks Intl.DurationFormat
+ * (React Native's Hermes). Partial seconds are floored, so under a second is "0 seconds"; a
+ * negative one leads with "-" ("-1 minute, 1 second"). `""` for `null`, `NaN`, ±Infinity.
+ *
  * @example formatMillisToDuration(90061000) // "1 day, 1 hour, 1 minute, 1 second"
  */
-export function formatMillisToDuration(ms: number): string {
-  const seconds = Math.floor(ms / 1000);
-  const minutes = Math.floor(seconds / 60);
-  const hours = Math.floor(minutes / 60);
-  const days = Math.floor(hours / 24);
-
-  const parts: string[] = [];
-  if (days > 0) parts.push(`${days} day${days === 1 ? "" : "s"}`);
-  if (hours % 24 > 0) parts.push(`${hours % 24} hour${hours % 24 === 1 ? "" : "s"}`);
-  if (minutes % 60 > 0)
-    parts.push(`${minutes % 60} minute${minutes % 60 === 1 ? "" : "s"}`);
-  if (seconds % 60 > 0)
-    parts.push(`${seconds % 60} second${seconds % 60 === 1 ? "" : "s"}`);
-
-  return parts.join(", ") || "0 seconds";
+export function formatMillisToDuration(
+  ms: number | null | undefined,
+  options?: FormatMillisToDurationOptions | null,
+): string {
+  const duration = readWholeDuration(ms, 1000);
+  if (!duration) return "";
+  const { sign, whole: totalSeconds } = duration;
+  const totalMinutes = Math.floor(totalSeconds / 60);
+  const totalHours = Math.floor(totalMinutes / 60);
+  return formatDurationFields(
+    {
+      days: Math.floor(totalHours / 24),
+      hours: totalHours % 24,
+      minutes: totalMinutes % 60,
+      seconds: totalSeconds % 60,
+    },
+    sign,
+    "seconds",
+    options?.locale ?? "en",
+    options?.style ?? "long",
+  );
 }

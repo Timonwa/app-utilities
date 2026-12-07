@@ -15,7 +15,7 @@ import {
 describe("null tolerance", () => {
   // Every function takes the same defensive path, so this covers the contract once.
   it("treats null and undefined as empty", () => {
-    const nothing = null as unknown as number[];
+    const nothing: number[] | null = null;
     expect(getArrayDifference(nothing, [1])).toEqual([]);
     expect(getArrayUnion(nothing, [1])).toEqual([1]);
     expect(getArrayWithoutDuplicates(nothing)).toEqual([]);

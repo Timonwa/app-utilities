@@ -19,4 +19,9 @@ describe("isDateInPast", () => {
     expect(isDateInPast(new Date(2024, 0, 15, 12, 0, 0))).toBe(false);
     expect(isDateInPast(new Date(2024, 0, 15, 12, 1))).toBe(false);
   });
+
+  it("returns false for null and undefined instead of reading the epoch", () => {
+    expect(isDateInPast(null)).toBe(false);
+    expect(isDateInPast(undefined)).toBe(false);
+  });
 });

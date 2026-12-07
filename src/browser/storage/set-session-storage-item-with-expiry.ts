@@ -1,16 +1,22 @@
-import type { StorageItemWithExpiry } from "./_shared.js";
-import { setSessionStorageItem } from "./set-session-storage-item.js";
+import { writeStorageItemWithExpiry } from "./_shared.js";
+
+export interface SetSessionStorageItemWithExpiryOptions {
+  /** Time to live from now; missing, negative or non-finite writes nothing. */
+  expiryMillis: number;
+}
 
 /**
- * Sets an item in sessionStorage with an expiry timestamp.
+ * Sets an item in sessionStorage that expires `expiryMillis` from now, returning `true` when written.
+ * Returns `false` and writes nothing outside a browser, for a `null` key, when storage is full or
+ * blocked, or when `expiryMillis` is missing, negative or not finite; `undefined` removes the key. Use
+ * `setSessionStorageItem` for no expiry, and never store tokens or personal data: any script can read it.
  *
- * @example setSessionStorageItemWithExpiry("draft", data, 3_600_000)
+ * @example setSessionStorageItemWithExpiry("draft-title", "Weekly update", { expiryMillis: 1_800_000 }) // true; kept for 30 minutes
  */
 export function setSessionStorageItemWithExpiry<T>(
-  key: string,
+  key: string | null | undefined,
   value: T,
-  expiryMs: number,
-): void {
-  const item: StorageItemWithExpiry<T> = { value, expiry: Date.now() + expiryMs };
-  setSessionStorageItem(key, item);
+  options: SetSessionStorageItemWithExpiryOptions | null | undefined,
+): boolean {
+  return writeStorageItemWithExpiry("session", key, value, options?.expiryMillis);
 }

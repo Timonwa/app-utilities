@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertBytesToKilobytes, convertKilobytesToBytes } from "./index.js";
+import { convertBytesToKilobytes } from "./index.js";
 
 describe("convertBytesToKilobytes", () => {
   it("uses the binary 1024 step, not 1000", () => {
@@ -16,7 +16,7 @@ describe("convertBytesToKilobytes", () => {
     expect(convertBytesToKilobytes(-1024)).toBe(-1);
   });
 
-  it("round-trips with convertKilobytesToBytes", () => {
-    expect(convertKilobytesToBytes(convertBytesToKilobytes(123_456))).toBe(123_456);
+  it("returns fractional kilobytes exactly", () => {
+    expect(convertBytesToKilobytes(123_456)).toBe(120.5625);
   });
 });

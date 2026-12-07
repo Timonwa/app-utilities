@@ -30,4 +30,9 @@ describe("rankByTiers", () => {
     );
     expect(sorted).toEqual(["live", "upcoming", "ended", "ended"]);
   });
+
+  it("reads null and undefined tiers as no tiers", () => {
+    expect(rankByTiers<number>(null)(1)).toBe(0);
+    expect(rankByTiers<number>(undefined)(1)).toBe(0);
+  });
 });

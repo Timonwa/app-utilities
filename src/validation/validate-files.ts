@@ -1,13 +1,14 @@
-import type { ValidationResult } from "./_shared.js";
+import type { ValidationResult } from "./validation-result.js";
 
 /**
- * Runs one validator over a list of files, returning a result per file.
+ * Runs one validator over a list of files, returning a result per file in the same order; a
+ * `null` list reads as `[]`.
  *
- * @example validateFiles(files, validateImageFile) // one result per file
+ * @example validateFiles([new File([], "a.png", { type: "image/png" })], validateImageFile) // [{ valid: true }]
  */
 export function validateFiles(
-  files: File[],
+  files: readonly File[] | null | undefined,
   validator: (file: File) => ValidationResult,
 ): ValidationResult[] {
-  return files.map(validator);
+  return (files ?? []).map((file) => validator(file));
 }

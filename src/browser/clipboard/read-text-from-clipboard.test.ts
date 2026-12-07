@@ -1,6 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { installBareNavigator, installClipboardMock } from "./_test-helpers.js";
 import { readTextFromClipboard } from "./index.js";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("readTextFromClipboard", () => {
   it("resolves the clipboard text on success", async () => {

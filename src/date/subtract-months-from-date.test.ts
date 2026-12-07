@@ -16,4 +16,9 @@ describe("subtractMonthsFromDate", () => {
     const result = subtractMonthsFromDate(new Date(2024, 0, 15, 12), 2);
     expect([result.getFullYear(), result.getMonth()]).toEqual([2023, 10]);
   });
+
+  it("returns an Invalid Date for null and undefined instead of reading the epoch", () => {
+    expect(Number.isNaN(subtractMonthsFromDate(null, 1).getTime())).toBe(true);
+    expect(Number.isNaN(subtractMonthsFromDate(undefined, 1).getTime())).toBe(true);
+  });
 });

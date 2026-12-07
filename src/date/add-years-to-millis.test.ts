@@ -21,4 +21,19 @@ describe("addYearsToMillis", () => {
     expect(new Date(addYearsToMillis(jan15, -1)).getFullYear()).toBe(2023);
     expect(addYearsToMillis(jan15, 0)).toBe(jan15);
   });
+
+  it("gives the same instant on every runtime when a timeZone is passed", () => {
+    expect(addYearsToMillis(Date.UTC(2024, 1, 29, 2), 1, { timeZone: "UTC" })).toBe(
+      Date.UTC(2025, 1, 28, 2),
+    );
+  });
+
+  it("returns NaN for an unknown zone", () => {
+    expect(addYearsToMillis(Date.UTC(2024, 1, 29), 1, { timeZone: "Nowhere" })).toBeNaN();
+  });
+
+  it("returns NaN for null and undefined instead of reading the epoch", () => {
+    expect(addYearsToMillis(null, 1)).toBeNaN();
+    expect(addYearsToMillis(undefined, 1)).toBeNaN();
+  });
 });

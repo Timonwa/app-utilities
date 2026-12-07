@@ -5,7 +5,7 @@
  *
  * @example encodeBase64Url('{"a":1}') // "eyJhIjoxfQ"
  */
-export function encodeBase64Url(value: string): string {
+export function encodeBase64Url(value: string | null | undefined): string {
   const bytes = new TextEncoder().encode(String(value ?? ""));
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);

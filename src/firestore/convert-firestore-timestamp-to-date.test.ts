@@ -1,19 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { MILLIS, makeTimestampLike, SECONDS } from "./_test-helpers.js";
-import {
-  convertFirestoreTimestampToDate,
-  convertFirestoreTimestampToISOString,
-  convertFirestoreTimestampToMillis,
-} from "./index.js";
+import { convertFirestoreTimestampToDate } from "./index.js";
 
-describe("exact converters", () => {
-  const serialized = { seconds: SECONDS, nanoseconds: 0 };
-  it("converts to Date, millis, and ISO string", () => {
-    expect(convertFirestoreTimestampToDate(serialized).getTime()).toBe(MILLIS);
-    expect(convertFirestoreTimestampToMillis(serialized)).toBe(MILLIS);
-    expect(convertFirestoreTimestampToISOString(serialized)).toBe(
-      "2024-01-15T00:00:00.000Z",
-    );
+describe("convertFirestoreTimestampToDate", () => {
+  it("converts a serialized shape to the exact instant", () => {
+    expect(
+      convertFirestoreTimestampToDate({ seconds: SECONDS, nanoseconds: 0 }).getTime(),
+    ).toBe(MILLIS);
   });
 
   it("accepts live timestamps and the underscore wire spelling", () => {
@@ -21,13 +14,24 @@ describe("exact converters", () => {
       MILLIS,
     );
     expect(
-      convertFirestoreTimestampToMillis({ _seconds: SECONDS, _nanoseconds: 0 }),
+      convertFirestoreTimestampToDate({ _seconds: SECONDS, _nanoseconds: 0 }).getTime(),
     ).toBe(MILLIS);
   });
 
-  it("carries nanoseconds into the millisecond part", () => {
+  it("floors nanoseconds to the millisecond", () => {
     expect(
-      convertFirestoreTimestampToMillis({ seconds: SECONDS, nanoseconds: 500_000_000 }),
+      convertFirestoreTimestampToDate({
+        seconds: SECONDS,
+        nanoseconds: 500_999_999,
+      }).getTime(),
     ).toBe(MILLIS + 500);
+  });
+
+  it("returns an Invalid Date for a typed input holding NaN, null or undefined", () => {
+    const date = convertFirestoreTimestampToDate({ seconds: Number.NaN, nanoseconds: 0 });
+    expect(date).toBeInstanceOf(Date);
+    expect(date.getTime()).toBeNaN();
+    expect(convertFirestoreTimestampToDate(null).getTime()).toBeNaN();
+    expect(convertFirestoreTimestampToDate(undefined).getTime()).toBeNaN();
   });
 });

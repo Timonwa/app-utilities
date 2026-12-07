@@ -10,11 +10,19 @@ describe("getTimeDifferenceInMillis", () => {
     expect(getTimeDifferenceInMillis("14:00:00", "14:00:30")).toBe(30_000);
   });
 
-  it("is signed — a later start gives a negative result", () => {
+  it("returns a signed result, negative for a later start", () => {
     expect(getTimeDifferenceInMillis("16:30", "14:00")).toBe(-9_000_000);
   });
 
   it("returns zero for identical times", () => {
     expect(getTimeDifferenceInMillis("09:15", "09:15")).toBe(0);
+  });
+
+  // Garbage used to read as 00:00 and produce a plausible difference.
+  it("returns NaN when either time is invalid or missing", () => {
+    expect(getTimeDifferenceInMillis("garbage", "16:30")).toBeNaN();
+    expect(getTimeDifferenceInMillis("14:00", "25:99")).toBeNaN();
+    expect(getTimeDifferenceInMillis(null, "16:30")).toBeNaN();
+    expect(getTimeDifferenceInMillis("14:00", undefined)).toBeNaN();
   });
 });

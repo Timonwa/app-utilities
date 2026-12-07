@@ -1,11 +1,17 @@
+import { getBrowserStorage } from "./_shared.js";
+
 /**
- * Clears all items from sessionStorage.
- * @example clearSessionStorage()
+ * Removes every item from sessionStorage. Does nothing outside a browser or where the browser blocks
+ * storage.
+ *
+ * @example clearSessionStorage() // getSessionStorageKeys() is now []
  */
 export function clearSessionStorage(): void {
+  const storage = getBrowserStorage("session");
+  if (!storage) return;
   try {
-    sessionStorage.clear();
-  } catch (error) {
-    console.error("Error clearing sessionStorage:", error);
+    storage.clear();
+  } catch {
+    // Blocked storage leaves nothing to remove; the call stays a no-op.
   }
 }

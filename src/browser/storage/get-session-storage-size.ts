@@ -1,17 +1,11 @@
+import { getBrowserStorageSize } from "./_shared.js";
+
 /**
- * Approximate sessionStorage footprint in bytes (UTF-16 uses 2 bytes per character).
+ * Estimates the bytes sessionStorage holds, counting two per UTF-16 character of every key and value
+ * (empty values included); `0` outside a browser and where the browser blocks storage.
  *
- * @example getSessionStorageSize() // 1024
+ * @example getSessionStorageSize() // 28 when it holds only setSessionStorageItem("checkout-step", 2)
  */
 export function getSessionStorageSize(): number {
-  try {
-    let totalSize = 0;
-    for (const key of Object.keys(sessionStorage)) {
-      const value = sessionStorage.getItem(key);
-      if (value) totalSize += key.length + value.length;
-    }
-    return totalSize * 2;
-  } catch {
-    return 0;
-  }
+  return getBrowserStorageSize("session");
 }

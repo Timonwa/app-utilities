@@ -27,4 +27,22 @@ describe("addDaysToDate", () => {
     expect(result).not.toBe(input);
     expect(input.getDate()).toBe(15);
   });
+
+  it("returns an Invalid Date for null and undefined instead of reading the epoch", () => {
+    expect(Number.isNaN(addDaysToDate(null, 1).getTime())).toBe(true);
+    expect(Number.isNaN(addDaysToDate(undefined, 1).getTime())).toBe(true);
+  });
+
+  // Fractions used to be dropped here but counted by addDaysToMillis.
+  it("adds a fraction as that share of 24 hours after the whole days", () => {
+    const result = addDaysToDate(new Date(2024, 0, 15, 6), 1.5);
+    expect([result.getDate(), result.getHours()]).toEqual([16, 18]);
+    const back = addDaysToDate(new Date(2024, 0, 15, 6), -1.5);
+    expect([back.getDate(), back.getHours()]).toEqual([13, 18]);
+  });
+
+  it("keeps the time of day across a DST change for whole days", () => {
+    const result = addDaysToDate(new Date(2024, 2, 9, 12), 1);
+    expect([result.getDate(), result.getHours()]).toEqual([10, 12]);
+  });
 });

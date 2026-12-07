@@ -1,10 +1,12 @@
+import { calculatePercentOfValue } from "./_shared.js";
+
 /**
- * Returns the value of a percentage of a total.
- * @param percentage - Percentage value (0-100)
- * @param total - Total value
- * @returns Calculated portion
- * @example calculateNumberFromPercentage(25, 100) // 25
+ * Returns the given percentage of a total, multiplying before dividing so whole results
+ * stay whole (`7` per cent of `100` is `7`, not `7.000000000000001`). Unrounded and
+ * unclamped: over 100 or below 0 is applied as given.
+ *
+ * @example calculateNumberFromPercentage(25, 80) // 20
  */
 export function calculateNumberFromPercentage(percentage: number, total: number): number {
-  return (percentage / 100) * total;
+  return calculatePercentOfValue(total, percentage);
 }

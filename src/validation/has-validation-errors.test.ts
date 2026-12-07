@@ -16,3 +16,15 @@ describe("hasValidationErrors", () => {
     expect(hasValidationErrors([])).toBe(false);
   });
 });
+
+describe("null input", () => {
+  it("reads a null or undefined list as empty instead of throwing", () => {
+    expect(hasValidationErrors(null)).toBe(false);
+    expect(hasValidationErrors(undefined)).toBe(false);
+  });
+
+  it("skips null entries", () => {
+    expect(hasValidationErrors([null, { valid: true }])).toBe(false);
+    expect(hasValidationErrors([null, { valid: false }])).toBe(true);
+  });
+});

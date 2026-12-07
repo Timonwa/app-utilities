@@ -12,4 +12,9 @@ describe("subtractYearsFromDate", () => {
       2023, 1, 28,
     ]);
   });
+
+  it("returns an Invalid Date for null and undefined instead of reading the epoch", () => {
+    expect(Number.isNaN(subtractYearsFromDate(null, 1).getTime())).toBe(true);
+    expect(Number.isNaN(subtractYearsFromDate(undefined, 1).getTime())).toBe(true);
+  });
 });

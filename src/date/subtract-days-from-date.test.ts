@@ -23,4 +23,9 @@ describe("subtractDaysFromDate", () => {
     subtractDaysFromDate(input, 3);
     expect(input.getDate()).toBe(15);
   });
+
+  it("returns an Invalid Date for null and undefined instead of reading the epoch", () => {
+    expect(Number.isNaN(subtractDaysFromDate(null, 1).getTime())).toBe(true);
+    expect(Number.isNaN(subtractDaysFromDate(undefined, 1).getTime())).toBe(true);
+  });
 });

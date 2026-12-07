@@ -8,7 +8,10 @@
  * @example splitFullName("Ada Lovelace") // { firstName: "Ada", lastName: "Lovelace" }
  * @example splitFullName("Ada King Lovelace") // { firstName: "Ada", lastName: "King Lovelace" }
  */
-export function splitFullName(fullName: string): { firstName: string; lastName: string } {
+export function splitFullName(fullName: string | null | undefined): {
+  firstName: string;
+  lastName: string;
+} {
   const [firstName = "", ...rest] = String(fullName ?? "")
     .trim()
     .split(/\s+/);

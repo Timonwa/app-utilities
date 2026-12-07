@@ -1,9 +1,15 @@
+import { readIsoString } from "./_shared.js";
+
 /**
- * Extracts the date portion (YYYY-MM-DD) from an ISO string.
- * @param isoString - ISO 8601 string
- * @returns YYYY-MM-DD string
- * @example extractDateFromISOString("2024-01-15T10:30:00.000Z") // "2024-01-15"
+ * The date part of an ISO string as written, before the `T` or space — no time zone
+ * conversion. `undefined` for `null` or a string that isn't ISO.
+ *
+ * @example extractDateFromIsoString("2024-01-15T10:30:00.000Z") // "2024-01-15"
  */
-export function extractDateFromISOString(isoString: string): string {
-  return isoString.split("T")[0] || "";
+export function extractDateFromIsoString(
+  isoString: string | null | undefined,
+): string | undefined {
+  if (typeof isoString !== "string" || !readIsoString(isoString)) return undefined;
+  const timeStart = isoString.search(/[T ]/);
+  return timeStart === -1 ? isoString : isoString.slice(0, timeStart);
 }

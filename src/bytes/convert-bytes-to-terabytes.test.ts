@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertBytesToTerabytes, convertTerabytesToBytes } from "./index.js";
+import { convertBytesToTerabytes } from "./index.js";
 
 describe("convertBytesToTerabytes", () => {
   it("uses the binary 1024^4 step", () => {
@@ -14,9 +14,7 @@ describe("convertBytesToTerabytes", () => {
     expect(convertBytesToTerabytes(0)).toBe(0);
   });
 
-  it("round-trips with convertTerabytesToBytes", () => {
-    expect(convertTerabytesToBytes(convertBytesToTerabytes(2_199_023_255_552))).toBe(
-      2_199_023_255_552,
-    );
+  it("keeps whole terabytes whole", () => {
+    expect(convertBytesToTerabytes(2_199_023_255_552)).toBe(2);
   });
 });

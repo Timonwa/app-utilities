@@ -1,8 +1,8 @@
 /**
- * Gets the current date/time as a full ISO string.
- * @returns ISO 8601 string for now
- * @example getCurrentISOString() // "2024-01-15T10:30:00.000Z"
+ * Now, as a full ISO 8601 string in UTC.
+ *
+ * @example getCurrentIsoString() // "2026-12-07T10:30:00.000Z"
  */
-export function getCurrentISOString(): string {
+export function getCurrentIsoString(): string {
   return new Date().toISOString();
 }

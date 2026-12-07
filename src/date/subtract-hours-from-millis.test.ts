@@ -11,4 +11,9 @@ describe("subtractHoursFromMillis", () => {
   it("round-trips with addHoursToMillis", () => {
     expect(subtractHoursFromMillis(addHoursToMillis(0, 5), 5)).toBe(0);
   });
+
+  it("returns NaN for null and undefined instead of reading the epoch", () => {
+    expect(subtractHoursFromMillis(null, 1)).toBeNaN();
+    expect(subtractHoursFromMillis(undefined, 1)).toBeNaN();
+  });
 });

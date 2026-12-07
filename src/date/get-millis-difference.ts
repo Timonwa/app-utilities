@@ -5,30 +5,35 @@ import {
   MILLIS_PER_SECOND,
 } from "./millis-constants.js";
 
+export interface GetMillisDifferenceOptions {
+  /** Defaults to "milliseconds". Floors to whole units; a day is exactly 24 hours. */
+  unit?: "milliseconds" | "seconds" | "minutes" | "hours" | "days";
+}
+
+const MILLIS_PER_UNIT = {
+  milliseconds: 1,
+  seconds: MILLIS_PER_SECOND,
+  minutes: MILLIS_PER_MINUTE,
+  hours: MILLIS_PER_HOUR,
+  days: MILLIS_PER_DAY,
+} as const;
+
 /**
- * Gets the absolute difference between two milliseconds timestamps in the requested unit.
- * @param startMillis - Start milliseconds
- * @param endMillis - End milliseconds
- * @param unit - Output unit
- * @returns Difference in the requested unit
- * @example getMillisDifference(start, end, "days") // 5
+ * The absolute difference between two millis timestamps in whole `unit`s (default
+ * `"milliseconds"`), floored, so 36 hours is 1 day. A day is exactly 24 hours here; for
+ * calendar days use `getDaysBetweenDates`. `NaN` when either is `null` or `NaN`.
+ *
+ * @example getMillisDifference(1705276800000, 1705708800000, { unit: "days" }) // 5
  */
 export function getMillisDifference(
-  startMillis: number,
-  endMillis: number,
-  unit: "milliseconds" | "seconds" | "minutes" | "hours" | "days" = "milliseconds",
+  startMillis: number | null | undefined,
+  endMillis: number | null | undefined,
+  options?: GetMillisDifferenceOptions,
 ): number {
-  const diff = Math.abs(endMillis - startMillis);
-  switch (unit) {
-    case "seconds":
-      return Math.floor(diff / MILLIS_PER_SECOND);
-    case "minutes":
-      return Math.floor(diff / MILLIS_PER_MINUTE);
-    case "hours":
-      return Math.floor(diff / MILLIS_PER_HOUR);
-    case "days":
-      return Math.floor(diff / MILLIS_PER_DAY);
-    default:
-      return diff;
-  }
+  const unit = options?.unit ?? "milliseconds";
+  const unitMillis = Object.hasOwn(MILLIS_PER_UNIT, unit)
+    ? MILLIS_PER_UNIT[unit]
+    : Number.NaN;
+  const difference = Math.abs((endMillis ?? Number.NaN) - (startMillis ?? Number.NaN));
+  return Math.floor(difference / unitMillis);
 }

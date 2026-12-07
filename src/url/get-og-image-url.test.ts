@@ -36,3 +36,28 @@ describe("getOgImageUrl", () => {
     );
   });
 });
+
+describe("siteUrl joining", () => {
+  it("joins a trailing-slash siteUrl with one slash", () => {
+    expect(getOgImageUrl({ siteUrl: "https://x.com/", title: "Hi" })).toBe(
+      "https://x.com/api/og?title=Hi",
+    );
+    expect(getOgImageUrl({ siteUrl: "https://x.com/app/", path: "/og" })).toBe(
+      "https://x.com/app/og",
+    );
+  });
+
+  it("keeps the output byte-identical for a siteUrl without a trailing slash", () => {
+    expect(getOgImageUrl({ siteUrl: "https://x.com/app", path: "/api/og/" })).toBe(
+      "https://x.com/app/api/og/",
+    );
+    expect(getOgImageUrl({ siteUrl: "", title: "Hi" })).toBe("/api/og?title=Hi");
+  });
+});
+
+describe("getOgImageUrl with null options", () => {
+  it("returns an empty string for null or undefined options", () => {
+    expect(getOgImageUrl(null)).toBe("");
+    expect(getOgImageUrl(undefined)).toBe("");
+  });
+});

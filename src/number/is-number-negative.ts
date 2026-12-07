@@ -1,9 +1,8 @@
 /**
- * Checks whether a number is negative.
- * @param num - Number to check
- * @returns True if negative
+ * Checks whether a number is below zero; `-0`, `NaN`, `null` and `undefined` are not.
+ *
  * @example isNumberNegative(-5) // true
  */
-export function isNumberNegative(num: number): boolean {
-  return num < 0;
+export function isNumberNegative(value: number | null | undefined): boolean {
+  return typeof value === "number" && value < 0;
 }

@@ -1,26 +1,35 @@
 /**
- * @description Country data and lookups — name, flag emoji, ISO 3166-1 alpha-2 code, and
- * international dial code for all 250 countries and territories, sorted by name. For
- * phone inputs, country selectors, and address forms.
- *
- * The list is `as const`, so `CountryCode` is the union of real codes rather than
- * `string` — a typo like `"XX"` fails at compile time.
- *
- * Product defaults (which country a form preselects, country → currency or timezone
- * maps) are app config, not shipped here.
+ * One entry of `COUNTRIES_LIST`, for phone inputs, country pickers and address forms. Which
+ * country a form preselects, and country-to-currency or time-zone maps, are app config.
  */
+export interface Country {
+  /** The English name; `getCountryDisplayName` gives it in other languages. */
+  readonly name: string;
+  /** The flag emoji, a pair of regional indicator symbols. */
+  readonly flag: string;
+  /** ISO 3166-1 alpha-2, uppercase, such as "NG"; Kosovo has the user-assigned "XK". */
+  readonly code: string;
+  /** "+" then digits, such as "+234"; NANP territories add the area code ("+1684"). */
+  readonly dialCode: string;
+}
 
-export interface CountryProps {
-  name: string;
-  flag: string;
-  code: string;
-  dialCode: string;
+// Frozen, not only typed readonly, so mutating a lookup result can't corrupt the list for every caller.
+function freezeCountries<T extends readonly Country[]>(countries: T): T {
+  for (const country of countries) Object.freeze(country);
+  Object.freeze(countries);
+  return countries;
 }
 
 /**
- * All 250 countries and territories, sorted by name — the name, flag emoji, ISO 3166-1 alpha-2 code, and international dial code of each.
+ * All 250 countries and territories, sorted by English name — the name, flag emoji, ISO 3166-1 alpha-2 code, and international dial code of each.
+ *
+ * The list and its entries are frozen. Every code is ISO 3166-1 alpha-2 except `XK`
+ * (Kosovo), a user-assigned code the European Commission and Unicode CLDR use. Being
+ * `as const`, the list types `CountryCode` as the union of its codes, so `"XX"` fails to compile.
+ *
+ * @example COUNTRIES_LIST.length // 250
  */
-export const COUNTRIES_LIST = [
+export const COUNTRIES_LIST = /* @__PURE__ */ freezeCountries([
   { name: "Afghanistan", flag: "🇦🇫", code: "AF", dialCode: "+93" },
   { name: "Åland Islands", flag: "🇦🇽", code: "AX", dialCode: "+358" },
   { name: "Albania", flag: "🇦🇱", code: "AL", dialCode: "+355" },
@@ -47,29 +56,14 @@ export const COUNTRIES_LIST = [
   { name: "Benin", flag: "🇧🇯", code: "BJ", dialCode: "+229" },
   { name: "Bermuda", flag: "🇧🇲", code: "BM", dialCode: "+1441" },
   { name: "Bhutan", flag: "🇧🇹", code: "BT", dialCode: "+975" },
-  {
-    name: "Bolivia, Plurinational State of bolivia",
-    flag: "🇧🇴",
-    code: "BO",
-    dialCode: "+591",
-  },
-  {
-    name: "Bonaire, Sint Eustatius and Saba",
-    flag: "🇧🇶",
-    code: "BQ",
-    dialCode: "+599",
-  },
+  { name: "Bolivia", flag: "🇧🇴", code: "BO", dialCode: "+591" },
   { name: "Bosnia and Herzegovina", flag: "🇧🇦", code: "BA", dialCode: "+387" },
   { name: "Botswana", flag: "🇧🇼", code: "BW", dialCode: "+267" },
   { name: "Bouvet Island", flag: "🇧🇻", code: "BV", dialCode: "+47" },
   { name: "Brazil", flag: "🇧🇷", code: "BR", dialCode: "+55" },
-  {
-    name: "British Indian Ocean Territory",
-    flag: "🇮🇴",
-    code: "IO",
-    dialCode: "+246",
-  },
-  { name: "Brunei Darussalam", flag: "🇧🇳", code: "BN", dialCode: "+673" },
+  { name: "British Indian Ocean Territory", flag: "🇮🇴", code: "IO", dialCode: "+246" },
+  { name: "British Virgin Islands", flag: "🇻🇬", code: "VG", dialCode: "+1284" },
+  { name: "Brunei", flag: "🇧🇳", code: "BN", dialCode: "+673" },
   { name: "Bulgaria", flag: "🇧🇬", code: "BG", dialCode: "+359" },
   { name: "Burkina Faso", flag: "🇧🇫", code: "BF", dialCode: "+226" },
   { name: "Burundi", flag: "🇧🇮", code: "BI", dialCode: "+257" },
@@ -77,13 +71,9 @@ export const COUNTRIES_LIST = [
   { name: "Cameroon", flag: "🇨🇲", code: "CM", dialCode: "+237" },
   { name: "Canada", flag: "🇨🇦", code: "CA", dialCode: "+1" },
   { name: "Cape Verde", flag: "🇨🇻", code: "CV", dialCode: "+238" },
+  { name: "Caribbean Netherlands", flag: "🇧🇶", code: "BQ", dialCode: "+599" },
   { name: "Cayman Islands", flag: "🇰🇾", code: "KY", dialCode: "+345" },
-  {
-    name: "Central African Republic",
-    flag: "🇨🇫",
-    code: "CF",
-    dialCode: "+236",
-  },
+  { name: "Central African Republic", flag: "🇨🇫", code: "CF", dialCode: "+236" },
   { name: "Chad", flag: "🇹🇩", code: "TD", dialCode: "+235" },
   { name: "Chile", flag: "🇨🇱", code: "CL", dialCode: "+56" },
   { name: "China", flag: "🇨🇳", code: "CN", dialCode: "+86" },
@@ -92,20 +82,15 @@ export const COUNTRIES_LIST = [
   { name: "Colombia", flag: "🇨🇴", code: "CO", dialCode: "+57" },
   { name: "Comoros", flag: "🇰🇲", code: "KM", dialCode: "+269" },
   { name: "Congo", flag: "🇨🇬", code: "CG", dialCode: "+242" },
-  {
-    name: "Congo, The Democratic Republic of the Congo",
-    flag: "🇨🇩",
-    code: "CD",
-    dialCode: "+243",
-  },
   { name: "Cook Islands", flag: "🇨🇰", code: "CK", dialCode: "+682" },
   { name: "Costa Rica", flag: "🇨🇷", code: "CR", dialCode: "+506" },
-  { name: "Cote d'Ivoire", flag: "🇨🇮", code: "CI", dialCode: "+225" },
+  { name: "Côte d'Ivoire", flag: "🇨🇮", code: "CI", dialCode: "+225" },
   { name: "Croatia", flag: "🇭🇷", code: "HR", dialCode: "+385" },
   { name: "Cuba", flag: "🇨🇺", code: "CU", dialCode: "+53" },
   { name: "Curaçao", flag: "🇨🇼", code: "CW", dialCode: "+599" },
   { name: "Cyprus", flag: "🇨🇾", code: "CY", dialCode: "+357" },
-  { name: "Czech Republic", flag: "🇨🇿", code: "CZ", dialCode: "+420" },
+  { name: "Czechia", flag: "🇨🇿", code: "CZ", dialCode: "+420" },
+  { name: "Democratic Republic of the Congo", flag: "🇨🇩", code: "CD", dialCode: "+243" },
   { name: "Denmark", flag: "🇩🇰", code: "DK", dialCode: "+45" },
   { name: "Djibouti", flag: "🇩🇯", code: "DJ", dialCode: "+253" },
   { name: "Dominica", flag: "🇩🇲", code: "DM", dialCode: "+1767" },
@@ -116,25 +101,16 @@ export const COUNTRIES_LIST = [
   { name: "Equatorial Guinea", flag: "🇬🇶", code: "GQ", dialCode: "+240" },
   { name: "Eritrea", flag: "🇪🇷", code: "ER", dialCode: "+291" },
   { name: "Estonia", flag: "🇪🇪", code: "EE", dialCode: "+372" },
+  { name: "Eswatini", flag: "🇸🇿", code: "SZ", dialCode: "+268" },
   { name: "Ethiopia", flag: "🇪🇹", code: "ET", dialCode: "+251" },
-  {
-    name: "Falkland Islands (Malvinas)",
-    flag: "🇫🇰",
-    code: "FK",
-    dialCode: "+500",
-  },
+  { name: "Falkland Islands", flag: "🇫🇰", code: "FK", dialCode: "+500" },
   { name: "Faroe Islands", flag: "🇫🇴", code: "FO", dialCode: "+298" },
   { name: "Fiji", flag: "🇫🇯", code: "FJ", dialCode: "+679" },
   { name: "Finland", flag: "🇫🇮", code: "FI", dialCode: "+358" },
   { name: "France", flag: "🇫🇷", code: "FR", dialCode: "+33" },
   { name: "French Guiana", flag: "🇬🇫", code: "GF", dialCode: "+594" },
   { name: "French Polynesia", flag: "🇵🇫", code: "PF", dialCode: "+689" },
-  {
-    name: "French Southern Territories",
-    flag: "🇹🇫",
-    code: "TF",
-    dialCode: "+262",
-  },
+  { name: "French Southern Territories", flag: "🇹🇫", code: "TF", dialCode: "+262" },
   { name: "Gabon", flag: "🇬🇦", code: "GA", dialCode: "+241" },
   { name: "Gambia", flag: "🇬🇲", code: "GM", dialCode: "+220" },
   { name: "Georgia", flag: "🇬🇪", code: "GE", dialCode: "+995" },
@@ -152,30 +128,14 @@ export const COUNTRIES_LIST = [
   { name: "Guinea-Bissau", flag: "🇬🇼", code: "GW", dialCode: "+245" },
   { name: "Guyana", flag: "🇬🇾", code: "GY", dialCode: "+592" },
   { name: "Haiti", flag: "🇭🇹", code: "HT", dialCode: "+509" },
-  {
-    name: "Heard Island and Mcdonald Islands",
-    flag: "🇭🇲",
-    code: "HM",
-    dialCode: "+672",
-  },
-  {
-    name: "Holy See (Vatican City State)",
-    flag: "🇻🇦",
-    code: "VA",
-    dialCode: "+379",
-  },
+  { name: "Heard Island and McDonald Islands", flag: "🇭🇲", code: "HM", dialCode: "+672" },
   { name: "Honduras", flag: "🇭🇳", code: "HN", dialCode: "+504" },
   { name: "Hong Kong", flag: "🇭🇰", code: "HK", dialCode: "+852" },
   { name: "Hungary", flag: "🇭🇺", code: "HU", dialCode: "+36" },
   { name: "Iceland", flag: "🇮🇸", code: "IS", dialCode: "+354" },
   { name: "India", flag: "🇮🇳", code: "IN", dialCode: "+91" },
   { name: "Indonesia", flag: "🇮🇩", code: "ID", dialCode: "+62" },
-  {
-    name: "Iran, Islamic Republic of Persian Gulf",
-    flag: "🇮🇷",
-    code: "IR",
-    dialCode: "+98",
-  },
+  { name: "Iran", flag: "🇮🇷", code: "IR", dialCode: "+98" },
   { name: "Iraq", flag: "🇮🇶", code: "IQ", dialCode: "+964" },
   { name: "Ireland", flag: "🇮🇪", code: "IE", dialCode: "+353" },
   { name: "Isle of Man", flag: "🇮🇲", code: "IM", dialCode: "+44" },
@@ -188,18 +148,6 @@ export const COUNTRIES_LIST = [
   { name: "Kazakhstan", flag: "🇰🇿", code: "KZ", dialCode: "+7" },
   { name: "Kenya", flag: "🇰🇪", code: "KE", dialCode: "+254" },
   { name: "Kiribati", flag: "🇰🇮", code: "KI", dialCode: "+686" },
-  {
-    name: "Korea, Democratic People's Republic of Korea",
-    flag: "🇰🇵",
-    code: "KP",
-    dialCode: "+850",
-  },
-  {
-    name: "Korea, Republic of South Korea",
-    flag: "🇰🇷",
-    code: "KR",
-    dialCode: "+82",
-  },
   { name: "Kosovo", flag: "🇽🇰", code: "XK", dialCode: "+383" },
   { name: "Kuwait", flag: "🇰🇼", code: "KW", dialCode: "+965" },
   { name: "Kyrgyzstan", flag: "🇰🇬", code: "KG", dialCode: "+996" },
@@ -208,12 +156,11 @@ export const COUNTRIES_LIST = [
   { name: "Lebanon", flag: "🇱🇧", code: "LB", dialCode: "+961" },
   { name: "Lesotho", flag: "🇱🇸", code: "LS", dialCode: "+266" },
   { name: "Liberia", flag: "🇱🇷", code: "LR", dialCode: "+231" },
-  { name: "Libyan Arab Jamahiriya", flag: "🇱🇾", code: "LY", dialCode: "+218" },
+  { name: "Libya", flag: "🇱🇾", code: "LY", dialCode: "+218" },
   { name: "Liechtenstein", flag: "🇱🇮", code: "LI", dialCode: "+423" },
   { name: "Lithuania", flag: "🇱🇹", code: "LT", dialCode: "+370" },
   { name: "Luxembourg", flag: "🇱🇺", code: "LU", dialCode: "+352" },
   { name: "Macao", flag: "🇲🇴", code: "MO", dialCode: "+853" },
-  { name: "Macedonia", flag: "🇲🇰", code: "MK", dialCode: "+389" },
   { name: "Madagascar", flag: "🇲🇬", code: "MG", dialCode: "+261" },
   { name: "Malawi", flag: "🇲🇼", code: "MW", dialCode: "+265" },
   { name: "Malaysia", flag: "🇲🇾", code: "MY", dialCode: "+60" },
@@ -226,12 +173,7 @@ export const COUNTRIES_LIST = [
   { name: "Mauritius", flag: "🇲🇺", code: "MU", dialCode: "+230" },
   { name: "Mayotte", flag: "🇾🇹", code: "YT", dialCode: "+262" },
   { name: "Mexico", flag: "🇲🇽", code: "MX", dialCode: "+52" },
-  {
-    name: "Micronesia, Federated States of Micronesia",
-    flag: "🇫🇲",
-    code: "FM",
-    dialCode: "+691",
-  },
+  { name: "Micronesia", flag: "🇫🇲", code: "FM", dialCode: "+691" },
   { name: "Moldova", flag: "🇲🇩", code: "MD", dialCode: "+373" },
   { name: "Monaco", flag: "🇲🇨", code: "MC", dialCode: "+377" },
   { name: "Mongolia", flag: "🇲🇳", code: "MN", dialCode: "+976" },
@@ -251,39 +193,31 @@ export const COUNTRIES_LIST = [
   { name: "Nigeria", flag: "🇳🇬", code: "NG", dialCode: "+234" },
   { name: "Niue", flag: "🇳🇺", code: "NU", dialCode: "+683" },
   { name: "Norfolk Island", flag: "🇳🇫", code: "NF", dialCode: "+672" },
-  {
-    name: "Northern Mariana Islands",
-    flag: "🇲🇵",
-    code: "MP",
-    dialCode: "+1670",
-  },
+  { name: "North Korea", flag: "🇰🇵", code: "KP", dialCode: "+850" },
+  { name: "North Macedonia", flag: "🇲🇰", code: "MK", dialCode: "+389" },
+  { name: "Northern Mariana Islands", flag: "🇲🇵", code: "MP", dialCode: "+1670" },
   { name: "Norway", flag: "🇳🇴", code: "NO", dialCode: "+47" },
   { name: "Oman", flag: "🇴🇲", code: "OM", dialCode: "+968" },
   { name: "Pakistan", flag: "🇵🇰", code: "PK", dialCode: "+92" },
   { name: "Palau", flag: "🇵🇼", code: "PW", dialCode: "+680" },
-  {
-    name: "Palestinian Territory, Occupied",
-    flag: "🇵🇸",
-    code: "PS",
-    dialCode: "+970",
-  },
+  { name: "Palestinian Territories", flag: "🇵🇸", code: "PS", dialCode: "+970" },
   { name: "Panama", flag: "🇵🇦", code: "PA", dialCode: "+507" },
   { name: "Papua New Guinea", flag: "🇵🇬", code: "PG", dialCode: "+675" },
   { name: "Paraguay", flag: "🇵🇾", code: "PY", dialCode: "+595" },
   { name: "Peru", flag: "🇵🇪", code: "PE", dialCode: "+51" },
   { name: "Philippines", flag: "🇵🇭", code: "PH", dialCode: "+63" },
-  { name: "Pitcairn", flag: "🇵🇳", code: "PN", dialCode: "+64" },
+  { name: "Pitcairn Islands", flag: "🇵🇳", code: "PN", dialCode: "+64" },
   { name: "Poland", flag: "🇵🇱", code: "PL", dialCode: "+48" },
   { name: "Portugal", flag: "🇵🇹", code: "PT", dialCode: "+351" },
   { name: "Puerto Rico", flag: "🇵🇷", code: "PR", dialCode: "+1939" },
   { name: "Qatar", flag: "🇶🇦", code: "QA", dialCode: "+974" },
+  { name: "Réunion", flag: "🇷🇪", code: "RE", dialCode: "+262" },
   { name: "Romania", flag: "🇷🇴", code: "RO", dialCode: "+40" },
   { name: "Russia", flag: "🇷🇺", code: "RU", dialCode: "+7" },
   { name: "Rwanda", flag: "🇷🇼", code: "RW", dialCode: "+250" },
-  { name: "Reunion", flag: "🇷🇪", code: "RE", dialCode: "+262" },
-  { name: "Saint Barthelemy", flag: "🇧🇱", code: "BL", dialCode: "+590" },
+  { name: "Saint Barthélemy", flag: "🇧🇱", code: "BL", dialCode: "+590" },
   {
-    name: "Saint Helena, Ascension and Tristan Da Cunha",
+    name: "Saint Helena, Ascension and Tristan da Cunha",
     flag: "🇸🇭",
     code: "SH",
     dialCode: "+290",
@@ -291,21 +225,11 @@ export const COUNTRIES_LIST = [
   { name: "Saint Kitts and Nevis", flag: "🇰🇳", code: "KN", dialCode: "+1869" },
   { name: "Saint Lucia", flag: "🇱🇨", code: "LC", dialCode: "+1758" },
   { name: "Saint Martin", flag: "🇲🇫", code: "MF", dialCode: "+590" },
-  {
-    name: "Saint Pierre and Miquelon",
-    flag: "🇵🇲",
-    code: "PM",
-    dialCode: "+508",
-  },
-  {
-    name: "Saint Vincent and the Grenadines",
-    flag: "🇻🇨",
-    code: "VC",
-    dialCode: "+1784",
-  },
+  { name: "Saint Pierre and Miquelon", flag: "🇵🇲", code: "PM", dialCode: "+508" },
+  { name: "Saint Vincent and the Grenadines", flag: "🇻🇨", code: "VC", dialCode: "+1784" },
   { name: "Samoa", flag: "🇼🇸", code: "WS", dialCode: "+685" },
   { name: "San Marino", flag: "🇸🇲", code: "SM", dialCode: "+378" },
-  { name: "Sao Tome and Principe", flag: "🇸🇹", code: "ST", dialCode: "+239" },
+  { name: "São Tomé and Príncipe", flag: "🇸🇹", code: "ST", dialCode: "+239" },
   { name: "Saudi Arabia", flag: "🇸🇦", code: "SA", dialCode: "+966" },
   { name: "Senegal", flag: "🇸🇳", code: "SN", dialCode: "+221" },
   { name: "Serbia", flag: "🇷🇸", code: "RS", dialCode: "+381" },
@@ -318,30 +242,25 @@ export const COUNTRIES_LIST = [
   { name: "Solomon Islands", flag: "🇸🇧", code: "SB", dialCode: "+677" },
   { name: "Somalia", flag: "🇸🇴", code: "SO", dialCode: "+252" },
   { name: "South Africa", flag: "🇿🇦", code: "ZA", dialCode: "+27" },
-  { name: "South Sudan", flag: "🇸🇸", code: "SS", dialCode: "+211" },
   {
     name: "South Georgia and the South Sandwich Islands",
     flag: "🇬🇸",
     code: "GS",
     dialCode: "+500",
   },
+  { name: "South Korea", flag: "🇰🇷", code: "KR", dialCode: "+82" },
+  { name: "South Sudan", flag: "🇸🇸", code: "SS", dialCode: "+211" },
   { name: "Spain", flag: "🇪🇸", code: "ES", dialCode: "+34" },
   { name: "Sri Lanka", flag: "🇱🇰", code: "LK", dialCode: "+94" },
   { name: "Sudan", flag: "🇸🇩", code: "SD", dialCode: "+249" },
   { name: "Suriname", flag: "🇸🇷", code: "SR", dialCode: "+597" },
   { name: "Svalbard and Jan Mayen", flag: "🇸🇯", code: "SJ", dialCode: "+47" },
-  { name: "Eswatini", flag: "🇸🇿", code: "SZ", dialCode: "+268" },
   { name: "Sweden", flag: "🇸🇪", code: "SE", dialCode: "+46" },
   { name: "Switzerland", flag: "🇨🇭", code: "CH", dialCode: "+41" },
-  { name: "Syrian Arab Republic", flag: "🇸🇾", code: "SY", dialCode: "+963" },
+  { name: "Syria", flag: "🇸🇾", code: "SY", dialCode: "+963" },
   { name: "Taiwan", flag: "🇹🇼", code: "TW", dialCode: "+886" },
   { name: "Tajikistan", flag: "🇹🇯", code: "TJ", dialCode: "+992" },
-  {
-    name: "Tanzania, United Republic of Tanzania",
-    flag: "🇹🇿",
-    code: "TZ",
-    dialCode: "+255",
-  },
+  { name: "Tanzania", flag: "🇹🇿", code: "TZ", dialCode: "+255" },
   { name: "Thailand", flag: "🇹🇭", code: "TH", dialCode: "+66" },
   { name: "Timor-Leste", flag: "🇹🇱", code: "TL", dialCode: "+670" },
   { name: "Togo", flag: "🇹🇬", code: "TG", dialCode: "+228" },
@@ -349,42 +268,34 @@ export const COUNTRIES_LIST = [
   { name: "Tonga", flag: "🇹🇴", code: "TO", dialCode: "+676" },
   { name: "Trinidad and Tobago", flag: "🇹🇹", code: "TT", dialCode: "+1868" },
   { name: "Tunisia", flag: "🇹🇳", code: "TN", dialCode: "+216" },
-  { name: "Turkey", flag: "🇹🇷", code: "TR", dialCode: "+90" },
+  { name: "Türkiye", flag: "🇹🇷", code: "TR", dialCode: "+90" },
   { name: "Turkmenistan", flag: "🇹🇲", code: "TM", dialCode: "+993" },
-  {
-    name: "Turks and Caicos Islands",
-    flag: "🇹🇨",
-    code: "TC",
-    dialCode: "+1649",
-  },
+  { name: "Turks and Caicos Islands", flag: "🇹🇨", code: "TC", dialCode: "+1649" },
   { name: "Tuvalu", flag: "🇹🇻", code: "TV", dialCode: "+688" },
+  { name: "U.S. Virgin Islands", flag: "🇻🇮", code: "VI", dialCode: "+1340" },
   { name: "Uganda", flag: "🇺🇬", code: "UG", dialCode: "+256" },
   { name: "Ukraine", flag: "🇺🇦", code: "UA", dialCode: "+380" },
   { name: "United Arab Emirates", flag: "🇦🇪", code: "AE", dialCode: "+971" },
   { name: "United Kingdom", flag: "🇬🇧", code: "GB", dialCode: "+44" },
   { name: "United States", flag: "🇺🇸", code: "US", dialCode: "+1" },
+  {
+    name: "United States Minor Outlying Islands",
+    flag: "🇺🇲",
+    code: "UM",
+    dialCode: "+1",
+  },
   { name: "Uruguay", flag: "🇺🇾", code: "UY", dialCode: "+598" },
   { name: "Uzbekistan", flag: "🇺🇿", code: "UZ", dialCode: "+998" },
   { name: "Vanuatu", flag: "🇻🇺", code: "VU", dialCode: "+678" },
-  {
-    name: "Venezuela, Bolivarian Republic of Venezuela",
-    flag: "🇻🇪",
-    code: "VE",
-    dialCode: "+58",
-  },
+  { name: "Vatican City", flag: "🇻🇦", code: "VA", dialCode: "+379" },
+  { name: "Venezuela", flag: "🇻🇪", code: "VE", dialCode: "+58" },
   { name: "Vietnam", flag: "🇻🇳", code: "VN", dialCode: "+84" },
-  {
-    name: "Virgin Islands, British",
-    flag: "🇻🇬",
-    code: "VG",
-    dialCode: "+1284",
-  },
-  { name: "Virgin Islands, U.S.", flag: "🇻🇮", code: "VI", dialCode: "+1340" },
   { name: "Wallis and Futuna", flag: "🇼🇫", code: "WF", dialCode: "+681" },
+  { name: "Western Sahara", flag: "🇪🇭", code: "EH", dialCode: "+212" },
   { name: "Yemen", flag: "🇾🇪", code: "YE", dialCode: "+967" },
   { name: "Zambia", flag: "🇿🇲", code: "ZM", dialCode: "+260" },
   { name: "Zimbabwe", flag: "🇿🇼", code: "ZW", dialCode: "+263" },
-] as const satisfies readonly CountryProps[];
+] as const satisfies readonly Country[]);
 
-/** The union of every real ISO 3166-1 alpha-2 code in the list. */
+/** The union of every code in the list: the ISO 3166-1 alpha-2 codes plus Kosovo's `XK`. */
 export type CountryCode = (typeof COUNTRIES_LIST)[number]["code"];

@@ -6,7 +6,10 @@ import { toArrayView } from "./_shared.js";
  *
  * @example getArrayIntersection([1, 2, 3], [2, 3, 4]) // [2, 3]
  */
-export function getArrayIntersection<T>(first: T[], second: T[]): T[] {
+export function getArrayIntersection<T>(
+  first: readonly T[] | null | undefined,
+  second: readonly T[] | null | undefined,
+): T[] {
   const source = toArrayView(first);
   if (source.length === 0) return [];
 

@@ -1,9 +1,12 @@
+import { readIsoString } from "./_shared.js";
+
 /**
- * Checks whether an ISO date string is in the past.
- * @param isoString - ISO date string
- * @returns True if before now
- * @example isISODateInPast("2020-01-15T00:00:00.000Z") // true
+ * Checks whether an ISO string is strictly before now; a bare YYYY-MM-DD means local
+ * midnight. `false` for a string that isn't ISO or `null`.
+ *
+ * @example isIsoDateInPast("2020-01-15T00:00:00.000Z") // true
  */
-export function isISODateInPast(isoString: string): boolean {
-  return new Date(isoString) < new Date();
+export function isIsoDateInPast(isoString: string | null | undefined): boolean {
+  const date = readIsoString(isoString);
+  return date !== null && date.getTime() < Date.now();
 }

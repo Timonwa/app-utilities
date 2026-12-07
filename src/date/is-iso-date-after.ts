@@ -1,10 +1,16 @@
+import { readIsoString } from "./_shared.js";
+
 /**
- * Checks whether one ISO date string is strictly after another.
- * @param isoA - First ISO date string
- * @param isoB - Second ISO date string
- * @returns True if isoA > isoB
- * @example isISODateAfter("2024-01-16", "2024-01-15") // true
+ * Checks whether one ISO string is strictly after another; a bare YYYY-MM-DD means local
+ * midnight. `false` when either isn't ISO or is `null`.
+ *
+ * @example isIsoDateAfter("2024-01-16", "2024-01-15") // true
  */
-export function isISODateAfter(isoA: string, isoB: string): boolean {
-  return new Date(isoA) > new Date(isoB);
+export function isIsoDateAfter(
+  isoA: string | null | undefined,
+  isoB: string | null | undefined,
+): boolean {
+  const dateA = readIsoString(isoA);
+  const dateB = readIsoString(isoB);
+  return dateA !== null && dateB !== null && dateA.getTime() > dateB.getTime();
 }

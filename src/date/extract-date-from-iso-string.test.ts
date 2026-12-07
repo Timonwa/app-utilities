@@ -1,16 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { extractDateFromISOString } from "./index.js";
+import { extractDateFromIsoString } from "./index.js";
 
-describe("extractDateFromISOString", () => {
+describe("extractDateFromIsoString", () => {
   it("returns the YYYY-MM-DD portion verbatim", () => {
-    expect(extractDateFromISOString("2024-01-15T10:30:00.000Z")).toBe("2024-01-15");
+    expect(extractDateFromIsoString("2024-01-15T10:30:00.000Z")).toBe("2024-01-15");
   });
 
   it("returns a date-only string whole", () => {
-    expect(extractDateFromISOString("2024-01-15")).toBe("2024-01-15");
+    expect(extractDateFromIsoString("2024-01-15")).toBe("2024-01-15");
   });
 
-  it("returns an empty string for empty input", () => {
-    expect(extractDateFromISOString("")).toBe("");
+  // Used to return "" — extract* now says "absent" with undefined.
+  it("returns undefined for empty input", () => {
+    expect(extractDateFromIsoString("")).toBeUndefined();
+  });
+
+  it("returns undefined for null and strings that aren't ISO", () => {
+    expect(extractDateFromIsoString(null)).toBeUndefined();
+    expect(extractDateFromIsoString(undefined)).toBeUndefined();
+    expect(extractDateFromIsoString("hello")).toBeUndefined();
+    expect(extractDateFromIsoString("Thu Jan 15 2024")).toBeUndefined();
+  });
+
+  it("splits at the space RFC 3339 allows as well as at T", () => {
+    expect(extractDateFromIsoString("2024-01-15 10:30:00Z")).toBe("2024-01-15");
   });
 });

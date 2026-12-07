@@ -5,6 +5,8 @@ import { toArrayView } from "./_shared.js";
  *
  * @example getArrayWithoutDuplicates([1, 2, 2, 3]) // [1, 2, 3]
  */
-export function getArrayWithoutDuplicates<T>(array: T[]): T[] {
+export function getArrayWithoutDuplicates<T>(
+  array: readonly T[] | null | undefined,
+): T[] {
   return Array.from(new Set(toArrayView(array)));
 }

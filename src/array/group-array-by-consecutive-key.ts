@@ -1,15 +1,15 @@
 import { toArrayView } from "./_shared.js";
 
 /**
- * Groups runs of adjacent items sharing a key, preserving order. Non-adjacent runs
- * stay separate — the point is to group a sorted list into visual sections, so
- * merging them would misrepresent the order.
+ * Groups runs of adjacent items that share a key, preserving order.
  *
- * @example groupArrayByConsecutiveKey([{c:"a"},{c:"a"},{c:"b"}], (x) => x.c)
- * // [{ key: "a", items: [{c:"a"},{c:"a"}] }, { key: "b", items: [{c:"b"}] }]
+ * Non-adjacent runs stay separate: the point is to split a sorted list into visual sections,
+ * and merging them would misrepresent the order.
+ *
+ * @example groupArrayByConsecutiveKey(["a", "a", "b", "a"], (letter) => letter) // [{ key: "a", items: ["a", "a"] }, { key: "b", items: ["b"] }, { key: "a", items: ["a"] }]
  */
 export function groupArrayByConsecutiveKey<T>(
-  array: T[],
+  array: readonly T[] | null | undefined,
   getKey: (item: T) => string,
 ): Array<{ key: string; items: T[] }> {
   const groups: Array<{ key: string; items: T[] }> = [];

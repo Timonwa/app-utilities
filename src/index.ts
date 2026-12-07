@@ -9,10 +9,12 @@
  */
 
 export * from "./array/index.js";
+export * from "./async/index.js";
 export * from "./bytes/index.js";
 export * from "./cloudinary/index.js";
 export * from "./country/index.js";
 export * from "./crypto/index.js";
+export * from "./csv/index.js";
 export * from "./currency/index.js";
 export * from "./date/index.js";
 export * from "./error/index.js";
@@ -20,6 +22,7 @@ export * from "./firestore/index.js";
 export * from "./form/index.js";
 export * from "./number/index.js";
 export * from "./random/index.js";
+export * from "./request/index.js";
 export * from "./string/index.js";
 export * from "./time/index.js";
 export * from "./url/index.js";

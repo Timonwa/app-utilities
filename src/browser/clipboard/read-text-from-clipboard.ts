@@ -1,8 +1,8 @@
 /**
- * Reads text from the clipboard. Prompts for permission in most browsers, so call
- * it from a user gesture or expect `null`.
+ * Reads text from the clipboard, resolving `null` when the API is missing, permission is denied
+ * or it runs outside a browser. Most browsers prompt for permission, so call it from a user gesture.
  *
- * @returns the text, or `null` if unsupported, denied, or not in a browser
+ * @example const pasted = await readTextFromClipboard(); // "K3F7-9TXM", or null when denied
  */
 export async function readTextFromClipboard(): Promise<string | null> {
   if (typeof navigator === "undefined" || !navigator.clipboard) return null;

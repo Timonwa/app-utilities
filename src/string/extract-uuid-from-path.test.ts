@@ -24,4 +24,20 @@ describe("extractUuidFromPath", () => {
     const second = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
     expect(extractUuidFromPath(`/${first}/${second}`)).toBe(first);
   });
+
+  // A UUID-shaped run inside a longer hex string (a hash, another id) was returned as a UUID.
+  it("skips a UUID-shaped run inside a longer hex string", () => {
+    const uuid = "3f2504e0-4f89-11d3-9a0c-0305e82c3301";
+    expect(extractUuidFromPath(`/f/ab${uuid}/`)).toBeUndefined();
+    expect(extractUuidFromPath(`/f/${uuid}ff/`)).toBeUndefined();
+    expect(extractUuidFromPath(`/f/ab${uuid}/${uuid}.png`)).toBe(uuid);
+    expect(extractUuidFromPath(`/f/x-${uuid}-1`)).toBe(uuid);
+  });
+
+  it("runs in linear time on a long hex run", () => {
+    expect(extractUuidFromPath("a".repeat(200_000))).toBeUndefined();
+    expect(
+      extractUuidFromPath("aaaaaaaa-aaaa-aaaa-aaaa-".repeat(10_000)),
+    ).toBeUndefined();
+  });
 });

@@ -1,9 +1,12 @@
+export type ValidDate = Date & { readonly __brand: "ValidDate" };
+
 /**
- * Type guard for valid `Date` instances.
- * @param date - Value to check
- * @returns True if value is a valid Date
+ * Checks for a Date holding a real instant — `false` for an Invalid Date, `null` and
+ * anything that isn't a Date. Narrows to the branded `ValidDate`, so a `Date` that fails
+ * the check stays a `Date` rather than becoming `never`.
+ *
  * @example isValidDate(new Date("invalid")) // false
  */
-export function isValidDate(date: unknown): date is Date {
+export function isValidDate(date: unknown): date is ValidDate {
   return date instanceof Date && !Number.isNaN(date.getTime());
 }

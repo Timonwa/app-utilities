@@ -14,7 +14,7 @@ describe("stripToAlphanumeric", () => {
   });
 
   it("tolerates null and undefined", () => {
-    expect(stripToAlphanumeric(null as unknown as string)).toBe("");
-    expect(stripToAlphanumeric(undefined as unknown as string)).toBe("");
+    expect(stripToAlphanumeric(null)).toBe("");
+    expect(stripToAlphanumeric(undefined)).toBe("");
   });
 });

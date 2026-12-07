@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getCurrentISOString } from "./index.js";
+import { getCurrentIsoString } from "./index.js";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -10,13 +10,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("getCurrentISOString", () => {
+describe("getCurrentIsoString", () => {
   it("returns now as a full ISO string", () => {
-    expect(getCurrentISOString()).toBe("2024-01-15T10:30:00.000Z");
+    expect(getCurrentIsoString()).toBe("2024-01-15T10:30:00.000Z");
   });
 
   it("moves with the clock", () => {
     vi.advanceTimersByTime(1500);
-    expect(getCurrentISOString()).toBe("2024-01-15T10:30:01.500Z");
+    expect(getCurrentIsoString()).toBe("2024-01-15T10:30:01.500Z");
   });
 });

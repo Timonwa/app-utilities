@@ -16,3 +16,13 @@ describe("hashTextToSha256Hex", () => {
     expect(await hashTextToSha256Hex("naïra ₦")).toHaveLength(64);
   });
 });
+
+describe("null input", () => {
+  // `null` used to hash as the four characters "null".
+  it("hashes null and undefined as the empty string", async () => {
+    const empty = await hashTextToSha256Hex("");
+    expect(await hashTextToSha256Hex(null)).toBe(empty);
+    expect(await hashTextToSha256Hex(undefined)).toBe(empty);
+    expect(await hashTextToSha256Hex(null)).not.toBe(await hashTextToSha256Hex("null"));
+  });
+});

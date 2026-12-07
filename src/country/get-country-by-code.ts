@@ -1,13 +1,14 @@
-import type { CountryProps } from "./countries-list.js";
+import type { Country } from "./countries-list.js";
 import { COUNTRIES_LIST } from "./countries-list.js";
 
 /**
- * Looks a country up by its ISO 3166-1 alpha-2 code, case-insensitively.
+ * Looks a country up by its ISO 3166-1 alpha-2 code, ignoring case and surrounding spaces.
  *
- * @example getCountryByCode("NG")?.name // "Nigeria"
- * @example getCountryByCode("ng")?.flag // "🇳🇬"
+ * Returns the frozen list entry, or `undefined` for an unknown code, `null` or `undefined`.
+ *
+ * @example getCountryByCode("ng")?.name // "Nigeria"
  */
-export function getCountryByCode(code: string): CountryProps | undefined {
+export function getCountryByCode(code: string | null | undefined): Country | undefined {
   const normalized = String(code ?? "")
     .trim()
     .toUpperCase();

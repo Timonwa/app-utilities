@@ -16,7 +16,7 @@ describe("millis constants", () => {
     expect(MILLIS_PER_WEEK).toBe(604_800_000);
   });
 
-  it("each unit is the expected multiple of the previous", () => {
+  it("makes each unit the expected multiple of the previous", () => {
     expect(MILLIS_PER_MINUTE).toBe(60 * MILLIS_PER_SECOND);
     expect(MILLIS_PER_HOUR).toBe(60 * MILLIS_PER_MINUTE);
     expect(MILLIS_PER_DAY).toBe(24 * MILLIS_PER_HOUR);

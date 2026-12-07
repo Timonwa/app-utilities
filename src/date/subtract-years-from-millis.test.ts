@@ -17,4 +17,15 @@ describe("subtractYearsFromMillis", () => {
     const jan15 = new Date(2024, 0, 15, 12).getTime();
     expect(subtractYearsFromMillis(addYearsToMillis(jan15, 5), 5)).toBe(jan15);
   });
+
+  it("gives the same instant on every runtime when a timeZone is passed", () => {
+    expect(
+      subtractYearsFromMillis(Date.UTC(2024, 1, 29, 2), 1, { timeZone: "UTC" }),
+    ).toBe(Date.UTC(2023, 1, 28, 2));
+  });
+
+  it("returns NaN for null and undefined instead of reading the epoch", () => {
+    expect(subtractYearsFromMillis(null, 1)).toBeNaN();
+    expect(subtractYearsFromMillis(undefined, 1)).toBeNaN();
+  });
 });

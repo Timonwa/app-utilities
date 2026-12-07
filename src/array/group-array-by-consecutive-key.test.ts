@@ -31,4 +31,9 @@ describe("groupArrayByConsecutiveKey", () => {
   it("returns no groups for an empty array", () => {
     expect(groupArrayByConsecutiveKey([], () => "x")).toEqual([]);
   });
+
+  it("reads null and undefined as an empty list", () => {
+    expect(groupArrayByConsecutiveKey<string>(null, (letter) => letter)).toEqual([]);
+    expect(groupArrayByConsecutiveKey<string>(undefined, (letter) => letter)).toEqual([]);
+  });
 });

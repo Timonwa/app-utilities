@@ -7,10 +7,9 @@ export default defineConfig({
   entry: ["src/index.ts", "src/browser/index.ts"],
   format: ["esm", "cjs"],
   dts: true,
-  // Zero runtime dependencies so far, and worth keeping that way: every dependency
-  // a utilities package adds is one every consumer inherits whether they use that
-  // function or not. Anything added later belongs in `external` so it is not
-  // duplicated for consumers who already depend on it.
+  // One runtime dependency (date-fns), kept that way on purpose: every dependency a
+  // utilities package adds is one every consumer inherits. tsdown leaves `dependencies`
+  // external, so consumers who already have date-fns don't get a second copy.
   clean: true,
   treeshake: true,
   sourcemap: true,

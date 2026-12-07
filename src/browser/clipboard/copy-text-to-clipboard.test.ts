@@ -1,6 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { installBareNavigator, installClipboardMock } from "./_test-helpers.js";
 import { copyTextToClipboard } from "./index.js";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("copyTextToClipboard", () => {
   it("writes the text and resolves true on success", async () => {
@@ -13,6 +17,14 @@ describe("copyTextToClipboard", () => {
     const { writeText } = installClipboardMock();
     await expect(copyTextToClipboard("")).resolves.toBe(true);
     expect(writeText).toHaveBeenCalledWith("");
+  });
+
+  it("copies an empty string, not the word, for null and undefined", async () => {
+    const { writeText } = installClipboardMock();
+    await expect(copyTextToClipboard(null)).resolves.toBe(true);
+    expect(writeText).toHaveBeenLastCalledWith("");
+    await expect(copyTextToClipboard(undefined)).resolves.toBe(true);
+    expect(writeText).toHaveBeenLastCalledWith("");
   });
 
   it("resolves false when the write is denied", async () => {

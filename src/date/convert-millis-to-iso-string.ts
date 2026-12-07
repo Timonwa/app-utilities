@@ -1,9 +1,11 @@
+import { readMillis, toIsoStringOrEmpty } from "./_shared.js";
+
 /**
- * Milliseconds to a full ISO string — a conversion between representations, not display formatting, hence convert.
- * @param millis - Source milliseconds
- * @returns ISO 8601 string
- * @example convertMillisToISOString(1705276800000) // "2024-01-15T00:00:00.000Z"
+ * Converts milliseconds since the Unix epoch to a full ISO 8601 string in UTC. `""` for
+ * `null`, `NaN` or millis beyond a Date's range, where `toISOString()` would throw.
+ *
+ * @example convertMillisToIsoString(1705276800000) // "2024-01-15T00:00:00.000Z"
  */
-export function convertMillisToISOString(millis: number): string {
-  return new Date(millis).toISOString();
+export function convertMillisToIsoString(millis: number | null | undefined): string {
+  return toIsoStringOrEmpty(readMillis(millis));
 }

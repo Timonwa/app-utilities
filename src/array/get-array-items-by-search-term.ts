@@ -1,34 +1,35 @@
-import { toArrayView } from "./_shared.js";
+import { foldStringForComparison } from "../string/_shared.js";
+import { readSearchableText, toArrayView } from "./_shared.js";
+
+export interface GetArrayItemsBySearchTermOptions<T> {
+  /** Keys searched on each item; only own string, number and bigint values can match. */
+  fields: readonly (keyof T)[];
+}
 
 /**
- * Case-insensitive "contains" across the given fields.
+ * Case- and accent-insensitive "contains" across the given fields, so "curacao" finds "Curaçao".
  *
- * An empty search term returns everything — a search box the user has not typed in
- * yet should show the list, not hide it.
+ * Only an item's own string and number values are searched; other values never match. An
+ * empty search term returns every item, so a search box nobody has typed in shows the list.
  *
- * @example getArrayItemsBySearchTerm([{ name: "Alice" }], "ali", ["name"]) // [{ name: "Alice" }]
+ * @example getArrayItemsBySearchTerm([{ name: "Alice" }, { name: "Bob" }], "ALI", { fields: ["name"] }) // [{ name: "Alice" }]
  */
-export function getArrayItemsBySearchTerm<T extends Record<string, unknown>>(
-  array: T[],
-  searchTerm: string,
-  fields: (keyof T)[],
+export function getArrayItemsBySearchTerm<T extends object>(
+  array: readonly T[] | null | undefined,
+  searchTerm: string | null | undefined,
+  options: GetArrayItemsBySearchTermOptions<T>,
 ): T[] {
   const source = toArrayView(array);
   if (source.length === 0) return [];
 
-  const term = String(searchTerm ?? "")
-    .trim()
-    .toLowerCase();
+  const term = foldStringForComparison(String(searchTerm ?? "").trim());
   if (!term) return [...source];
 
-  const searchable = toArrayView(fields);
-  if (searchable.length === 0) return [];
-
+  const fields = toArrayView(options?.fields);
   return source.filter((item) =>
-    searchable.some((field) =>
-      String(item[field] ?? "")
-        .toLowerCase()
-        .includes(term),
-    ),
+    fields.some((field) => {
+      const text = readSearchableText(item, field);
+      return text !== undefined && foldStringForComparison(text).includes(term);
+    }),
   );
 }

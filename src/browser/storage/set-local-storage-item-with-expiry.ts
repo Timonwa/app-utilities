@@ -1,21 +1,22 @@
-import type { StorageItemWithExpiry } from "./_shared.js";
-import { setLocalStorageItem } from "./set-local-storage-item.js";
+import { writeStorageItemWithExpiry } from "./_shared.js";
+
+export interface SetLocalStorageItemWithExpiryOptions {
+  /** Time to live from now; missing, negative or non-finite writes nothing. */
+  expiryMillis: number;
+}
 
 /**
- * Sets an item in localStorage with an expiry timestamp.
- * @param key - Storage key
- * @param value - Value to store
- * @param expiryMs - Lifetime in milliseconds
- * @example setLocalStorageItemWithExpiry("token", "abc123", 3600000)
+ * Sets an item in localStorage that expires `expiryMillis` from now, returning `true` when written.
+ * Returns `false` and writes nothing outside a browser, for a `null` key, when storage is full or
+ * blocked, or when `expiryMillis` is missing, negative or not finite; `undefined` removes the key. Use
+ * `setLocalStorageItem` for no expiry, and never store tokens or personal data: any script can read it.
+ *
+ * @example setLocalStorageItemWithExpiry("dismissed-banner", true, { expiryMillis: 86_400_000 }) // true; hidden for a day
  */
 export function setLocalStorageItemWithExpiry<T>(
-  key: string,
+  key: string | null | undefined,
   value: T,
-  expiryMs: number,
-): void {
-  const item: StorageItemWithExpiry<T> = {
-    value,
-    expiry: Date.now() + expiryMs,
-  };
-  setLocalStorageItem(key, item);
+  options: SetLocalStorageItemWithExpiryOptions | null | undefined,
+): boolean {
+  return writeStorageItemWithExpiry("local", key, value, options?.expiryMillis);
 }

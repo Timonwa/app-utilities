@@ -1,16 +1,29 @@
-import { getTimeDifferenceInMillis } from "./get-time-difference-in-millis.js";
+import { readTimeStringSeconds } from "./_shared.js";
+
+export interface IsTimeInRangeOptions {
+  /** HH:MM or HH:MM:SS, inclusive. Later than `end`, the range crosses midnight. */
+  start: string | null | undefined;
+  /** HH:MM or HH:MM:SS, inclusive. An invalid or `null` bound makes the check `false`. */
+  end: string | null | undefined;
+}
 
 /**
- * Checks whether an HH:MM time string is within an inclusive range.
- * @param time - Time to check (HH:MM)
- * @param startTime - Range start (HH:MM)
- * @param endTime - Range end (HH:MM)
- * @returns True if within range
- * @example isTimeInRange("14:00", "09:00", "17:00") // true
+ * Checks whether an HH:MM (or HH:MM:SS) time is within an inclusive range. A `start` later
+ * than `end` is a range across midnight (`"23:00"` is in 22:00–06:00). `false` if any
+ * time is invalid or `null`.
+ *
+ * @example isTimeInRange("14:00", { start: "09:00", end: "17:00" }) // true
  */
-export function isTimeInRange(time: string, startTime: string, endTime: string): boolean {
-  const timeMs = getTimeDifferenceInMillis("00:00", time);
-  const startMs = getTimeDifferenceInMillis("00:00", startTime);
-  const endMs = getTimeDifferenceInMillis("00:00", endTime);
-  return timeMs >= startMs && timeMs <= endMs;
+export function isTimeInRange(
+  time: string | null | undefined,
+  range: IsTimeInRangeOptions,
+): boolean {
+  const timeSeconds = readTimeStringSeconds(time);
+  const startSeconds = readTimeStringSeconds(range?.start);
+  const endSeconds = readTimeStringSeconds(range?.end);
+  if (timeSeconds === null || startSeconds === null || endSeconds === null) return false;
+  if (startSeconds <= endSeconds) {
+    return timeSeconds >= startSeconds && timeSeconds <= endSeconds;
+  }
+  return timeSeconds >= startSeconds || timeSeconds <= endSeconds;
 }

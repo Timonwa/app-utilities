@@ -1,18 +1,35 @@
-import type { StorageItemWithExpiry } from "./_shared.js";
-import { getSessionStorageItem } from "./get-session-storage-item.js";
-import { removeSessionStorageItem } from "./remove-session-storage-item.js";
+import {
+  readStorageItemWithExpiry,
+  resolveStoredValue,
+  type StorageItemReadOptions,
+} from "./_shared.js";
+
+export interface GetSessionStorageItemWithExpiryOptions<T> {
+  /** Returned when the item is missing, expired or fails `validate`. */
+  defaultValue?: T;
+  /** A type guard on the parsed JSON; without it the stored value is trusted as `T`. */
+  validate?: (value: unknown) => value is T;
+}
 
 /**
- * Gets an item from sessionStorage, returning undefined if expired. Expired entries are evicted on access.
+ * Gets an unexpired item from sessionStorage, or `defaultValue` when it is missing, expired or fails
+ * `validate`, outside a browser and for a `null` key. Expired entries, and any not written by
+ * `setSessionStorageItemWithExpiry`, are removed on access. Without `validate` the stored JSON is
+ * trusted as `T`, so a `Date` comes back as a string. Never store tokens or personal data here.
  *
- * @example getSessionStorageItemWithExpiry<string>("draft")
+ * @example getSessionStorageItemWithExpiry("draft-title", { defaultValue: "" }) // "Weekly update" until it expires, then ""
  */
-export function getSessionStorageItemWithExpiry<T>(key: string): T | undefined {
-  const item = getSessionStorageItem<StorageItemWithExpiry<T>>(key);
-  if (!item) return undefined;
-  if (Date.now() > item.expiry) {
-    removeSessionStorageItem(key);
-    return undefined;
-  }
-  return item.value;
+export function getSessionStorageItemWithExpiry<T = unknown>(
+  key: string | null | undefined,
+  options: GetSessionStorageItemWithExpiryOptions<T> & { defaultValue: T },
+): T;
+export function getSessionStorageItemWithExpiry<T = unknown>(
+  key: string | null | undefined,
+  options?: GetSessionStorageItemWithExpiryOptions<T> | null,
+): T | undefined;
+export function getSessionStorageItemWithExpiry(
+  key: string | null | undefined,
+  options?: StorageItemReadOptions<unknown> | null,
+): unknown {
+  return resolveStoredValue(readStorageItemWithExpiry("session", key), options);
 }

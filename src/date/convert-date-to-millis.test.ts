@@ -15,4 +15,10 @@ describe("convertDateToMillis", () => {
   it("returns NaN for an invalid Date", () => {
     expect(convertDateToMillis(new Date("junk"))).toBeNaN();
   });
+
+  // `null.getTime()` used to throw.
+  it("returns NaN for null and undefined instead of throwing", () => {
+    expect(convertDateToMillis(null)).toBeNaN();
+    expect(convertDateToMillis(undefined)).toBeNaN();
+  });
 });

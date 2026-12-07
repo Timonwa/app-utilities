@@ -1,40 +1,35 @@
-import type { CloudinaryAssetType } from "./build-cloudinary-url.js";
-import { buildCloudinaryUrl } from "./build-cloudinary-url.js";
+import {
+  type BuildCloudinaryUrlOptions,
+  buildCloudinaryUrl,
+} from "./build-cloudinary-url.js";
+
+export interface BuildCloudinaryUrlVariantsOptions<
+  TVariants extends Readonly<Record<string, string>>,
+> extends Omit<BuildCloudinaryUrlOptions, "transform"> {
+  /** Transforms by name, such as `{ thumb: "c_fill,w_96" }`; you get one URL per name. */
+  variants: TVariants | null | undefined;
+}
 
 /**
- * Builds one URL per named transform, so a caller derives a whole set of variants from a
- * single public id in one call.
+ * Builds one URL per named transform from a single public id and version, keyed and typed by
+ * the `variants` map you pass. The names and transforms are yours; each URL is what
+ * `buildCloudinaryUrl` returns for that transform, so `""` when a part is empty or invalid.
+ * `null` options are `{}`.
  *
- * The variant names and their transforms are the caller's — this owns only the URL shape.
- * Return type is keyed by the map you pass, so the result is typed without a cast.
- *
- * @example
- * buildCloudinaryUrlVariants({
- *   cloudName: "demo",
- *   publicId: "events/e1/p2",
- *   variants: {
- *     thumbnail: "c_limit,w_300,h_300,q_auto,f_auto",
- *     preview: "t_watermark_v1,q_auto,f_auto",
- *     cover: "c_fill,g_auto:faces,w_300,h_200,q_auto,f_auto",
- *   },
- * })
- * // { thumbnail: "…", preview: "…", cover: "…" }
+ * @example buildCloudinaryUrlVariants({ cloudName: "demo", publicId: "a", version: 1, variants: { thumb: "c_fill,g_auto,w_96,h_96/f_auto/q_auto" } }) // { thumb: "https://res.cloudinary.com/demo/image/upload/c_fill,g_auto,w_96,h_96/f_auto/q_auto/v1/a" }
  */
-export function buildCloudinaryUrlVariants<TVariants extends Record<string, string>>({
-  cloudName,
-  publicId,
-  variants,
-  assetType = "image",
-}: {
-  cloudName: string;
-  publicId: string;
-  variants: TVariants;
-  assetType?: CloudinaryAssetType;
-}): Record<keyof TVariants, string> {
-  const entries = Object.entries(variants).map(([name, transform]) => [
-    name,
-    buildCloudinaryUrl({ cloudName, publicId, transform, assetType }),
-  ]);
-
+export function buildCloudinaryUrlVariants<
+  TVariants extends Readonly<Record<string, string>>,
+>(
+  options: BuildCloudinaryUrlVariantsOptions<TVariants> | null | undefined,
+): Record<keyof TVariants, string> {
+  const entries: [string, string][] = [];
+  if (options) {
+    const { variants, ...urlOptions } = options;
+    for (const [name, transform] of Object.entries(variants ?? {})) {
+      entries.push([name, buildCloudinaryUrl({ ...urlOptions, transform })]);
+    }
+  }
+  // Object.fromEntries can't carry the key type; the entries are exactly the keys of `variants`.
   return Object.fromEntries(entries) as Record<keyof TVariants, string>;
 }

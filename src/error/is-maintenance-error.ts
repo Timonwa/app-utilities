@@ -1,26 +1,36 @@
+import { readErrorProp } from "./_shared.js";
+
+export interface IsMaintenanceErrorOptions {
+  /** Defaults to `"PLATFORM_MAINTENANCE"`; `""` turns the code check off. */
+  code?: string;
+  /** Matched in any case; defaults to `"scheduled maintenance"`; blank turns it off. */
+  messageIncludes?: string;
+}
+
 /**
- * Whether an error means "the platform is deliberately down", so an error boundary can
- * render the maintenance page instead of "Something went wrong". The structured code is
- * checked first; the message substring is the dev-mode fallback where frameworks
- * preserve messages.
+ * Whether an error means the platform is deliberately down, so an error boundary can show the
+ * maintenance page: its `code` equals `code` ("PLATFORM_MAINTENANCE"), or its message contains
+ * `messageIncludes` ("scheduled maintenance", any case) where a framework keeps messages. An
+ * empty `code` or `messageIncludes` turns that check off, and it never throws.
  *
- * The code and substring are parameters because they are the app's contract with its
- * own kill switch — the defaults match the house convention.
- *
- * @example isMaintenanceError(err) // true
+ * @example isMaintenanceError({ code: "PLATFORM_MAINTENANCE" }) // true
  */
 export function isMaintenanceError(
   error: unknown,
-  options: { code?: string; messageIncludes?: string } = {},
+  options: IsMaintenanceErrorOptions = {},
 ): boolean {
   const { code = "PLATFORM_MAINTENANCE", messageIncludes = "scheduled maintenance" } =
-    options;
-  if (error === null || typeof error !== "object") return false;
-
-  const candidate = error as { code?: unknown; message?: unknown };
-  if (candidate.code === code) return true;
-  return (
-    typeof candidate.message === "string" &&
-    candidate.message.toLowerCase().includes(messageIncludes.toLowerCase())
-  );
+    options ?? {};
+  try {
+    if (code !== "" && readErrorProp(error, "code") === code) return true;
+    const message = readErrorProp(error, "message");
+    // `"".includes("")` is true, so an empty substring would match every message.
+    return (
+      messageIncludes.trim() !== "" &&
+      typeof message === "string" &&
+      message.toLowerCase().includes(messageIncludes.toLowerCase())
+    );
+  } catch {
+    return false;
+  }
 }
