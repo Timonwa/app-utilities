@@ -18,16 +18,7 @@ const hasErrorTag = (value: unknown): value is Error =>
 const hasWrappedPrefix = (message: string, prefix: string): boolean =>
   message.startsWith(`${prefix} (`) && message.endsWith(")");
 
-/**
- * Whether an error is `fetch` failing to get any response — offline, DNS failure,
- * connection refused or dropped — across Chrome, Firefox, Safari, Node, Deno, Bun and
- * Cloudflare Workers, which each word it differently. HTTP error statuses do not count
- * (fetch resolves those), nor do aborts and timeouts. Browsers deliberately report a
- * CORS rejection the same way, so it matches too.
- *
- * @example isFetchNetworkError(new TypeError("Failed to fetch")) // true
- */
-export function isFetchNetworkError(error: unknown): boolean {
+function readNetworkErrorVerdict(error: unknown): boolean {
   if (
     !hasErrorTag(error) ||
     error.name !== "TypeError" ||
@@ -44,4 +35,21 @@ export function isFetchNetworkError(error: unknown): boolean {
   if (message.startsWith("error sending request for url")) return true; // Deno
   if (hasWrappedPrefix(message, "Failed to fetch")) return true;
   return NETWORK_ERROR_MESSAGES.has(message);
+}
+
+/**
+ * Whether an error is `fetch` failing to get any response — offline, DNS failure, connection
+ * refused or dropped — across Chrome, Firefox, Safari, Node, Deno, Bun and Cloudflare Workers,
+ * which each word it differently. HTTP error statuses, aborts and timeouts don't count; a CORS
+ * rejection does, since browsers report it the same way. Never throws.
+ *
+ * @example isFetchNetworkError(new TypeError("Failed to fetch")) // true
+ */
+export function isFetchNetworkError(error: unknown): boolean {
+  try {
+    return readNetworkErrorVerdict(error);
+  } catch {
+    // A revoked proxy or throwing getter is not a network error, and must not become a new one.
+    return false;
+  }
 }

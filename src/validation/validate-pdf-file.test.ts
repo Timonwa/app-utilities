@@ -13,3 +13,15 @@ describe("validatePdfFile", () => {
     expect(validatePdfFile(file("")).valid).toBe(false);
   });
 });
+
+describe("messages and null input", () => {
+  it("replaces the message", () => {
+    expect(
+      validatePdfFile(file("image/png"), { messages: { invalidType: "PDF only" } }),
+    ).toEqual({ valid: false, message: "PDF only" });
+  });
+
+  it("reads a null file as invalid instead of throwing", () => {
+    expect(validatePdfFile(null).valid).toBe(false);
+  });
+});

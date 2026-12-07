@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateEmail } from "./index.js";
+import { DEFAULT_EMAIL_MESSAGES, validateEmail } from "./index.js";
 
 describe("one result shape everywhere", () => {
   it("valid results carry no message; invalid ones do", () => {
@@ -43,5 +43,21 @@ describe("one result shape everywhere", () => {
   it("stays linear on a 200 000-character input that made the old regex backtrack", () => {
     expect(validateEmail(`a@${".".repeat(200_000)} `).valid).toBe(false);
     expect(validateEmail(`a@${"a.".repeat(100_000)}`).valid).toBe(false);
+  });
+});
+
+describe("messages", () => {
+  it("replaces either message and keeps the default for the other", () => {
+    const messages = { required: "Saisissez une adresse" };
+    expect(validateEmail("", { messages }).message).toBe("Saisissez une adresse");
+    expect(validateEmail("nope", { messages }).message).toBe("Invalid email format");
+    expect(
+      validateEmail("a@b", { messages: { invalidFormat: "Adresse invalide" } }).message,
+    ).toBe("Adresse invalide");
+  });
+
+  it("reads null as missing and exports the defaults", () => {
+    expect(validateEmail(null).message).toBe(DEFAULT_EMAIL_MESSAGES.required);
+    expect(validateEmail("a@b.co", null as never)).toEqual({ valid: true });
   });
 });

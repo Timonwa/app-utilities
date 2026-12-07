@@ -46,6 +46,6 @@ describe("getFormDataString", () => {
         "tag",
       ),
     ).toBe("a");
-    expect(getFormDataString(null as unknown as FormData, "x")).toBeUndefined();
+    expect(getFormDataString(null, "x")).toBeUndefined();
   });
 });

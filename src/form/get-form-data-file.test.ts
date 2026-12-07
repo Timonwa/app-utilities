@@ -25,6 +25,6 @@ describe("getFormDataFile", () => {
     data.append("note", "hello");
     expect(getFormDataFile(data, "note")).toBeUndefined();
     expect(getFormDataFile(data, "missing")).toBeUndefined();
-    expect(getFormDataFile(null as unknown as FormData, "x")).toBeUndefined();
+    expect(getFormDataFile(null, "x")).toBeUndefined();
   });
 });

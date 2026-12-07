@@ -20,3 +20,11 @@ describe("edge shapes", () => {
     expect(isError(undefined)).toBe(false);
   });
 });
+
+describe("hostile values", () => {
+  it("is false for a revoked proxy instead of throwing", () => {
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+    expect(isError(proxy)).toBe(false);
+  });
+});

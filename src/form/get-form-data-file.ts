@@ -4,9 +4,12 @@
  * absent; a real zero-byte file keeps its name and is returned. A text value under the
  * name is not a file and returns `undefined`.
  *
- * @example getFormDataFile(formData, "avatar")?.size // 48213 or undefined
+ * @example getFormDataFile(new FormData(), "avatar") // undefined
  */
-export function getFormDataFile(formData: FormData, name: string): File | undefined {
+export function getFormDataFile(
+  formData: FormData | null | undefined,
+  name: string,
+): File | undefined {
   const value = formData?.get?.(name);
   if (typeof File === "undefined" || !(value instanceof File)) return undefined;
   return value.size === 0 && value.name === "" ? undefined : value;

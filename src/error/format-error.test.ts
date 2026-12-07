@@ -23,3 +23,52 @@ describe("formatError", () => {
     expect(formatError(undefined)).toBe("An unknown error occurred");
   });
 });
+
+describe("empty messages and the fallback", () => {
+  const emptyFirebaseError = { name: "FirebaseError", code: "auth/x", message: "" };
+
+  it("treats empty and whitespace-only messages as absent", () => {
+    expect(formatError(new Error(""), { fallback: "Nope" })).toBe("Nope");
+    expect(formatError("", { fallback: "Nope" })).toBe("Nope");
+    expect(formatError(" \n ")).toBe("An unknown error occurred");
+    expect(formatError(emptyFirebaseError, { fallback: "Nope" })).toBe("Nope");
+    expect(formatError(emptyFirebaseError)).toBe("An unknown error occurred");
+  });
+
+  it("reads an empty fallback as absent in every branch", () => {
+    expect(formatError(emptyFirebaseError, { fallback: "" })).toBe(
+      "An unknown error occurred",
+    );
+    expect(formatError(undefined, { fallback: "" })).toBe("An unknown error occurred");
+  });
+
+  it("ignores an empty result from messageForCode", () => {
+    expect(formatError(firebaseError, { messageForCode: () => "" })).toBe("raw sdk text");
+  });
+
+  it("skips an empty server message for the HTTP error's own message", () => {
+    expect(
+      formatError({
+        status: 400,
+        message: "Bad request",
+        response: { data: { message: "" } },
+      }),
+    ).toBe("Bad request");
+  });
+
+  it("never throws, even on a throwing getter or messageForCode", () => {
+    const hostile = {
+      get name(): string {
+        throw new Error("getter exploded");
+      },
+    };
+    expect(formatError(hostile, { fallback: "Nope" })).toBe("Nope");
+    expect(
+      formatError(firebaseError, {
+        messageForCode: () => {
+          throw new Error("map exploded");
+        },
+      }),
+    ).toBe("An unknown error occurred");
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateUrl } from "./index.js";
+import { DEFAULT_URL_MESSAGES, validateUrl } from "./index.js";
 
 describe("form validators", () => {
   it("urls", () => {
@@ -66,5 +66,25 @@ describe("protocol allowlist", () => {
     expect(validateUrl(undefined as never, null as never).message).toBe(
       "Invalid URL format",
     );
+  });
+});
+
+describe("messages", () => {
+  it("replaces the format message", () => {
+    expect(validateUrl("nope", { messages: { invalidFormat: "Bad link" } }).message).toBe(
+      "Bad link",
+    );
+  });
+
+  it("passes the normalized allowed protocols to a message function", () => {
+    expect(
+      validateUrl("ftp://x.com", {
+        protocols: ["HTTPS"],
+        messages: {
+          disallowedProtocol: ({ protocols }) => `Only ${protocols.join("/")}`,
+        },
+      }).message,
+    ).toBe("Only https:");
+    expect(DEFAULT_URL_MESSAGES.invalidFormat).toBe("Invalid URL format");
   });
 });

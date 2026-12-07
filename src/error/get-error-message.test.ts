@@ -91,3 +91,34 @@ describe("unusable messages", () => {
     expect(getErrorMessage(hostile)).toBe(GENERIC);
   });
 });
+
+describe("fallback option", () => {
+  it("returns the caller's fallback instead of the generic message", () => {
+    expect(getErrorMessage(undefined, { fallback: "Something went wrong" })).toBe(
+      "Something went wrong",
+    );
+    expect(getErrorMessage({ message: "" }, { fallback: "Try again" })).toBe("Try again");
+  });
+
+  it("keeps a real message over the fallback", () => {
+    expect(getErrorMessage(new Error("boom"), { fallback: "Try again" })).toBe("boom");
+  });
+
+  it("reads an empty fallback or a null options object as absent", () => {
+    expect(getErrorMessage(undefined, { fallback: "" })).toBe(GENERIC);
+    expect(getErrorMessage(undefined, null as never)).toBe(GENERIC);
+  });
+
+  it("uses the fallback when a getter throws", () => {
+    const hostile = {
+      get message(): string {
+        throw new Error("getter exploded");
+      },
+    };
+    expect(getErrorMessage(hostile, { fallback: "Try again" })).toBe("Try again");
+  });
+
+  it("treats a whitespace-only message as absent", () => {
+    expect(getErrorMessage({ message: "   " })).toBe(GENERIC);
+  });
+});

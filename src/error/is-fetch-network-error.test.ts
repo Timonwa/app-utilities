@@ -44,3 +44,18 @@ describe("isFetchNetworkError", () => {
     expect(isFetchNetworkError("Failed to fetch")).toBe(false);
   });
 });
+
+describe("hostile values", () => {
+  it("is false for a revoked proxy or a throwing getter instead of throwing", () => {
+    const { proxy, revoke } = Proxy.revocable({}, {});
+    revoke();
+    const hostile = new TypeError("Failed to fetch");
+    Object.defineProperty(hostile, "message", {
+      get() {
+        throw new Error("getter exploded");
+      },
+    });
+    expect(isFetchNetworkError(proxy)).toBe(false);
+    expect(isFetchNetworkError(hostile)).toBe(false);
+  });
+});
