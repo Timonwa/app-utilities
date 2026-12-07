@@ -17,4 +17,9 @@ describe("subtractMonthsFromMillis", () => {
       subtractMonthsFromMillis(Date.UTC(2024, 2, 31, 3), 1, { timeZone: "UTC" }),
     ).toBe(Date.UTC(2024, 1, 29, 3));
   });
+
+  it("returns NaN for null and undefined instead of reading the epoch", () => {
+    expect(subtractMonthsFromMillis(null, 1)).toBeNaN();
+    expect(subtractMonthsFromMillis(undefined, 1)).toBeNaN();
+  });
 });

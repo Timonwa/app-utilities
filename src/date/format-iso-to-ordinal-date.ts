@@ -1,4 +1,13 @@
-import { formatDateWithIntl, readIsoString } from "./_shared.js";
+import {
+  formatDateWithIntl,
+  getZonedDateParts,
+  isTimeZoneGiven,
+  readIsoStringInTimeZone,
+} from "./_shared.js";
+
+export interface FormatIsoToOrdinalDateOptions {
+  timeZone?: string;
+}
 
 const getDaySuffix = (day: number): string => {
   if (day >= 11 && day <= 13) return "th";
@@ -16,15 +25,30 @@ const getDaySuffix = (day: number): string => {
 };
 
 /**
- * An ISO string as an English ordinal date — "22nd Jun, 2023". A bare YYYY-MM-DD is that
- * calendar day in every time zone. `""` for a string that isn't ISO or `null`.
+ * An ISO string as an English ordinal date — "22nd Jun, 2023"; English only by design. A
+ * bare YYYY-MM-DD is that calendar day; the day is the runtime's local one, or
+ * `timeZone`'s when given, which also reads a string with no offset. `""` for a string
+ * that isn't ISO, `null` or an unknown zone.
  *
- * @example formatISOToOrdinalDate("2023-06-22") // "22nd Jun, 2023"
+ * @example formatIsoToOrdinalDate("2023-06-22") // "22nd Jun, 2023"
  */
-export function formatISOToOrdinalDate(isoString: string | null | undefined): string {
-  const date = readIsoString(isoString);
+export function formatIsoToOrdinalDate(
+  isoString: string | null | undefined,
+  options?: FormatIsoToOrdinalDateOptions,
+): string {
+  const timeZone = options?.timeZone;
+  const date = readIsoStringInTimeZone(isoString, timeZone);
   if (!date) return "";
-  const day = date.getDate();
-  const month = formatDateWithIntl(date, "en-US", { month: "short" });
-  return `${day}${getDaySuffix(day)} ${month}, ${date.getFullYear()}`;
+  let day = date.getDate();
+  let year = date.getFullYear();
+  if (isTimeZoneGiven(timeZone)) {
+    const parts = getZonedDateParts(date, timeZone);
+    if (!parts) return "";
+    ({ day, year } = parts);
+  }
+  const month = formatDateWithIntl(date, "en-US", {
+    month: "short",
+    timeZone: timeZone ?? undefined,
+  });
+  return `${day}${getDaySuffix(day)} ${month}, ${year}`;
 }

@@ -29,7 +29,9 @@ describe("formatDateToDateTimeLocal", () => {
 
   it("degrades to an empty string", () => {
     expect(formatDateToDateTimeLocal(new Date(""), { timeZone: "UTC" })).toBe("");
-    expect(formatDateToDateTimeLocal(new Date(), { timeZone: "Mars/Olympus" })).toBe("");
-    expect(formatDateToDateTimeLocal(new Date(), undefined as never)).toBe("");
+    expect(
+      formatDateToDateTimeLocal(new Date(2024, 0, 15), { timeZone: "Mars/Olympus" }),
+    ).toBe("");
+    expect(formatDateToDateTimeLocal(null, { timeZone: "UTC" })).toBe("");
   });
 });

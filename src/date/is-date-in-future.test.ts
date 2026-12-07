@@ -19,4 +19,9 @@ describe("isDateInFuture", () => {
     expect(isDateInFuture(new Date(2024, 0, 15, 12, 0, 0))).toBe(false);
     expect(isDateInFuture(new Date(2024, 0, 15, 11, 59))).toBe(false);
   });
+
+  it("returns false for null and undefined", () => {
+    expect(isDateInFuture(null)).toBe(false);
+    expect(isDateInFuture(undefined)).toBe(false);
+  });
 });

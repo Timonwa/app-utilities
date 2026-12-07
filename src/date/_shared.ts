@@ -16,8 +16,30 @@ export const RELATIVE_TIME_DIVISIONS: ReadonlyArray<{
   { amount: Number.POSITIVE_INFINITY, unit: "year" },
 ];
 
+/** The signed amount and unit to show for an offset in seconds. Rounds first and carries
+ *  to the next unit when rounding fills this one, so 59.6 s is 1 minute, not 60 seconds. */
+export function getRelativeTimeAmount(seconds: number): {
+  value: number;
+  unit: Intl.RelativeTimeFormatUnit;
+} {
+  let duration = seconds;
+  for (const division of RELATIVE_TIME_DIVISIONS) {
+    const rounded = Math.round(Math.abs(duration));
+    // Both checks: a week (4.34524) rounds to 4 while already past a month's length.
+    if (Math.abs(duration) < division.amount && rounded < division.amount) {
+      return { value: duration < 0 ? -rounded : rounded, unit: division.unit };
+    }
+    duration /= division.amount;
+  }
+  return { value: Math.round(duration), unit: "year" };
+}
+
 export const padNumber = (value: number, length = 2): string =>
   String(value).padStart(length, "0");
+
+export function isTimeZoneGiven(timeZone: string | null | undefined): timeZone is string {
+  return timeZone !== undefined && timeZone !== null;
+}
 
 /** The Date when it holds a real instant, else `null` — `null`, strings and Invalid Dates
  *  all fail. */
@@ -229,6 +251,33 @@ export function readIsoString(value: unknown): Date | null {
   return OTHER_ISO_FORM_PATTERN.test(value) ? readValidDate(parseISO(value)) : null;
 }
 
+/** `readIsoString` limited to a date-time that names its offset (a Z or ±HH:mm), so it is
+ *  one instant everywhere; `null` for a bare date or a time with no offset. */
+export function readIsoInstantString(value: unknown): Date | null {
+  if (typeof value !== "string") return null;
+  const timeStart = value.search(/[T ]/);
+  // Past the date, a Z, + or - can only start the offset.
+  if (timeStart === -1 || !/[Z+-]/.test(value.slice(timeStart))) return null;
+  return readIsoString(value);
+}
+
+/** `readIsoString`, except that a string with no offset is wall time in `timeZone` rather
+ *  than the runtime's zone, so "2024-01-15" is that day there. `null` for an unknown zone. */
+export function readIsoStringInTimeZone(
+  value: unknown,
+  timeZone: string | null | undefined,
+): Date | null {
+  const date = readIsoString(value);
+  if (!isTimeZoneGiven(timeZone) || !date || typeof value !== "string") return date;
+  const timeStart = value.search(/[T ]/);
+  if (timeStart !== -1 && /[Z+-]/.test(value.slice(timeStart))) return date;
+  // Read as UTC, an offset-free string's instant is its wall time as UTC millis.
+  const wallDate = readIsoString(timeStart === -1 ? `${value}T00:00Z` : `${value}Z`);
+  return wallDate
+    ? readMillis(getInstantForWallTime(wallDate.getTime(), timeZone))
+    : null;
+}
+
 /** The instants that show a wall time (its parts as UTC millis) in a zone, earliest first:
  *  one normally, two in a DST fall-back overlap, none in a spring-forward gap. `null` for
  *  an unknown zone. */
@@ -267,17 +316,86 @@ export function addMonthsInTimeZone(date: Date, months: number, timeZone: string
   const day = Math.min(parts.day, getDaysInMonth(year, month));
   const milliseconds = ((date.getTime() % 1000) + 1000) % 1000;
   const wallTime = getUtcMillisFromParts({ ...parts, year, month, day }, milliseconds);
+  return new Date(getInstantForWallTime(wallTime, timeZone));
+}
 
+/** The instant that shows a wall time (its parts as UTC millis) in a zone: the earlier of
+ *  a repeated one, and a skipped one moved forward by the gap. `NaN` for an unknown zone. */
+export function getInstantForWallTime(wallTime: number, timeZone: string): number {
   const instants = getInstantsForWallTime(wallTime, timeZone);
-  if (!instants) return new Date(Number.NaN);
+  if (!instants) return Number.NaN;
   const earliest = instants[0];
-  if (earliest !== undefined) return new Date(earliest);
+  if (earliest !== undefined) return earliest;
   // A skipped wall time keeps the offset from before the jump, so it lands the gap later.
   const offsetBefore = getZonedOffsetMillis(
     new Date(wallTime - MILLIS_PER_DAY),
     timeZone,
   );
-  return new Date(offsetBefore === null ? Number.NaN : wallTime - offsetBefore);
+  return offsetBefore === null ? Number.NaN : wallTime - offsetBefore;
+}
+
+/** Calendar days added on a zone's wall clock, keeping the time of day, with the same DST
+ *  rule as `getInstantForWallTime`; a fraction then adds that share of 24 hours. Invalid
+ *  Date for an invalid date, amount or zone. */
+export function addDaysInTimeZone(
+  date: Date | null,
+  days: number,
+  timeZone: string,
+): Date {
+  const parts = date ? getZonedDateParts(date, timeZone) : null;
+  const wholeDays = Math.trunc(days);
+  if (!date || !parts || !Number.isFinite(wholeDays)) return new Date(Number.NaN);
+  const milliseconds = ((date.getTime() % 1000) + 1000) % 1000;
+  const wallTime =
+    getUtcMillisFromParts(parts, milliseconds) + wholeDays * MILLIS_PER_DAY;
+  return new Date(
+    getInstantForWallTime(wallTime, timeZone) + (days - wholeDays) * MILLIS_PER_DAY,
+  );
+}
+
+/** Calendar days added on the runtime's local calendar, keeping the time of day across
+ *  DST; a fraction then adds that share of 24 hours. Invalid Date for `null`. */
+export function addDaysInLocalTime(date: Date | null | undefined, days: number): Date {
+  const result = new Date(date ?? Number.NaN);
+  const wholeDays = Math.trunc(days);
+  result.setDate(result.getDate() + wholeDays);
+  return new Date(result.getTime() + (days - wholeDays) * MILLIS_PER_DAY);
+}
+
+/** The first instant of the zone's calendar day `days` after the one holding `date` —
+ *  after the gap when DST skips midnight. `NaN` for an invalid date or zone. */
+export function getStartOfDayInTimeZone(
+  date: Date | null,
+  timeZone: string,
+  days = 0,
+): number {
+  const parts = date ? getZonedDateParts(date, timeZone) : null;
+  if (!parts) return Number.NaN;
+  const midnight = getUtcMillisFromParts({ ...parts, hour: 0, minute: 0, second: 0 });
+  return getInstantForWallTime(midnight + days * MILLIS_PER_DAY, timeZone);
+}
+
+/** The first instant of the zone's calendar month `months` after the one holding `date`.
+ *  `NaN` for an invalid date or zone. */
+export function getStartOfMonthInTimeZone(
+  date: Date | null,
+  timeZone: string,
+  months = 0,
+): number {
+  const parts = date ? getZonedDateParts(date, timeZone) : null;
+  if (!parts) return Number.NaN;
+  const monthIndex = parts.year * 12 + parts.month - 1 + months;
+  const year = Math.floor(monthIndex / 12);
+  const month = monthIndex - year * 12 + 1;
+  const wallTime = getUtcMillisFromParts({
+    year,
+    month,
+    day: 1,
+    hour: 0,
+    minute: 0,
+    second: 0,
+  });
+  return getInstantForWallTime(wallTime, timeZone);
 }
 
 /** Calendar months added on the runtime's local calendar, or on `timeZone`'s wall clock
@@ -290,4 +408,14 @@ export function addCalendarMonths(
   return timeZone === undefined || timeZone === null
     ? addMonths(date, months)
     : addMonthsInTimeZone(date, months, timeZone);
+}
+
+/** Ascending -1, 0 or 1, with a missing time after every real one so a sort keeps them last. */
+export function compareTimesInvalidLast(
+  timeA: number | undefined,
+  timeB: number | undefined,
+): number {
+  if (timeA === undefined) return timeB === undefined ? 0 : 1;
+  if (timeB === undefined) return -1;
+  return Math.sign(timeA - timeB);
 }

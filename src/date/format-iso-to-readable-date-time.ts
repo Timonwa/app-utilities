@@ -1,21 +1,25 @@
-import { formatDateWithIntl, readIsoString } from "./_shared.js";
+import { readIsoStringInTimeZone } from "./_shared.js";
+import { formatDateToReadableDateTime } from "./format-date-to-readable-date-time.js";
+
+export interface FormatIsoToReadableDateTimeOptions {
+  locale?: string;
+  timeZone?: string;
+}
 
 /**
- * An ISO string as a localized date and time in the runtime's zone — "January 15, 2024
- * at 10:30 AM" in en-US. A string with no offset is read as local time. `""` for a string
- * that isn't ISO, `null` or an invalid locale.
+ * An ISO string as a localized date and time — "January 15, 2024 at 10:30 AM" in en-US.
+ * `locale` defaults to the runtime's. Shown in the runtime's local time zone, or in
+ * `timeZone` when given; a string with no offset is wall time in that same zone. `""` for
+ * a string that isn't ISO, `null`, an invalid locale or an unknown zone.
  *
- * @example formatISOToReadableDateTime("2024-01-15T10:30:00") // "January 15, 2024 at 10:30 AM"
+ * @example formatIsoToReadableDateTime("2024-01-15T10:30:00", { locale: "en-US" }) // "January 15, 2024 at 10:30 AM"
  */
-export function formatISOToReadableDateTime(
+export function formatIsoToReadableDateTime(
   isoString: string | null | undefined,
-  locale: string = "en-US",
+  options?: FormatIsoToReadableDateTimeOptions,
 ): string {
-  return formatDateWithIntl(readIsoString(isoString), locale, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return formatDateToReadableDateTime(
+    readIsoStringInTimeZone(isoString, options?.timeZone),
+    options,
+  );
 }

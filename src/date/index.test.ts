@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 describe("add/subtract symmetry", () => {
-  it("every add* has a subtract* mirror, and they invert each other", async () => {
+  it("pairs every add* with a subtract* mirror", async () => {
     const api = await import("./index.js");
     const adds = Object.keys(api).filter((k) => k.startsWith("add"));
     for (const add of adds) {
@@ -18,7 +18,7 @@ describe("add/subtract symmetry", () => {
       date.getTime(),
     );
     const iso = "2024-06-15T12:00:00.000Z";
-    expect(api.subtractHoursFromISODate(api.addHoursToISODate(iso, 5), 5)).toBe(iso);
+    expect(api.subtractHoursFromIsoDate(api.addHoursToIsoDate(iso, 5), 5)).toBe(iso);
     const millis = date.getTime();
     expect(api.subtractYearsFromMillis(api.addYearsToMillis(millis, 2), 2)).toBe(millis);
   });

@@ -1,9 +1,13 @@
 import { addMinutesToMillis } from "./add-minutes-to-millis.js";
 
 /**
- * Subtracts minutes from a milliseconds timestamp.
- * @example subtractMinutesFromMillis(millis, 2) // 2 minutes earlier
+ * Subtracts exact minutes from a millis timestamp. `NaN` for `null`.
+ *
+ * @example subtractMinutesFromMillis(Date.UTC(2024, 0, 15, 10, 30), 20) // 1705313400000
  */
-export function subtractMinutesFromMillis(millis: number, minutes: number): number {
+export function subtractMinutesFromMillis(
+  millis: number | null | undefined,
+  minutes: number,
+): number {
   return addMinutesToMillis(millis, -minutes);
 }

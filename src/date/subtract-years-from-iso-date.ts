@@ -1,22 +1,22 @@
-import { addYearsToISODate } from "./add-years-to-iso-date.js";
+import { addYearsToIsoDate } from "./add-years-to-iso-date.js";
 
-export interface SubtractYearsFromISODateOptions {
+export interface SubtractYearsFromIsoDateOptions {
   timeZone?: string;
 }
 
 /**
  * Subtracts calendar years from an ISO string, clamping Feb 29 to Feb 28 in a non-leap
- * target year. Without `timeZone` it uses the runtime's local calendar, so a UTC server
- * and a New York browser can disagree; a `timeZone` gives one answer everywhere, moving
- * a DST-skipped wall time forward by the gap and taking the earlier of a repeated one.
- * `""` for a string that isn't ISO, `null` or an unknown zone.
+ * target year. Uses the runtime's local time zone, so a UTC server and a New York browser
+ * can disagree; a `timeZone` gives one answer everywhere and reads a string with no
+ * offset there, with the same DST rule as `addYearsToIsoDate`. `""` for a string that
+ * isn't ISO, `null` or an unknown zone.
  *
- * @example subtractYearsFromISODate("2024-02-29T12:00:00.000Z", 1, { timeZone: "UTC" }) // "2023-02-28T12:00:00.000Z"
+ * @example subtractYearsFromIsoDate("2024-02-29T12:00:00.000Z", 1, { timeZone: "UTC" }) // "2023-02-28T12:00:00.000Z"
  */
-export function subtractYearsFromISODate(
+export function subtractYearsFromIsoDate(
   isoString: string | null | undefined,
   years: number,
-  options?: SubtractYearsFromISODateOptions,
+  options?: SubtractYearsFromIsoDateOptions,
 ): string {
-  return addYearsToISODate(isoString, -years, options);
+  return addYearsToIsoDate(isoString, -years, options);
 }

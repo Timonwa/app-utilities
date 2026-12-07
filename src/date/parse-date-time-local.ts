@@ -23,7 +23,7 @@ const DATE_TIME_LOCAL_PATTERN =
  * @example parseDateTimeLocal("2026-03-08T14:30", { timeZone: "Africa/Lagos" })?.toISOString() // "2026-03-08T13:30:00.000Z"
  */
 export function parseDateTimeLocal(
-  value: string,
+  value: string | null | undefined,
   options: ParseDateTimeLocalOptions,
 ): Date | null {
   const timeZone = options?.timeZone;
@@ -49,7 +49,7 @@ export function parseDateTimeLocal(
   const latest = instants[instants.length - 1];
   if (earliest === undefined || latest === undefined) return null;
   if (earliest === latest) return new Date(earliest);
-  const ambiguous = options.ambiguous ?? "reject";
+  const ambiguous = options?.ambiguous ?? "reject";
   if (ambiguous === "reject") return null;
   return new Date(ambiguous === "later" ? latest : earliest);
 }

@@ -30,4 +30,12 @@ describe("isDateToday", () => {
     expect(isDateToday(null)).toBe(false);
     expect(isDateToday(undefined)).toBe(false);
   });
+
+  it("compares calendar days in a timeZone when one is given", () => {
+    vi.setSystemTime(new Date("2024-01-15T23:30:00.000Z"));
+    const lagosToday = new Date("2024-01-16T08:00:00.000Z");
+    expect(isDateToday(lagosToday, { timeZone: "Africa/Lagos" })).toBe(true);
+    expect(isDateToday(lagosToday, { timeZone: "UTC" })).toBe(false);
+    expect(isDateToday(lagosToday, { timeZone: "Mars/Olympus" })).toBe(false);
+  });
 });

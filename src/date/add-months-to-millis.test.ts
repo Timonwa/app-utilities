@@ -41,4 +41,9 @@ describe("addMonthsToMillis", () => {
     ).toBeNaN();
     expect(addMonthsToMillis(Number.NaN, 1, { timeZone: "UTC" })).toBeNaN();
   });
+
+  it("returns NaN for null and undefined instead of reading the epoch", () => {
+    expect(addMonthsToMillis(null, 1)).toBeNaN();
+    expect(addMonthsToMillis(undefined, 1)).toBeNaN();
+  });
 });

@@ -1,23 +1,21 @@
-import { formatDateWithIntl, mergeDateTimeFormatOptions, readMillis } from "./_shared.js";
+import { readMillis } from "./_shared.js";
+import { formatDateToReadableDate } from "./format-date-to-readable-date.js";
+
+export interface FormatMillisToReadableDateOptions extends Intl.DateTimeFormatOptions {
+  locale?: string;
+}
 
 /**
- * Formats a millis timestamp as a localized long date — "January 15, 2024". Pass Intl
- * options to adjust; a `dateStyle` or `timeStyle` replaces the defaults. `""` for `null`,
- * `NaN`, millis beyond a Date's range, an invalid locale or options Intl rejects.
+ * A millis timestamp as a localized long date — "January 15, 2024" in en-US. `locale`
+ * defaults to the runtime's, and the day is the runtime's local one unless `timeZone` is
+ * set. Other Intl options adjust it; a `dateStyle` or `timeStyle` replaces the defaults.
+ * `""` for `null`, `NaN`, out-of-range millis, an invalid locale or options Intl rejects.
  *
- * @example formatMillisToReadableDate(new Date(2024, 0, 15).getTime()) // "January 15, 2024"
+ * @example formatMillisToReadableDate(1705320000000, { locale: "en-US", timeZone: "UTC" }) // "January 15, 2024"
  */
 export function formatMillisToReadableDate(
   millis: number | null | undefined,
-  locale: string = "en-US",
-  options?: Intl.DateTimeFormatOptions,
+  options?: FormatMillisToReadableDateOptions,
 ): string {
-  return formatDateWithIntl(
-    readMillis(millis),
-    locale,
-    mergeDateTimeFormatOptions(
-      { year: "numeric", month: "long", day: "numeric" },
-      options,
-    ),
-  );
+  return formatDateToReadableDate(readMillis(millis), options);
 }

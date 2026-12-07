@@ -17,4 +17,15 @@ describe("subtractHoursFromDate", () => {
       input.getTime(),
     );
   });
+
+  it("subtracts elapsed hours across a DST spring-forward", () => {
+    expect(
+      subtractHoursFromDate(new Date("2024-03-10T08:00:00.000Z"), 2).toISOString(),
+    ).toBe("2024-03-10T06:00:00.000Z");
+  });
+
+  it("returns an Invalid Date for null and undefined instead of reading the epoch", () => {
+    expect(Number.isNaN(subtractHoursFromDate(null, 1).getTime())).toBe(true);
+    expect(Number.isNaN(subtractHoursFromDate(undefined, 1).getTime())).toBe(true);
+  });
 });

@@ -1,11 +1,16 @@
-import { toLocalIsoDate } from "./_shared.js";
+import { formatDateToIsoDate } from "./format-date-to-iso-date.js";
+
+export interface GetTodayIsoDateOptions {
+  timeZone?: string;
+}
 
 /**
- * Today's LOCAL calendar date as YYYY-MM-DD — not the UTC date, which is a different
- * day for part of every timezone's evening or morning.
+ * Today's calendar date as YYYY-MM-DD in the runtime's local time zone, or in `timeZone`
+ * when given — never the UTC date, which is a different day for part of every evening or
+ * morning. `""` for an unknown zone.
  *
- * @example getTodayISODate() // "2026-08-16"
+ * @example getTodayIsoDate({ timeZone: "Africa/Lagos" }) // "2026-12-07"
  */
-export function getTodayISODate(): string {
-  return toLocalIsoDate(new Date());
+export function getTodayIsoDate(options?: GetTodayIsoDateOptions): string {
+  return formatDateToIsoDate(new Date(), options);
 }

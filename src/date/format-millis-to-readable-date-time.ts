@@ -1,21 +1,22 @@
-import { formatDateWithIntl, readMillis } from "./_shared.js";
+import { readMillis } from "./_shared.js";
+import { formatDateToReadableDateTime } from "./format-date-to-readable-date-time.js";
+
+export interface FormatMillisToReadableDateTimeOptions {
+  locale?: string;
+  timeZone?: string;
+}
 
 /**
- * Formats a millis timestamp as a localized date and time in the runtime's zone —
- * "January 15, 2024 at 3:30 PM" in en-US. `""` for `null`, `NaN`, millis beyond a Date's
- * range or an invalid locale.
+ * A millis timestamp as a localized date and time — "January 15, 2024 at 3:30 PM" in
+ * en-US. `locale` defaults to the runtime's. Shown in the runtime's local time zone, or
+ * in `timeZone` when given. `""` for `null`, `NaN`, millis beyond a Date's range, an
+ * invalid locale or an unknown zone.
  *
- * @example formatMillisToReadableDateTime(new Date(2024, 0, 15, 15, 30).getTime()) // "January 15, 2024 at 3:30 PM"
+ * @example formatMillisToReadableDateTime(1705332600000, { locale: "en-US", timeZone: "UTC" }) // "January 15, 2024 at 3:30 PM"
  */
 export function formatMillisToReadableDateTime(
   millis: number | null | undefined,
-  locale: string = "en-US",
+  options?: FormatMillisToReadableDateTimeOptions,
 ): string {
-  return formatDateWithIntl(readMillis(millis), locale, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return formatDateToReadableDateTime(readMillis(millis), options);
 }

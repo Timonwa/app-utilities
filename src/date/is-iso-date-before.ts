@@ -4,9 +4,9 @@ import { readIsoString } from "./_shared.js";
  * Checks whether one ISO string is strictly before another; a bare YYYY-MM-DD means local
  * midnight. `false` when either isn't ISO or is `null`.
  *
- * @example isISODateBefore("2024-01-15", "2024-01-16") // true
+ * @example isIsoDateBefore("2024-01-15", "2024-01-16") // true
  */
-export function isISODateBefore(
+export function isIsoDateBefore(
   isoA: string | null | undefined,
   isoB: string | null | undefined,
 ): boolean {

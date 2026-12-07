@@ -1,9 +1,11 @@
+import { readValidDate } from "./_shared.js";
+
 /**
- * Converts a Date to milliseconds since epoch.
- * @param date - Source Date
- * @returns Unix milliseconds
- * @example convertDateToMillis(new Date("2024-01-15")) // 1705276800000
+ * Converts a Date to milliseconds since the Unix epoch. `NaN` for an Invalid Date or
+ * `null`, never the epoch.
+ *
+ * @example convertDateToMillis(new Date(Date.UTC(2024, 0, 15))) // 1705276800000
  */
-export function convertDateToMillis(date: Date): number {
-  return date.getTime();
+export function convertDateToMillis(date: Date | null | undefined): number {
+  return readValidDate(date)?.getTime() ?? Number.NaN;
 }

@@ -18,4 +18,11 @@ describe("getEndOfTodayMillis", () => {
   it("is always at or after now", () => {
     expect(getEndOfTodayMillis()).toBeGreaterThanOrEqual(Date.now());
   });
+
+  it("returns today's last millisecond in a timeZone when one is given", () => {
+    vi.setSystemTime(new Date("2024-01-15T23:30:00.000Z"));
+    expect(getEndOfTodayMillis({ timeZone: "Africa/Lagos" })).toBe(
+      Date.UTC(2024, 0, 16, 22, 59, 59, 999),
+    );
+  });
 });

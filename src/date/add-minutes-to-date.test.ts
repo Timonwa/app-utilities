@@ -23,4 +23,15 @@ describe("addMinutesToDate", () => {
     expect(addMinutesToDate(input, 5)).not.toBe(input);
     expect(input.getMinutes()).toBe(0);
   });
+
+  it("adds elapsed minutes across a DST fall-back", () => {
+    expect(addMinutesToDate(new Date("2024-11-03T05:30:00.000Z"), 60).toISOString()).toBe(
+      "2024-11-03T06:30:00.000Z",
+    );
+  });
+
+  it("returns an Invalid Date for null and undefined instead of reading the epoch", () => {
+    expect(Number.isNaN(addMinutesToDate(null, 1).getTime())).toBe(true);
+    expect(Number.isNaN(addMinutesToDate(undefined, 1).getTime())).toBe(true);
+  });
 });

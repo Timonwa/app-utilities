@@ -1,23 +1,28 @@
 import { formatDateWithIntl, mergeDateTimeFormatOptions } from "./_shared.js";
 
+export interface FormatDateToReadableDateOptions extends Intl.DateTimeFormatOptions {
+  locale?: string;
+}
+
 /**
- * A localized long date — "January 15, 2024". Pass Intl options to adjust; a `dateStyle`
- * or `timeStyle` replaces the long-date defaults. `""` for an invalid date, `null`, an
- * invalid locale or options Intl rejects.
+ * A localized long date — "January 15, 2024" in en-US. `locale` defaults to the
+ * runtime's, and the day is the runtime's local one unless `timeZone` is set. Other Intl
+ * options adjust it; a `dateStyle` or `timeStyle` replaces the long-date defaults. `""`
+ * for an invalid date, `null`, an invalid locale or options Intl rejects.
  *
- * @example formatDateToReadableDate(new Date(2024, 0, 15), "en-US") // "January 15, 2024"
+ * @example formatDateToReadableDate(new Date(2024, 0, 15), { locale: "en-US" }) // "January 15, 2024"
  */
 export function formatDateToReadableDate(
   date: Date | null | undefined,
-  locale?: string,
-  options?: Intl.DateTimeFormatOptions,
+  options?: FormatDateToReadableDateOptions,
 ): string {
+  const { locale, ...intlOptions } = options ?? {};
   return formatDateWithIntl(
     date ?? null,
     locale,
     mergeDateTimeFormatOptions(
       { year: "numeric", month: "long", day: "numeric" },
-      options,
+      intlOptions,
     ),
   );
 }

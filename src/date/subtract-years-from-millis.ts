@@ -9,12 +9,12 @@ export interface SubtractYearsFromMillisOptions {
  * non-leap target year. Without `timeZone` it uses the runtime's local calendar, so a
  * UTC server and a New York browser can disagree; a `timeZone` gives one answer
  * everywhere, moving a DST-skipped wall time forward by the gap and taking the earlier
- * of a repeated one. `NaN` for an invalid timestamp or an unknown zone.
+ * of a repeated one. `NaN` for `null`, an invalid timestamp or an unknown zone.
  *
- * @example subtractYearsFromMillis(Date.UTC(2024, 1, 29, 12), 1, { timeZone: "UTC" }) // Date.UTC(2023, 1, 28, 12)
+ * @example subtractYearsFromMillis(Date.UTC(2024, 1, 29, 12), 1, { timeZone: "UTC" }) // 1677585600000
  */
 export function subtractYearsFromMillis(
-  millis: number,
+  millis: number | null | undefined,
   years: number,
   options?: SubtractYearsFromMillisOptions,
 ): number {

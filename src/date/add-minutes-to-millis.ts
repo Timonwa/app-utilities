@@ -1,12 +1,13 @@
 import { MILLIS_PER_MINUTE } from "./millis-constants.js";
 
 /**
- * Adds minutes to a milliseconds timestamp.
- * @param millis - Source milliseconds
- * @param minutes - Minutes to add (negative subtracts)
- * @returns New milliseconds
- * @example addMinutesToMillis(1705276800000, 30) // 30 minutes later in millis
+ * Adds exact minutes to a millis timestamp. `NaN` for `null`.
+ *
+ * @example addMinutesToMillis(Date.UTC(2024, 0, 15, 10), 30) // 1705314600000
  */
-export function addMinutesToMillis(millis: number, minutes: number): number {
-  return millis + minutes * MILLIS_PER_MINUTE;
+export function addMinutesToMillis(
+  millis: number | null | undefined,
+  minutes: number,
+): number {
+  return (millis ?? Number.NaN) + minutes * MILLIS_PER_MINUTE;
 }

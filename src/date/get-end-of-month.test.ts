@@ -18,4 +18,11 @@ describe("getEndOfMonth", () => {
     getEndOfMonth(input);
     expect(input.getDate()).toBe(15);
   });
+
+  // `new Date(null)` is the epoch, so null used to give a 1970 date.
+  it("returns an Invalid Date for an Invalid Date, null or undefined", () => {
+    expect(getEndOfMonth(new Date(Number.NaN)).getTime()).toBeNaN();
+    expect(getEndOfMonth(null).getTime()).toBeNaN();
+    expect(getEndOfMonth(undefined).getTime()).toBeNaN();
+  });
 });

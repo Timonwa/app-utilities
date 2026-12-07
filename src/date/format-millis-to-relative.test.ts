@@ -36,4 +36,8 @@ describe("formatMillisToRelative", () => {
       expect(formatMillisToRelative(millis)).toBe("");
     }
   });
+
+  it("carries a rounded value up to the next unit", () => {
+    expect(formatMillisToRelative(Date.now() - 23.6 * 3_600_000, "en")).toBe("yesterday");
+  });
 });

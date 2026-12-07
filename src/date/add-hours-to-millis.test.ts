@@ -18,4 +18,9 @@ describe("addHoursToMillis", () => {
   it("supports fractional hours", () => {
     expect(addHoursToMillis(0, 0.5)).toBe(MILLIS_PER_HOUR / 2);
   });
+
+  it("returns NaN for null and undefined instead of reading the epoch", () => {
+    expect(addHoursToMillis(null, 1)).toBeNaN();
+    expect(addHoursToMillis(undefined, 1)).toBeNaN();
+  });
 });

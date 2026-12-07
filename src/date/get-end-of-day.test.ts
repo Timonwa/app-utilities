@@ -15,4 +15,11 @@ describe("getEndOfDay", () => {
     getEndOfDay(input);
     expect(input.getHours()).toBe(10);
   });
+
+  // `new Date(null)` is the epoch, so null used to give a 1970 date.
+  it("returns an Invalid Date for an Invalid Date, null or undefined", () => {
+    expect(getEndOfDay(new Date(Number.NaN)).getTime()).toBeNaN();
+    expect(getEndOfDay(null).getTime()).toBeNaN();
+    expect(getEndOfDay(undefined).getTime()).toBeNaN();
+  });
 });

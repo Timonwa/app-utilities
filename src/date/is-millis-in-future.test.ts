@@ -19,4 +19,16 @@ describe("isMillisInFuture", () => {
     expect(isMillisInFuture(1_705_276_800_000)).toBe(false);
     expect(isMillisInFuture(1_705_276_799_999)).toBe(false);
   });
+
+  it("returns false for null and undefined", () => {
+    expect(isMillisInFuture(null)).toBe(false);
+    expect(isMillisInFuture(undefined)).toBe(false);
+  });
+
+  // 1e20 used to count as a moment in the future.
+  it("returns false for NaN, infinities and millis beyond a Date's range", () => {
+    expect(isMillisInFuture(Number.NaN)).toBe(false);
+    expect(isMillisInFuture(Number.POSITIVE_INFINITY)).toBe(false);
+    expect(isMillisInFuture(1e20)).toBe(false);
+  });
 });

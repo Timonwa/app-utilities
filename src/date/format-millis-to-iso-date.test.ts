@@ -28,4 +28,11 @@ describe("formatMillisToIsoDate", () => {
       expect(formatMillisToIsoDate(millis)).toBe("");
     }
   });
+
+  it("returns the calendar date in a timeZone when one is given", () => {
+    expect(
+      formatMillisToIsoDate(Date.UTC(2026, 2, 8, 23, 30), { timeZone: "Africa/Lagos" }),
+    ).toBe("2026-03-09");
+    expect(formatMillisToIsoDate(0, { timeZone: "Mars/Olympus" })).toBe("");
+  });
 });

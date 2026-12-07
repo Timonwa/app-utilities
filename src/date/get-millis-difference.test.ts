@@ -11,13 +11,24 @@ describe("getMillisDifference", () => {
   });
 
   it("converts to each named unit, flooring partials", () => {
-    expect(getMillisDifference(0, 1999, "seconds")).toBe(1);
-    expect(getMillisDifference(0, 119_000, "minutes")).toBe(1);
-    expect(getMillisDifference(0, 2.5 * MILLIS_PER_HOUR, "hours")).toBe(2);
-    expect(getMillisDifference(0, 5 * MILLIS_PER_DAY, "days")).toBe(5);
+    expect(getMillisDifference(0, 1999, { unit: "seconds" })).toBe(1);
+    expect(getMillisDifference(0, 119_000, { unit: "minutes" })).toBe(1);
+    expect(getMillisDifference(0, 2.5 * MILLIS_PER_HOUR, { unit: "hours" })).toBe(2);
+    expect(getMillisDifference(0, 5 * MILLIS_PER_DAY, { unit: "days" })).toBe(5);
   });
 
   it("returns zero for identical timestamps", () => {
-    expect(getMillisDifference(42, 42, "days")).toBe(0);
+    expect(getMillisDifference(42, 42, { unit: "days" })).toBe(0);
+  });
+
+  it("counts a day as exactly 24 hours, flooring a partial one", () => {
+    expect(getMillisDifference(0, 1.5 * MILLIS_PER_DAY, { unit: "days" })).toBe(1);
+  });
+
+  // `null` used to read as 0, the epoch.
+  it("returns NaN for null, undefined or NaN instead of reading the epoch", () => {
+    expect(getMillisDifference(null, 1000)).toBeNaN();
+    expect(getMillisDifference(1000, undefined, { unit: "seconds" })).toBeNaN();
+    expect(getMillisDifference(Number.NaN, 1000)).toBeNaN();
   });
 });

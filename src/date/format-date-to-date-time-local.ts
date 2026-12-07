@@ -13,11 +13,11 @@ export interface FormatDateToDateTimeLocalOptions {
  * @example formatDateToDateTimeLocal(new Date("2026-03-08T13:30:00Z"), { timeZone: "Africa/Lagos" }) // "2026-03-08T14:30"
  */
 export function formatDateToDateTimeLocal(
-  date: Date,
+  date: Date | null | undefined,
   options: FormatDateToDateTimeLocalOptions,
 ): string {
-  const parts = getZonedDateParts(date, options?.timeZone);
+  const parts = getZonedDateParts(date ?? new Date(Number.NaN), options?.timeZone);
   if (!parts) return "";
   const value = `${padNumber(parts.year, 4)}-${padNumber(parts.month)}-${padNumber(parts.day)}T${padNumber(parts.hour)}:${padNumber(parts.minute)}`;
-  return options.includeSeconds ? `${value}:${padNumber(parts.second)}` : value;
+  return options?.includeSeconds ? `${value}:${padNumber(parts.second)}` : value;
 }

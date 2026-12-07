@@ -1,20 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { convertISOStringToMillis, convertMillisToISOString } from "./index.js";
+import { convertIsoStringToMillis, convertMillisToIsoString } from "./index.js";
 
-describe("convertMillisToISOString", () => {
+describe("convertMillisToIsoString", () => {
   it("converts millis to the full ISO string", () => {
-    expect(convertMillisToISOString(1_705_276_800_000)).toBe("2024-01-15T00:00:00.000Z");
+    expect(convertMillisToIsoString(1_705_276_800_000)).toBe("2024-01-15T00:00:00.000Z");
   });
 
   it("keeps millisecond precision", () => {
-    expect(convertMillisToISOString(1_705_276_800_123)).toBe("2024-01-15T00:00:00.123Z");
+    expect(convertMillisToIsoString(1_705_276_800_123)).toBe("2024-01-15T00:00:00.123Z");
   });
 
-  it("round-trips with convertISOStringToMillis", () => {
-    expect(convertISOStringToMillis(convertMillisToISOString(42))).toBe(42);
+  it("round-trips with convertIsoStringToMillis", () => {
+    expect(convertIsoStringToMillis(convertMillisToIsoString(42))).toBe(42);
   });
 
-  it("throws the platform RangeError for non-finite millis", () => {
-    expect(() => convertMillisToISOString(Number.NaN)).toThrow(RangeError);
+  // Used to throw the platform RangeError from toISOString().
+  it("returns an empty string for NaN, infinities and millis beyond a Date's range", () => {
+    expect(convertMillisToIsoString(Number.NaN)).toBe("");
+    expect(convertMillisToIsoString(Number.POSITIVE_INFINITY)).toBe("");
+    expect(convertMillisToIsoString(8.64e15 + 1)).toBe("");
+  });
+
+  it("returns an empty string for null and undefined instead of the epoch", () => {
+    expect(convertMillisToIsoString(null)).toBe("");
+    expect(convertMillisToIsoString(undefined)).toBe("");
   });
 });

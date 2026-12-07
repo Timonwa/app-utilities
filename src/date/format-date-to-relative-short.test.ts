@@ -35,4 +35,25 @@ describe("formatDateToRelativeShort", () => {
     expect(formatDateToRelativeShort(null)).toBe("");
     expect(formatDateToRelativeShort(undefined)).toBe("");
   });
+
+  it("carries a rounded value that fills its unit up to the next unit", () => {
+    const ago = (millis: number) => new Date(Date.now() - millis);
+    expect(formatDateToRelativeShort(ago(59_600))).toBe("1m ago");
+    expect(formatDateToRelativeShort(ago(59.6 * 60_000))).toBe("1h ago");
+    expect(formatDateToRelativeShort(ago(23.6 * 3_600_000))).toBe("1d ago");
+    expect(formatDateToRelativeShort(ago(6.6 * 86_400_000))).toBe("1w ago");
+    expect(formatDateToRelativeShort(ago(11.6 * 4.34524 * 7 * 86_400_000))).toBe(
+      "1y ago",
+    );
+    expect(formatDateToRelativeShort(new Date(Date.now() + 59_600))).toBe("in 1m");
+    expect(formatDateToRelativeShort(ago(59_400))).toBe("59s ago");
+  });
+
+  // Used to print "0s ago" at the current instant and "in 0s" just after it.
+  it('returns "now" within half a second either side', () => {
+    expect(formatDateToRelativeShort(new Date(Date.now()))).toBe("now");
+    expect(formatDateToRelativeShort(new Date(Date.now() - 400))).toBe("now");
+    expect(formatDateToRelativeShort(new Date(Date.now() + 400))).toBe("now");
+    expect(formatDateToRelativeShort(new Date(Date.now() - 600))).toBe("1s ago");
+  });
 });

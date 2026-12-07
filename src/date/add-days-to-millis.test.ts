@@ -18,4 +18,24 @@ describe("addDaysToMillis", () => {
   it("works from the epoch", () => {
     expect(addDaysToMillis(0, 1)).toBe(MILLIS_PER_DAY);
   });
+
+  it("adds calendar days on a timeZone's wall clock, keeping the time of day", () => {
+    expect(
+      addDaysToMillis(Date.UTC(2024, 2, 9, 17), 1, { timeZone: "America/New_York" }),
+    ).toBe(Date.UTC(2024, 2, 10, 16));
+  });
+
+  it("returns NaN for null, undefined and an unknown timeZone", () => {
+    expect(addDaysToMillis(null, 1)).toBeNaN();
+    expect(addDaysToMillis(undefined, 1, { timeZone: "UTC" })).toBeNaN();
+    expect(addDaysToMillis(0, 1, { timeZone: "Mars/Olympus" })).toBeNaN();
+  });
+
+  it("adds a fraction as that share of 24 hours, with or without a timeZone", () => {
+    expect(addDaysToMillis(0, 1.5)).toBe(1.5 * MILLIS_PER_DAY);
+    // Whole days on New York's wall clock across spring-forward, then 12 elapsed hours.
+    expect(
+      addDaysToMillis(Date.UTC(2024, 2, 9, 17), 1.5, { timeZone: "America/New_York" }),
+    ).toBe(Date.UTC(2024, 2, 11, 4));
+  });
 });

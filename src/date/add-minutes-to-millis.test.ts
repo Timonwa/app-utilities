@@ -14,4 +14,9 @@ describe("addMinutesToMillis", () => {
     );
     expect(addMinutesToMillis(1_705_276_800_000, 0)).toBe(1_705_276_800_000);
   });
+
+  it("returns NaN for null and undefined instead of reading the epoch", () => {
+    expect(addMinutesToMillis(null, 1)).toBeNaN();
+    expect(addMinutesToMillis(undefined, 1)).toBeNaN();
+  });
 });

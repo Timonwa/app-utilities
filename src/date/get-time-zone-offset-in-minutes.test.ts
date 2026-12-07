@@ -20,9 +20,9 @@ describe("getTimeZoneOffsetInMinutes", () => {
   });
 
   it("returns null for an unknown zone or an invalid date", () => {
-    expect(getTimeZoneOffsetInMinutes(new Date(), "Mars/Olympus")).toBeNull();
+    expect(getTimeZoneOffsetInMinutes(new Date(2024, 0, 15), "Mars/Olympus")).toBeNull();
     expect(getTimeZoneOffsetInMinutes(new Date(""), "UTC")).toBeNull();
-    expect(getTimeZoneOffsetInMinutes(null as unknown as Date, "UTC")).toBeNull();
-    expect(getTimeZoneOffsetInMinutes(new Date(), "")).toBeNull();
+    expect(getTimeZoneOffsetInMinutes(null, "UTC")).toBeNull();
+    expect(getTimeZoneOffsetInMinutes(new Date(2024, 0, 15), "")).toBeNull();
   });
 });

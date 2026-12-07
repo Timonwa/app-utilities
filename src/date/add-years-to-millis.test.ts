@@ -31,4 +31,9 @@ describe("addYearsToMillis", () => {
   it("returns NaN for an unknown zone", () => {
     expect(addYearsToMillis(Date.UTC(2024, 1, 29), 1, { timeZone: "Nowhere" })).toBeNaN();
   });
+
+  it("returns NaN for null and undefined instead of reading the epoch", () => {
+    expect(addYearsToMillis(null, 1)).toBeNaN();
+    expect(addYearsToMillis(undefined, 1)).toBeNaN();
+  });
 });

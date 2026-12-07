@@ -37,4 +37,8 @@ describe("formatMillisToRelativeShort", () => {
       expect(formatMillisToRelativeShort(millis)).toBe("");
     }
   });
+
+  it("carries a rounded value up to the next unit", () => {
+    expect(formatMillisToRelativeShort(Date.now() - 59_600)).toBe("1m ago");
+  });
 });

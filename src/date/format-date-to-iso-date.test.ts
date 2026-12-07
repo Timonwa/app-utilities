@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatDateToIsoDate } from "./index.js";
 
-describe("local calendar dates, never UTC-shifted", () => {
+describe("formatDateToIsoDate", () => {
   // toISOString() converts to UTC first — near midnight that is a different day.
   it("formats the LOCAL date", () => {
     expect(formatDateToIsoDate(new Date(2024, 0, 15, 0, 30))).toBe("2024-01-15");
@@ -26,9 +26,7 @@ describe("local calendar dates, never UTC-shifted", () => {
     year99.setFullYear(99);
     expect(formatDateToIsoDate(year99)).toBe("0099-01-01");
   });
-});
 
-describe("with a timeZone", () => {
   it("returns that zone's calendar date, not the runtime's", () => {
     const lateUtc = new Date("2026-03-08T23:30:00Z");
     expect(formatDateToIsoDate(lateUtc, { timeZone: "Africa/Lagos" })).toBe("2026-03-09");
@@ -40,7 +38,9 @@ describe("with a timeZone", () => {
 
   it("degrades to an empty string for an invalid date or unknown zone", () => {
     expect(formatDateToIsoDate(new Date(""), { timeZone: "UTC" })).toBe("");
-    expect(formatDateToIsoDate(new Date(), { timeZone: "Mars/Olympus" })).toBe("");
+    expect(formatDateToIsoDate(new Date(2024, 0, 15), { timeZone: "Mars/Olympus" })).toBe(
+      "",
+    );
   });
 
   it("keeps the local behaviour when the option is absent", () => {

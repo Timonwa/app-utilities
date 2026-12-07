@@ -71,7 +71,7 @@ describe("parseDateTimeLocal", () => {
 
   it("returns null for an unknown or missing zone", () => {
     expect(parseToIsoString("2026-01-15T09:00", "Mars/Olympus")).toBeNull();
-    expect(parseDateTimeLocal("2026-01-15T09:00", undefined as never)).toBeNull();
-    expect(parseDateTimeLocal(null as unknown as string, { timeZone: "UTC" })).toBeNull();
+    expect(parseDateTimeLocal("2026-01-15T09:00", { timeZone: "" })).toBeNull();
+    expect(parseDateTimeLocal(null, { timeZone: "UTC" })).toBeNull();
   });
 });

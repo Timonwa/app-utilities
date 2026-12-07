@@ -1,28 +1,25 @@
-import {
-  formatDateWithIntl,
-  mergeDateTimeFormatOptions,
-  readIsoString,
-} from "./_shared.js";
+import { readIsoStringInTimeZone } from "./_shared.js";
+import { formatDateToReadableDate } from "./format-date-to-readable-date.js";
+
+export interface FormatIsoToReadableDateOptions extends Intl.DateTimeFormatOptions {
+  locale?: string;
+}
 
 /**
- * An ISO string as a localized long date — "January 15, 2024". A bare YYYY-MM-DD is that
- * calendar day in every time zone. Pass Intl options to adjust; a `dateStyle` or
- * `timeStyle` replaces the defaults. `""` for a string that isn't ISO, `null`, an invalid
- * locale or options Intl rejects.
+ * An ISO string as a localized long date — "January 15, 2024" in en-US. `locale`
+ * defaults to the runtime's. A bare YYYY-MM-DD is that calendar day, in the runtime's
+ * zone or in `timeZone`, which also reads a string with no offset. Other Intl options
+ * adjust it; a `dateStyle` or `timeStyle` replaces the defaults. `""` for a string that
+ * isn't ISO, `null`, an invalid locale or options Intl rejects.
  *
- * @example formatISOToReadableDate("2024-01-15") // "January 15, 2024"
+ * @example formatIsoToReadableDate("2024-01-15", { locale: "en-US" }) // "January 15, 2024"
  */
-export function formatISOToReadableDate(
+export function formatIsoToReadableDate(
   isoString: string | null | undefined,
-  locale: string = "en-US",
-  options?: Intl.DateTimeFormatOptions,
+  options?: FormatIsoToReadableDateOptions,
 ): string {
-  return formatDateWithIntl(
-    readIsoString(isoString),
-    locale,
-    mergeDateTimeFormatOptions(
-      { year: "numeric", month: "long", day: "numeric" },
-      options,
-    ),
+  return formatDateToReadableDate(
+    readIsoStringInTimeZone(isoString, options?.timeZone),
+    options,
   );
 }
