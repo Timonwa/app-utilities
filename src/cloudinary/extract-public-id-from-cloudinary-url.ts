@@ -20,10 +20,10 @@ function decodePublicId(path: string): string {
 
 /**
  * Recovers the `public_id` from an `upload`, `private` or `authenticated` delivery URL, the
- * inverse of {@link buildCloudinaryUrl}; `undefined` for `fetch` and other URLs. Everything after
- * the version (`v123`) is the id; without one, a signature and leading transformation components
- * are skipped, so a first folder that reads as one (`c_x/`) is ambiguous. Drops an image or video
- * extension, keeps a `/raw/` one, and decodes only the escapes `buildCloudinaryUrl` writes.
+ * inverse of `buildCloudinaryUrl`; `undefined` for `fetch` and other URLs. Everything after the
+ * first version (`v123`) is the id; without one, a signature and leading transformation components
+ * are skipped, so a version-less URL whose first folder reads as one (`e_commerce/`) loses it. Drops
+ * an image or video extension, keeps a `/raw/` one, and decodes only the escapes it encodes.
  *
  * @example extractPublicIdFromCloudinaryUrl("https://res.cloudinary.com/demo/image/upload/c_limit,w_800/v1712345678/blog%20covers/post-42.jpg") // "blog covers/post-42"
  */

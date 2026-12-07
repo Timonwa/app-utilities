@@ -200,7 +200,7 @@ describe("maxRetryAfterMillis", () => {
   it("reads null options as the defaults", async () => {
     vi.spyOn(Math, "random").mockReturnValue(0);
     await expect(
-      runWithFakeTimers(retryWithBackoff(createTaskFailingTimes(1), null as never)),
+      runWithFakeTimers(retryWithBackoff(createTaskFailingTimes(1), null)),
     ).resolves.toBe("ok");
   });
 });

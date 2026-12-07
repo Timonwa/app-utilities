@@ -35,6 +35,53 @@ describe("getClientIpFromHeaders", () => {
     );
   });
 
+  // Naming X-Forwarded-For as `header` used to return its leftmost, client-written entry.
+  it("reads a named X-Forwarded-For from the right, in any case", () => {
+    const spoofed = buildHeaders({ "x-forwarded-for": "6.6.6.6, 1.2.3.4" });
+    for (const header of ["X-Forwarded-For", "x-forwarded-for", " X-FORWARDED-FOR "]) {
+      expect(getClientIpFromHeaders(spoofed, { header }), header).toBe("1.2.3.4");
+    }
+    expect(
+      getClientIpFromHeaders(
+        buildHeaders({ "x-forwarded-for": "6.6.6.6, 1.2.3.4, 10.0.0.2" }),
+        {
+          header: "X-Forwarded-For",
+          trustedProxyCount: 2,
+        },
+      ),
+    ).toBe("1.2.3.4");
+    expect(
+      getClientIpFromHeaders(
+        { "x-forwarded-for": ["6.6.6.6", "1.2.3.4"] },
+        {
+          header: "X-Forwarded-For",
+        },
+      ),
+    ).toBe("1.2.3.4");
+  });
+
+  it("reads a comma-separated list in any named header from the right", () => {
+    const listed = buildHeaders({ "x-real-ip": "6.6.6.6, 198.51.100.4" });
+    expect(getClientIpFromHeaders(listed, { header: "X-Real-IP" })).toBe("198.51.100.4");
+    expect(
+      getClientIpFromHeaders(listed, { header: "X-Real-IP", trustedProxyCount: 0 }),
+    ).toBeNull();
+  });
+
+  it("returns null for a named header that is missing or empty", () => {
+    expect(
+      getClientIpFromHeaders(buildHeaders({ "x-forwarded-for": "1.2.3.4" }), {
+        header: "cf-connecting-ip",
+      }),
+    ).toBeNull();
+  });
+
+  it("reads null options as the defaults", () => {
+    const forwarded = buildHeaders({ "x-forwarded-for": "6.6.6.6, 203.0.113.7" });
+    expect(getClientIpFromHeaders(forwarded, null)).toBe("203.0.113.7");
+    expect(getClientIpFromHeaders(forwarded, { header: "" })).toBe("203.0.113.7");
+  });
+
   it("strips ports, brackets and zone ids and lowercases IPv6", () => {
     expect(
       getClientIpFromHeaders(buildHeaders({ "x-forwarded-for": "203.0.113.7:51234" })),

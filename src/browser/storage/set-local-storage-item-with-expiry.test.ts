@@ -100,7 +100,7 @@ describe("setLocalStorageItemWithExpiry with missing input", () => {
   });
 
   it("writes nothing when the options or their expiry are missing", () => {
-    expect(setLocalStorageItemWithExpiry("draft", true, null as never)).toBe(false);
+    expect(setLocalStorageItemWithExpiry("draft", true, null)).toBe(false);
     expect(setLocalStorageItemWithExpiry("draft", true, {} as never)).toBe(false);
     expect(localStorage.length).toBe(0);
   });

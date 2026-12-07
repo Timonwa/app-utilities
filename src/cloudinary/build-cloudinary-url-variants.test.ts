@@ -14,10 +14,10 @@ describe("buildCloudinaryUrlVariants", () => {
     });
 
     expect(urls.thumbnail).toBe(
-      `${HOST}/demo/image/upload/c_limit,w_300/f_auto/q_auto/events/e1/p2`,
+      `${HOST}/demo/image/upload/c_limit,w_300/f_auto/q_auto/v1/events/e1/p2`,
     );
     expect(urls.preview).toBe(
-      `${HOST}/demo/image/upload/t_watermark_v1/f_auto/q_auto/events/e1/p2`,
+      `${HOST}/demo/image/upload/t_watermark_v1/f_auto/q_auto/v1/events/e1/p2`,
     );
     expect(Object.keys(urls)).toEqual(["thumbnail", "preview"]);
   });
@@ -71,5 +71,10 @@ describe("buildCloudinaryUrlVariants empty parts", () => {
     expect(
       buildCloudinaryUrlVariants({ cloudName: "demo", publicId: "a", variants: null }),
     ).toEqual({});
+  });
+
+  it("returns an empty object for null or undefined options", () => {
+    expect(buildCloudinaryUrlVariants(null)).toEqual({});
+    expect(buildCloudinaryUrlVariants(undefined)).toEqual({});
   });
 });

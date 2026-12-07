@@ -53,32 +53,41 @@ function canonicalizeIpv6Address(ip: string): string | null {
   return [high >> 8, high & 255, low >> 8, low & 255].join(".");
 }
 
-/**
- * The client's IP from request headers, read so a client cannot spoof it: anyone can
- * prepend fake X-Forwarded-For entries, so it counts from the right past your
- * `trustedProxyCount` proxies (1). Too few entries or a non-IP value is `null`; IPv6 comes
- * back canonical and an IPv4-mapped one as IPv4. Behind a platform that sets its own
- * client-IP header, pass that header's name as `header`.
- *
- * @example getClientIpFromHeaders(new Headers({ "x-forwarded-for": "203.0.113.7, 198.51.100.1" }), { trustedProxyCount: 2 }) // "203.0.113.7"
- */
-export function getClientIpFromHeaders(
-  headers: HeadersLike | null | undefined,
-  options: GetClientIpFromHeadersOptions = {},
-): string | null {
-  if (!headers) return null;
-
-  const { header, trustedProxyCount = 1 } = options ?? {};
-  if (header) {
-    const value = readHeader(headers, header.toLowerCase());
-    return value ? normalizeIpAddress(value.split(",")[0] ?? "") : null;
-  }
-
+// Anyone can prepend entries, so the client is the one your trusted proxies appended, from the right.
+function readForwardedHop(value: string, trustedProxyCount: number): string | null {
   if (!Number.isInteger(trustedProxyCount) || trustedProxyCount < 1) return null;
-  const hops = (readHeader(headers, "x-forwarded-for") ?? "")
+  const hops = value
     .split(",")
     .map((hop) => hop.trim())
     .filter(Boolean);
   const clientHop = hops[hops.length - trustedProxyCount];
   return clientHop ? normalizeIpAddress(clientHop) : null;
+}
+
+/**
+ * The client's IP from request headers, read so a client cannot spoof it: anyone can prepend
+ * fake X-Forwarded-For entries, so it counts from the right past your `trustedProxyCount` proxies
+ * (1). `header` is for a single-value header your platform sets (`cf-connecting-ip`, `x-real-ip`);
+ * a comma-separated list there, or `x-forwarded-for` itself, is read from the right the same way.
+ * Too few entries or a non-IP value is `null`; IPv6 comes back canonical, IPv4-mapped as IPv4.
+ *
+ * @example getClientIpFromHeaders(new Headers({ "x-forwarded-for": "203.0.113.7, 198.51.100.1" }), { trustedProxyCount: 2 }) // "203.0.113.7"
+ */
+export function getClientIpFromHeaders(
+  headers: HeadersLike | null | undefined,
+  options?: GetClientIpFromHeadersOptions | null,
+): string | null {
+  if (!headers) return null;
+
+  const { header, trustedProxyCount = 1 } = options ?? {};
+  // Trimmed so " X-Forwarded-For " can't slip past the right-to-left read.
+  const name =
+    String(header ?? "")
+      .trim()
+      .toLowerCase() || "x-forwarded-for";
+  const value = readHeader(headers, name) ?? "";
+  if (name !== "x-forwarded-for" && !value.includes(",")) {
+    return value ? normalizeIpAddress(value) : null;
+  }
+  return readForwardedHop(value, trustedProxyCount);
 }

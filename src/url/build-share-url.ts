@@ -24,13 +24,14 @@ function buildShareQuery(params: Record<string, string | undefined>): string {
  * The link that opens a platform's share screen for a URL, every value
  * `encodeURIComponent`-encoded. WhatsApp gets the text and URL in one field; email puts
  * the text in the subject. Facebook and LinkedIn ignore `text` and read the page's Open
- * Graph tags. `""` for an unknown platform.
+ * Graph tags. `""` for an unknown platform or `null` options.
  *
  * @example buildShareUrl({ platform: "x", url: "https://example.com/post", text: "Read this" }) // "https://x.com/intent/tweet?text=Read%20this&url=https%3A%2F%2Fexample.com%2Fpost"
  */
-export function buildShareUrl({ platform, url, text }: BuildShareUrlOptions): string {
+export function buildShareUrl(options: BuildShareUrlOptions | null | undefined): string {
+  const { platform, url, text }: Partial<BuildShareUrlOptions> = options ?? {};
   const pageUrl = String(url ?? "");
-  const shareText = text?.trim() || undefined;
+  const shareText = String(text ?? "").trim() || undefined;
   switch (platform) {
     case "x":
       return `https://x.com/intent/tweet?${buildShareQuery({ text: shareText, url: pageUrl })}`;

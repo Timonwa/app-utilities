@@ -34,17 +34,18 @@ function formatQueryValue(value: QueryValue | null | undefined): string | undefi
  * @example buildQueryString({ q: "tea cups", page: 2, tag: ["a", "b"], sort: undefined }) // "q=tea+cups&page=2&tag=a&tag=b"
  */
 export function buildQueryString(
-  params: QueryParams,
-  options: BuildQueryStringOptions = {},
+  params: QueryParams | null | undefined,
+  options?: BuildQueryStringOptions | null,
 ): string {
+  const { prefix, omitEmptyStrings } = options ?? {};
   const search = new URLSearchParams();
   for (const [key, raw] of Object.entries(params ?? {})) {
     for (const value of listQueryValues(raw)) {
       const text = formatQueryValue(value);
-      if (text === undefined || (options.omitEmptyStrings && text === "")) continue;
+      if (text === undefined || (omitEmptyStrings && text === "")) continue;
       search.append(key, text);
     }
   }
   const query = search.toString();
-  return options.prefix && query ? `?${query}` : query;
+  return prefix && query ? `?${query}` : query;
 }

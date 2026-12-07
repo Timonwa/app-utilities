@@ -1,8 +1,8 @@
 /**
  * Joins path segments into a Cloudinary `public_id`, dropping empty, `null` and `undefined`
  * segments and replacing the characters Cloudinary treats specially in a URL. The shape is
- * the caller's decision; the escaping is not. Avoid a version-shaped segment (`v2`): it can't
- * be read back from a URL that has no version.
+ * the caller's decision; the escaping is not. `buildCloudinaryUrl` versions every id with a
+ * folder, so a `v2/` or `e_commerce/` folder reads back; fixed-folder mode rejects `v2` folders.
  *
  * @example buildCloudinaryPublicId(["events", "ev_1", "ph_2"]) // "events/ev_1/ph_2"
  * @example buildCloudinaryPublicId(["users", "a b?c"]) // "users/a-b-c"

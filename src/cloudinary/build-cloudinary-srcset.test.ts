@@ -33,8 +33,8 @@ describe("buildCloudinarySrcset", () => {
 
   it("chains each rung after an existing crop instead of merging into it", () => {
     expect(
-      buildCloudinarySrcset(`${HOST}/d/image/upload/c_fill,w_300,h_200/v1/a.jpg`, [480]),
-    ).toBe(rung(480, `${HOST}/d/image/upload/c_fill,w_300,h_200`));
+      buildCloudinarySrcset(`${HOST}/d/image/upload/c_fill,w_300,h_200/v1/a.jpg`, [240]),
+    ).toBe(rung(240, `${HOST}/d/image/upload/c_fill,w_300,h_200`));
   });
 
   it("returns an empty srcset for a URL that can't take a transform", () => {
@@ -66,5 +66,47 @@ describe("buildCloudinarySrcset on fetch URLs", () => {
     expect(buildCloudinarySrcset(`${HOST}/d/image/fetch/${remote}`, [320, 640])).toBe(
       `${rung(320, `${HOST}/d/image/fetch`, remote)}, ${rung(640, `${HOST}/d/image/fetch`, remote)}`,
     );
+  });
+});
+
+describe("buildCloudinarySrcset on a URL already cropped to a width", () => {
+  const cropped = `${HOST}/d/image/upload/c_fill,w_300/v1/a.jpg`;
+  const croppedBase = `${HOST}/d/image/upload/c_fill,w_300`;
+
+  // Every rung used to deliver 300 px while claiming 480w and 960w.
+  it("replaces widths wider than the crop with one candidate at the crop's width", () => {
+    expect(buildCloudinarySrcset(cropped, [480, 960])).toBe(rung(300, croppedBase));
+    expect(buildCloudinarySrcset(cropped, [200, 480, 960])).toBe(
+      `${rung(200, croppedBase)}, ${rung(300, croppedBase)}`,
+    );
+    expect(buildCloudinarySrcset(cropped, [300, 960])).toBe(rung(300, croppedBase));
+  });
+
+  it("caps at a resize the URL already carries, ahead of its f_auto/q_auto", () => {
+    const resized = `${HOST}/d/image/upload/c_limit,w_768/f_auto/q_auto/v1/a.jpg`;
+    expect(buildCloudinarySrcset(resized, [480, 1024])).toBe(
+      `${rung(480, `${HOST}/d/image/upload/c_limit,w_768`)}, ${rung(768, `${HOST}/d/image/upload/c_limit,w_768`)}`,
+    );
+  });
+
+  it("keeps every width when the last step's output width can't be told", () => {
+    for (const chain of [
+      "c_fill,w_300,dpr_2",
+      "c_fill,w_300/e_sharpen",
+      "c_mfit,w_300",
+      "w_0.5",
+      "c_fill,h_300",
+      "l_logo/c_scale,w_100",
+    ]) {
+      const base = `${HOST}/d/image/upload/${chain}`;
+      expect(buildCloudinarySrcset(`${base}/v1/a.jpg`, [480]), chain).toBe(
+        rung(480, base),
+      );
+    }
+  });
+
+  it("caps at a width set after an overlay is applied", () => {
+    const base = `${HOST}/d/image/upload/l_logo/c_scale,w_100/fl_layer_apply/c_fill,w_300`;
+    expect(buildCloudinarySrcset(`${base}/v1/a.jpg`, [960])).toBe(rung(300, base));
   });
 });

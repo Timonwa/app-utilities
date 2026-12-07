@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { HOST } from "./_test-helpers.js";
-import { buildCloudinaryUrl, extractPublicIdFromCloudinaryUrl } from "./index.js";
+import {
+  buildCloudinaryBlurUrl,
+  buildCloudinaryPublicId,
+  buildCloudinaryResizedUrl,
+  buildCloudinarySrcset,
+  buildCloudinaryUrl,
+  extractPublicIdFromCloudinaryUrl,
+} from "./index.js";
 
 describe("extractPublicIdFromCloudinaryUrl", () => {
   it("inverts buildCloudinaryUrl through transforms, versions, and extensions", () => {
@@ -187,5 +194,32 @@ describe("extractPublicIdFromCloudinaryUrl on long input", () => {
     expect(
       extractPublicIdFromCloudinaryUrl(`${HOST}/d/image/upload/v1/${folder}/a.jpg`),
     ).toBe(`${folder}/a`);
+  });
+});
+
+describe("extractPublicIdFromCloudinaryUrl on folders that read as transforms", () => {
+  // Built without a version, these lost their first folder: "e_commerce/shoe" came back "shoe".
+  it("round-trips transform- and version-shaped folders through every URL helper", () => {
+    const publicIds = [
+      "e_commerce/shoe",
+      "u_123/a",
+      "t_shirts/a",
+      buildCloudinaryPublicId(["v2", "a"]),
+      buildCloudinaryPublicId(["e_commerce", "shoe"]),
+    ];
+    for (const publicId of publicIds) {
+      const url = buildCloudinaryUrl({ cloudName: "demo", publicId });
+      const srcsetUrls = buildCloudinarySrcset(url, [480, 960])
+        .split(", ")
+        .map((candidate) => candidate.split(" ")[0]);
+      for (const derived of [
+        url,
+        buildCloudinaryResizedUrl(url, 300),
+        buildCloudinaryBlurUrl(url),
+        ...srcsetUrls,
+      ]) {
+        expect(extractPublicIdFromCloudinaryUrl(derived), derived).toBe(publicId);
+      }
+    }
   });
 });

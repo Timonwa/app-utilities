@@ -38,7 +38,7 @@ function getBackoffDelayMillis(
  */
 export async function retryWithBackoff<T>(
   task: (attempt: number) => Promise<T> | T,
-  options: RetryWithBackoffOptions = {},
+  options?: RetryWithBackoffOptions | null,
 ): Promise<T> {
   const resolvedOptions = options ?? {};
   const {

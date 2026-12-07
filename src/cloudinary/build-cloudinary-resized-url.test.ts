@@ -73,3 +73,31 @@ describe("buildCloudinaryResizedUrl", () => {
     expect(buildCloudinaryResizedUrl(undefined, 768)).toBe("");
   });
 });
+
+describe("buildCloudinaryResizedUrl on combined and folder URLs", () => {
+  // `f_auto,q_auto` in one component used to stay, with f_auto/q_auto repeated after the resize.
+  it("replaces a combined f_auto,q_auto component instead of repeating it", () => {
+    expect(
+      buildCloudinaryResizedUrl(`${HOST}/demo/image/upload/f_auto,q_auto/v1/a.jpg`, 768),
+    ).toBe(`${HOST}/demo/image/upload/c_limit,w_768/f_auto/q_auto/v1/a.jpg`);
+    expect(
+      buildCloudinaryResizedUrl(
+        `${HOST}/d/image/upload/q_auto:best,f_auto/v1/a.jpg`,
+        768,
+      ),
+    ).toBe(`${HOST}/d/image/upload/c_limit,w_768/f_auto/q_auto/v1/a.jpg`);
+  });
+
+  it("resizes ahead of the v1 that buildCloudinaryUrl puts before a folder id", () => {
+    expect(
+      buildCloudinaryResizedUrl(`${HOST}/demo/image/upload/v1/e_commerce/shoe`, 300),
+    ).toBe(`${HOST}/demo/image/upload/c_limit,w_300/f_auto/q_auto/v1/e_commerce/shoe`);
+  });
+
+  it("handles 100 000 combined components in linear time", () => {
+    const chain = "f_auto,q_auto/".repeat(100_000);
+    expect(buildCloudinaryResizedUrl(`${HOST}/d/image/upload/${chain}a.jpg`, 300)).toBe(
+      `${HOST}/d/image/upload/c_limit,w_300/f_auto/q_auto/a.jpg`,
+    );
+  });
+});

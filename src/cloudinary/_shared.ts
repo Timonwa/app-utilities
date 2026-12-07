@@ -69,7 +69,7 @@ const TRANSFORMATION_PARAMETER =
 
 export const VERSION_SEGMENT = /^v\d+$/;
 export const SIGNATURE_SEGMENT = /^s--[\w-]+--$/;
-const AUTO_OPTIMIZATION_SEGMENT = /^(?:f_auto|q_auto)(?::[a-z]+)?$/;
+const AUTO_OPTIMIZATION_PART = /^(?:f_auto|q_auto)(?::[a-z]+)?$/;
 
 /**
  * Whether a path segment is a transformation component (`c_fill,w_300`, `w_0.5`,
@@ -79,6 +79,11 @@ const AUTO_OPTIMIZATION_SEGMENT = /^(?:f_auto|q_auto)(?::[a-z]+)?$/;
 export function isTransformSegment(segment: string): boolean {
   if (!segment) return false;
   return segment.split(",").every((part) => TRANSFORMATION_PARAMETER.test(part));
+}
+
+// `f_auto`, `q_auto:best` and the combined `f_auto,q_auto` all count.
+function isAutoOptimizationSegment(segment: string): boolean {
+  return segment.split(",").every((part) => AUTO_OPTIMIZATION_PART.test(part));
 }
 
 /** How many leading segments form the transformation chain; never the last segment, which
@@ -91,19 +96,21 @@ export function countTransformSegments(segments: readonly string[]): number {
   return count;
 }
 
-const readParameterKey = (segment: string): string => segment.split("_", 1)[0] ?? "";
+const readParameterKey = (part: string): string => part.split("_", 1)[0] ?? "";
+
+interface TransformableChain {
+  head: string;
+  segments: string[];
+  chainLength: number;
+  insertAt: number;
+}
 
 /**
- * Inserts `transform` into an `upload` or `fetch` URL after its chain but before a trailing
- * `f_auto`/`q_auto` run, so those stay last; `closingSteps` then end the chain, each replacing a
- * trailing step that sets the same parameter. `undefined` when the URL can't take a transform:
+ * An `upload` or `fetch` URL's path split around its transformation chain, with `insertAt`
+ * before a trailing `f_auto`/`q_auto` run. `undefined` when the URL can't take a transform:
  * not Cloudinary, another delivery type, or signed (`s--…--`), which an edit would invalidate.
  */
-export function insertCloudinaryTransform(
-  url: unknown,
-  transform: string,
-  closingSteps: readonly string[] = [],
-): string | undefined {
+function readTransformableChain(url: unknown): TransformableChain | undefined {
   if (!hasCloudinaryHost(url)) return undefined;
   const parts = splitCloudinaryDeliveryUrl(url);
   if (parts?.deliveryType !== "upload" && parts?.deliveryType !== "fetch")
@@ -115,21 +122,113 @@ export function insertCloudinaryTransform(
 
   const chainLength = countTransformSegments(segments);
   let insertAt = chainLength;
-  while (insertAt > 0 && AUTO_OPTIMIZATION_SEGMENT.test(segments[insertAt - 1] ?? "")) {
+  while (insertAt > 0 && isAutoOptimizationSegment(segments[insertAt - 1] ?? "")) {
     insertAt -= 1;
   }
+  return { head: parts.head, segments, chainLength, insertAt };
+}
+
+/**
+ * Inserts `transform` into an `upload` or `fetch` URL after its chain but before a trailing
+ * `f_auto`/`q_auto` run, so those stay last; `closingSteps` then end the chain, each replacing
+ * the trailing parameter it sets. `undefined` when the URL can't take a transform.
+ */
+export function insertCloudinaryTransform(
+  url: unknown,
+  transform: string,
+  closingSteps: readonly string[] = [],
+): string | undefined {
+  const chain = readTransformableChain(url);
+  if (!chain) return undefined;
+  const { head, segments, chainLength, insertAt } = chain;
+
   const closingKeys = new Set(closingSteps.map(readParameterKey));
   const keptAutoSteps = segments
     .slice(insertAt, chainLength)
-    .filter((segment) => !closingKeys.has(readParameterKey(segment)));
+    .map((segment) =>
+      segment
+        .split(",")
+        .filter((part) => !closingKeys.has(readParameterKey(part)))
+        .join(","),
+    )
+    .filter(Boolean);
 
-  return `${parts.head}${[
+  return `${head}${[
     ...segments.slice(0, insertAt),
     transform,
     ...keptAutoSteps,
     ...closingSteps,
     ...segments.slice(chainLength),
   ].join("/")}`;
+}
+
+// Crop modes whose output is never wider than `w_`; `mfit` and `mpad` can leave it wider.
+const WIDTH_BOUNDING_CROP_MODES = new Set([
+  "auto",
+  "auto_pad",
+  "crop",
+  "fill",
+  "fill_pad",
+  "fit",
+  "lfill",
+  "limit",
+  "lpad",
+  "pad",
+  "scale",
+  "thumb",
+]);
+const BOUNDED_COMPONENT_KEYS = new Set([
+  "ar",
+  "b",
+  "c",
+  "f",
+  "g",
+  "h",
+  "q",
+  "w",
+  "x",
+  "y",
+]);
+const PIXEL_WIDTH = /^[1-9]\d{0,5}$/;
+
+function readParameters(segment: string): Map<string, string> {
+  const parameters = new Map<string, string>();
+  for (const part of segment.split(",")) {
+    const separator = part.indexOf("_");
+    parameters.set(part.slice(0, separator), part.slice(separator + 1));
+  }
+  return parameters;
+}
+
+/**
+ * The widest the URL's chain can deliver, when its last step before `f_auto`/`q_auto` is a
+ * plain crop or resize with a pixel `w_` (`c_fill,w_300`); `undefined` when that can't be
+ * told, as with `dpr_`, an effect, or a step inside an overlay. Each component acts on the
+ * previous one's result, so a `c_limit` chained after it can't deliver more.
+ */
+export function readCloudinaryChainMaxWidth(url: unknown): number | undefined {
+  const chain = readTransformableChain(url);
+  if (!chain || chain.insertAt === 0) return undefined;
+
+  // Components between `l_`/`u_` and `fl_layer_apply` act on the overlay, not the image.
+  let isInsideLayer = false;
+  for (const segment of chain.segments.slice(0, chain.insertAt)) {
+    const parameters = readParameters(segment);
+    const appliesLayer =
+      parameters.get("fl")?.split(".").includes("layer_apply") ?? false;
+    if (appliesLayer) isInsideLayer = false;
+    else if (parameters.has("l") || parameters.has("u")) isInsideLayer = true;
+  }
+  if (isInsideLayer) return undefined;
+
+  const last = readParameters(chain.segments[chain.insertAt - 1] ?? "");
+  const width = last.get("w") ?? "";
+  const cropMode = last.get("c") ?? "scale";
+  const isBounded =
+    PIXEL_WIDTH.test(width) &&
+    WIDTH_BOUNDING_CROP_MODES.has(cropMode) &&
+    [...last.keys()].every((key) => BOUNDED_COMPONENT_KEYS.has(key));
+  return isBounded ? Number(width) : undefined;
 }
 
 // `f_auto` and `q_auto` close every resized URL as their own components (Cloudinary's guidance).

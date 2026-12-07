@@ -50,3 +50,17 @@ describe("buildCloudinaryBlurUrl", () => {
     expect(buildCloudinaryBlurUrl(null)).toBe("");
   });
 });
+
+describe("buildCloudinaryBlurUrl on combined and folder URLs", () => {
+  it("replaces a combined f_auto,q_auto component", () => {
+    expect(
+      buildCloudinaryBlurUrl(`${HOST}/demo/image/upload/f_auto,q_auto/v1/a.jpg`),
+    ).toBe(`${HOST}/demo/image/upload/${BLUR}/v1/a.jpg`);
+  });
+
+  it("blurs ahead of the v1 that buildCloudinaryUrl puts before a folder id", () => {
+    expect(buildCloudinaryBlurUrl(`${HOST}/demo/image/upload/v1/u_123/a`)).toBe(
+      `${HOST}/demo/image/upload/${BLUR}/v1/u_123/a`,
+    );
+  });
+});

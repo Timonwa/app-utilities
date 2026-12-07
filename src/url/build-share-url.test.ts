@@ -41,3 +41,10 @@ describe("buildShareUrl", () => {
     expect(buildShareUrl({ platform: "myspace" as never, url: pageUrl })).toBe("");
   });
 });
+
+describe("buildShareUrl with null options", () => {
+  it("returns an empty string for null or undefined options", () => {
+    expect(buildShareUrl(null)).toBe("");
+    expect(buildShareUrl(undefined)).toBe("");
+  });
+});

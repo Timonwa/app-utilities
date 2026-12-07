@@ -13,26 +13,32 @@ export interface BuildCloudinaryUrlOptions {
 }
 
 const VERSION_DIGITS = /^\d{1,20}$/;
+// Cloudinary allows letters, digits and `-`; `_` is kept so an older account's name still builds.
+const CLOUD_NAME = /^[\w-]{1,128}$/;
 
 /**
- * Builds an `upload` delivery URL from the stored public id and version; omit `transform` for
- * the original, and end it with `f_auto/q_auto` as their own components. `version` goes before
- * the id as `v<digits>`. Whitespace, control characters, `?`, `#` and `\` in the id are
- * percent-encoded and nothing else is. `""` for an empty cloud name or public id, or a version
- * that isn't digits. Use {@link applyCloudinaryTransform} when you hold a URL already.
+ * Builds an `upload` delivery URL from the stored public id and version; omit `transform` for the
+ * original. `version` goes before the id as `v<digits>`; an id with a folder and no version gets
+ * `v1`, as Cloudinary's SDKs add, so a folder like `e_commerce/` isn't read as a transform.
+ * Whitespace, control characters, `?`, `#` and `\` in the id are percent-encoded. `""` for `null`,
+ * an empty id, a non-digit version, or a cloud name not made of letters, digits, `-` and `_`.
  *
  * @example buildCloudinaryUrl({ cloudName: "demo", publicId: "blog-covers/post-42", version: 1712345678, transform: "c_limit,w_800/f_auto/q_auto" }) // "https://res.cloudinary.com/demo/image/upload/c_limit,w_800/f_auto/q_auto/v1712345678/blog-covers/post-42"
  */
-export function buildCloudinaryUrl({
-  cloudName,
-  publicId,
-  transform,
-  assetType = "image",
-  version,
-}: BuildCloudinaryUrlOptions): string {
-  if (!isFilled(cloudName) || !isFilled(publicId)) return "";
+export function buildCloudinaryUrl(
+  options: BuildCloudinaryUrlOptions | null | undefined,
+): string {
+  const {
+    cloudName,
+    publicId,
+    transform,
+    assetType = "image",
+    version,
+  }: Partial<BuildCloudinaryUrlOptions> = options ?? {};
+  if (typeof cloudName !== "string" || !CLOUD_NAME.test(cloudName)) return "";
+  if (!isFilled(publicId)) return "";
 
-  let versionPath = "";
+  let versionPath = publicId.includes("/") ? "v1/" : "";
   if (version != null && version !== "") {
     const digits = typeof version === "number" ? readWholeNumber(version) : version;
     if (!VERSION_DIGITS.test(digits)) return "";
@@ -45,7 +51,7 @@ export function buildCloudinaryUrl({
   return steps ? `${base}/${steps}/${path}` : `${base}/${path}`;
 }
 
-function isFilled(value: string | null | undefined): boolean {
+function isFilled(value: string | null | undefined): value is string {
   return typeof value === "string" && value.trim() !== "";
 }
 

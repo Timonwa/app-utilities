@@ -183,6 +183,15 @@ describe("applyCloudinaryTransform edges", () => {
     ).toBe(`${HOST}/d/image/upload/c_fill,w_300/e_grayscale/f_auto/q_auto:good/v1/a.jpg`);
   });
 
+  it("keeps a trailing combined f_auto,q_auto component last and whole", () => {
+    expect(
+      applyCloudinaryTransform(
+        `${HOST}/d/image/upload/f_auto,q_auto/v1/a.jpg`,
+        "e_grayscale",
+      ),
+    ).toBe(`${HOST}/d/image/upload/e_grayscale/f_auto,q_auto/v1/a.jpg`);
+  });
+
   it("returns the URL for an empty transform and reads a null URL as empty", () => {
     const url = `${HOST}/d/image/upload/v1/a.jpg`;
     expect(applyCloudinaryTransform(url, "")).toBe(url);

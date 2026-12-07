@@ -55,6 +55,13 @@ describe("buildQueryString", () => {
 
   it("treats __proto__ as an ordinary key and tolerates null", () => {
     expect(buildQueryString(JSON.parse('{"__proto__":"x"}'))).toBe("__proto__=x");
-    expect(buildQueryString(null as never)).toBe("");
+    expect(buildQueryString(null)).toBe("");
+  });
+});
+
+describe("buildQueryString with null options", () => {
+  // Threw reading omitEmptyStrings of null.
+  it("reads null options as the defaults", () => {
+    expect(buildQueryString({ a: 1, b: "" }, null)).toBe("a=1&b=");
   });
 });

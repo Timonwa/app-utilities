@@ -54,3 +54,10 @@ describe("siteUrl joining", () => {
     expect(getOgImageUrl({ siteUrl: "", title: "Hi" })).toBe("/api/og?title=Hi");
   });
 });
+
+describe("getOgImageUrl with null options", () => {
+  it("returns an empty string for null or undefined options", () => {
+    expect(getOgImageUrl(null)).toBe("");
+    expect(getOgImageUrl(undefined)).toBe("");
+  });
+});

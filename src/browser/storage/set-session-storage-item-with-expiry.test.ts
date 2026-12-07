@@ -85,7 +85,7 @@ describe("setSessionStorageItemWithExpiry with missing input", () => {
   });
 
   it("writes nothing when the options or their expiry are missing", () => {
-    expect(setSessionStorageItemWithExpiry("draft", true, null as never)).toBe(false);
+    expect(setSessionStorageItemWithExpiry("draft", true, null)).toBe(false);
     expect(setSessionStorageItemWithExpiry("draft", true, {} as never)).toBe(false);
     expect(sessionStorage.length).toBe(0);
   });

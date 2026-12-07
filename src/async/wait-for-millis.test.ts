@@ -55,3 +55,15 @@ describe("waitForMillis", () => {
     await expect(waiting).rejects.toThrow("later");
   });
 });
+
+describe("waitForMillis with null options", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  // Threw "Cannot destructure property 'signal'" before the wait began.
+  it("reads null options as none", async () => {
+    const waiting = waitForMillis(1, null);
+    await vi.advanceTimersByTimeAsync(1);
+    await expect(waiting).resolves.toBeUndefined();
+  });
+});
