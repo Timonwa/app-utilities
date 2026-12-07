@@ -29,7 +29,7 @@ describe("parseCsvToRows", () => {
     ]);
     expect(parseCsvToRows('a,""')).toEqual([["a", ""]]);
     expect(parseCsvToRows("")).toEqual([]);
-    expect(parseCsvToRows(null as unknown as string)).toEqual([]);
+    expect(parseCsvToRows(null)).toEqual([]);
   });
 
   it("returns null for malformed input instead of guessing", () => {

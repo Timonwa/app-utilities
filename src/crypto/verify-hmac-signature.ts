@@ -1,16 +1,12 @@
-import {
-  encodeSignature,
-  type HmacAlgorithm,
-  type HmacSecret,
-  isUsableSecret,
-  type SignatureEncoding,
-  signWithHmac,
-} from "./_shared.js";
+import { encodeBytes, isUsableSecret, signWithHmac } from "./_shared.js";
+import type { HmacAlgorithm } from "./hmac-algorithm.js";
+import type { HmacSecret } from "./hmac-secret.js";
 import { isTimingSafeEqual } from "./is-timing-safe-equal.js";
+import type { SignatureEncoding } from "./signature-encoding.js";
 
 export interface VerifyHmacSignatureOptions {
-  signature: string;
-  secret: HmacSecret;
+  signature: string | null | undefined;
+  secret: HmacSecret | null | undefined;
   algorithm?: HmacAlgorithm;
   encoding?: SignatureEncoding;
 }
@@ -21,10 +17,10 @@ export interface VerifyHmacSignatureOptions {
  * and for webhooks pass the raw body exactly as received. Never throws: an empty secret
  * or signature, or any crypto failure, is `false`.
  *
- * @example await verifyHmacSignature(rawBody, { signature: header, secret, algorithm: "SHA-512" }) // true
+ * @example await verifyHmacSignature("user-42", { signature: "1136c48073bd2ba64f2a18895ff27ecfa11e24ccd2d86972ace148983668a992", secret: "s3cret" }) // true
  */
 export async function verifyHmacSignature(
-  message: string | Uint8Array,
+  message: string | Uint8Array | null | undefined,
   options: VerifyHmacSignatureOptions,
 ): Promise<boolean> {
   if (!options) return false;
@@ -33,7 +29,7 @@ export async function verifyHmacSignature(
     return false;
   }
   try {
-    const expected = encodeSignature(
+    const expected = encodeBytes(
       await signWithHmac(message ?? "", secret, algorithm),
       encoding,
     );

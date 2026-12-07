@@ -14,10 +14,10 @@ export interface ParseCsvToRowsOptions {
  * @example parseCsvToRows('name,note\r\nAda,"said ""hi"", left"') // [["name", "note"], ["Ada", 'said "hi", left']]
  */
 export function parseCsvToRows(
-  text: string,
+  text: string | null | undefined,
   options: ParseCsvToRowsOptions = {},
 ): string[][] | null {
-  const delimiter = options.delimiter ?? ",";
+  const delimiter = options?.delimiter ?? ",";
   requireValidCsvDelimiter(delimiter, "parseCsvToRows");
 
   const input = String(text ?? "").replace(/^\uFEFF/, "");

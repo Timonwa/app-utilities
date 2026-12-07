@@ -131,3 +131,76 @@ describe("retryWithBackoff", () => {
     expect(task).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("maxRetryAfterMillis", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  // An hour-long Retry-After used to hold the caller for an hour inside one request.
+  it("rethrows at once when the server asks for more than the default 60 seconds", async () => {
+    const task = createTaskFailingTimes(1);
+    await expect(
+      runWithFakeTimers(retryWithBackoff(task, { getRetryDelayMillis: () => 3_600_000 })),
+    ).rejects.toThrow("fail 1");
+    expect(task).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits a hint at the cap, and honours a raised or lowered cap", async () => {
+    const delays: number[] = [];
+    const onRetry = (_error: unknown, _attempt: number, delayMillis: number) =>
+      delays.push(delayMillis);
+    await runWithFakeTimers(
+      retryWithBackoff(createTaskFailingTimes(1), {
+        getRetryDelayMillis: () => 60_000,
+        onRetry,
+      }),
+    );
+    await runWithFakeTimers(
+      retryWithBackoff(createTaskFailingTimes(1), {
+        getRetryDelayMillis: () => 3_600_000,
+        maxRetryAfterMillis: Number.POSITIVE_INFINITY,
+        onRetry,
+      }),
+    );
+    expect(delays).toEqual([60_000, 3_600_000]);
+    await expect(
+      runWithFakeTimers(
+        retryWithBackoff(createTaskFailingTimes(1), {
+          getRetryDelayMillis: () => 2000,
+          maxRetryAfterMillis: 1000,
+        }),
+      ),
+    ).rejects.toThrow("fail 1");
+  });
+
+  it("refuses every hint under a NaN cap but still backs off without one", async () => {
+    await expect(
+      runWithFakeTimers(
+        retryWithBackoff(createTaskFailingTimes(1), {
+          getRetryDelayMillis: () => 0,
+          maxRetryAfterMillis: Number.NaN,
+        }),
+      ),
+    ).rejects.toThrow("fail 1");
+    await expect(
+      runWithFakeTimers(
+        retryWithBackoff(createTaskFailingTimes(1), {
+          jitter: false,
+          maxRetryAfterMillis: Number.NaN,
+        }),
+      ),
+    ).resolves.toBe("ok");
+  });
+
+  it("reads null options as the defaults", async () => {
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    await expect(
+      runWithFakeTimers(retryWithBackoff(createTaskFailingTimes(1), null as never)),
+    ).resolves.toBe("ok");
+  });
+});

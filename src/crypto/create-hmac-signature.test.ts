@@ -43,3 +43,20 @@ describe("createHmacSignature", () => {
     );
   });
 });
+
+describe("missing values", () => {
+  it("throws a TypeError for a missing secret, which an unset env var gives", async () => {
+    await expect(createHmacSignature("user-42", { secret: undefined })).rejects.toThrow(
+      TypeError,
+    );
+    await expect(createHmacSignature("user-42", { secret: null })).rejects.toThrow(
+      TypeError,
+    );
+  });
+
+  it("signs a null message as the empty string", async () => {
+    expect(await createHmacSignature(null, { secret: "s3cret" })).toBe(
+      await createHmacSignature("", { secret: "s3cret" }),
+    );
+  });
+});

@@ -52,3 +52,26 @@ describe("verifyHmacSignature", () => {
     ).toBe(false);
   });
 });
+
+describe("missing values", () => {
+  it("is false for a null signature or secret, as headers.get and env vars give", async () => {
+    expect(
+      await verifyHmacSignature("user-42", { signature: null, secret: "s3cret" }),
+    ).toBe(false);
+    expect(
+      await verifyHmacSignature("user-42", {
+        signature: "1136c48073bd2ba64f2a18895ff27ecfa11e24ccd2d86972ace148983668a992",
+        secret: undefined,
+      }),
+    ).toBe(false);
+  });
+
+  it("verifies the documented example", async () => {
+    expect(
+      await verifyHmacSignature("user-42", {
+        signature: "1136c48073bd2ba64f2a18895ff27ecfa11e24ccd2d86972ace148983668a992",
+        secret: "s3cret",
+      }),
+    ).toBe(true);
+  });
+});

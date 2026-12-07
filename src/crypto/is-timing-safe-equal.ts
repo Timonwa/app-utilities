@@ -3,7 +3,7 @@
  * every byte, length included, so the time taken never depends on where two values differ,
  * and needs no crypto API, so it runs anywhere. Fails closed on empty or missing values.
  *
- * @example isTimingSafeEqual(providedToken, expectedToken) // true only on exact match
+ * @example isTimingSafeEqual("tok_9f2c", "tok_9f2c") // true
  */
 export function isTimingSafeEqual(
   a: string | null | undefined,

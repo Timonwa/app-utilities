@@ -1,6 +1,6 @@
-export type HmacAlgorithm = "SHA-1" | "SHA-256" | "SHA-384" | "SHA-512";
-export type SignatureEncoding = "hex" | "base64" | "base64url";
-export type HmacSecret = string | Uint8Array;
+import type { HmacAlgorithm } from "./hmac-algorithm.js";
+import type { HmacSecret } from "./hmac-secret.js";
+import type { SignatureEncoding } from "./signature-encoding.js";
 
 // Copied into a fresh ArrayBuffer-backed array, which is what Web Crypto's types accept.
 export const convertToBytes = (value: string | Uint8Array): Uint8Array<ArrayBuffer> =>
@@ -25,7 +25,8 @@ export async function signWithHmac(
   return new Uint8Array(await crypto.subtle.sign("HMAC", key, convertToBytes(data)));
 }
 
-export function encodeSignature(bytes: Uint8Array, encoding: SignatureEncoding): string {
+/** Bytes as lowercase hex, base64, or unpadded base64url. */
+export function encodeBytes(bytes: Uint8Array, encoding: SignatureEncoding): string {
   if (encoding === "hex") {
     return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
   }

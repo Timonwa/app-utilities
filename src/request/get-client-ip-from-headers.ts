@@ -60,20 +60,20 @@ function canonicalizeIpv6Address(ip: string): string | null {
  * back canonical and an IPv4-mapped one as IPv4. Behind a platform that sets its own
  * client-IP header, pass that header's name as `header`.
  *
- * @example getClientIpFromHeaders(request.headers, { trustedProxyCount: 2 }) // "203.0.113.7"
+ * @example getClientIpFromHeaders(new Headers({ "x-forwarded-for": "203.0.113.7, 198.51.100.1" }), { trustedProxyCount: 2 }) // "203.0.113.7"
  */
 export function getClientIpFromHeaders(
-  headers: HeadersLike,
+  headers: HeadersLike | null | undefined,
   options: GetClientIpFromHeadersOptions = {},
 ): string | null {
   if (!headers) return null;
 
-  if (options.header) {
-    const value = readHeader(headers, options.header.toLowerCase());
+  const { header, trustedProxyCount = 1 } = options ?? {};
+  if (header) {
+    const value = readHeader(headers, header.toLowerCase());
     return value ? normalizeIpAddress(value.split(",")[0] ?? "") : null;
   }
 
-  const trustedProxyCount = options.trustedProxyCount ?? 1;
   if (!Number.isInteger(trustedProxyCount) || trustedProxyCount < 1) return null;
   const hops = (readHeader(headers, "x-forwarded-for") ?? "")
     .split(",")

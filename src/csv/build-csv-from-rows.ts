@@ -11,6 +11,9 @@ export interface BuildCsvFromRowsOptions {
 
 // The characters OWASP lists as starting a spreadsheet formula.
 const FORMULA_TRIGGER = /^[=+\-@\t\r]/;
+// Besides the delimiter itself: line breaks and quotes per RFC 4180, and the `;` and tab that
+// spreadsheets in many locales split on when they guess the delimiter.
+const NEEDS_QUOTES = /["\r\n;\t]/;
 
 function formatCellText(cell: CsvCell): string {
   if (cell === null || cell === undefined) return "";
@@ -20,14 +23,15 @@ function formatCellText(cell: CsvCell): string {
 
 /**
  * A CSV document from rows of cells, quoted per RFC 4180, with CRLF line endings unless
- * `lineEnding` says otherwise. Empty for `null`/`undefined`, ISO strings for dates. Text
- * starting `= + - @` or a tab gets a leading `'` so a spreadsheet won't run it as a formula
- * (`escapeFormulas: false` skips this). Throws a TypeError for an unsafe delimiter.
+ * `lineEnding` says otherwise. Empty for `null`/`undefined`, ISO strings for dates. A cell with a
+ * `;` or tab is quoted too, so a spreadsheet set to split on those keeps it whole, and text
+ * starting `= + - @` or a tab gets a leading `'` so it won't run as a formula (`escapeFormulas:
+ * false` skips this). Throws a TypeError for an unsafe delimiter.
  *
- * @example buildCsvFromRows([["name", "note"], ["Ada", 'said "hi", left']]) // 'name,note\r\nAda,"said ""hi"", left"'
+ * @example buildCsvFromRows([["name", "note"], ["Ada", "said \"hi\"; left"]]) // 'name,note\r\nAda,"said ""hi""; left"'
  */
 export function buildCsvFromRows(
-  rows: ReadonlyArray<ReadonlyArray<CsvCell>>,
+  rows: ReadonlyArray<ReadonlyArray<CsvCell> | null | undefined> | null | undefined,
   options: BuildCsvFromRowsOptions = {},
 ): string {
   const {
@@ -35,7 +39,7 @@ export function buildCsvFromRows(
     lineEnding = "\r\n",
     escapeFormulas = true,
     byteOrderMark = false,
-  } = options;
+  } = options ?? {};
   requireValidCsvDelimiter(delimiter, "buildCsvFromRows");
 
   const encodeCell = (cell: CsvCell): string => {
@@ -43,12 +47,7 @@ export function buildCsvFromRows(
     const isFormula =
       escapeFormulas && typeof cell === "string" && FORMULA_TRIGGER.test(text);
     if (isFormula) text = `'${text}`;
-    const shouldQuote =
-      isFormula ||
-      text.includes(delimiter) ||
-      text.includes('"') ||
-      text.includes("\n") ||
-      text.includes("\r");
+    const shouldQuote = isFormula || text.includes(delimiter) || NEEDS_QUOTES.test(text);
     return shouldQuote ? `"${text.replaceAll('"', '""')}"` : text;
   };
 

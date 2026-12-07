@@ -10,7 +10,7 @@ const MAX_TIMER_MILLIS = 2_147_483_647;
  * reason if `signal` aborts first. Negative and `NaN` are 0 (still a tick later),
  * `Infinity` waits until aborted, and waits past setTimeout's ~24.8-day limit are honoured.
  *
- * @example await waitForMillis(500, { signal: controller.signal })
+ * @example await waitForMillis(500, { signal: AbortSignal.timeout(1000) }) // undefined, 500 ms later
  */
 export function waitForMillis(
   milliseconds: number,
@@ -23,7 +23,8 @@ export function waitForMillis(
       return;
     }
 
-    let remainingMillis = milliseconds > 0 ? milliseconds : 0;
+    // `|| 0` because Math.max(NaN, 0) is NaN; a NaN wait counts as 0.
+    let remainingMillis = Math.max(milliseconds, 0) || 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const handleAbort = () => {
       clearTimeout(timer);

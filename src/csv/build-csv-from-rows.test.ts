@@ -67,3 +67,26 @@ describe("buildCsvFromRows", () => {
     expect(buildCsvFromRows(null as never)).toBe("");
   });
 });
+
+describe("semicolons and tabs", () => {
+  // Excel in semicolon locales split `a;b` into two columns when it guessed the delimiter.
+  it("quotes a cell containing a semicolon or a tab", () => {
+    expect(buildCsvFromRows([["a;b", "c\td", "plain"]], { escapeFormulas: false })).toBe(
+      '"a;b","c\td",plain',
+    );
+  });
+
+  it("matches the documented example", () => {
+    expect(
+      buildCsvFromRows([
+        ["name", "note"],
+        ["Ada", 'said "hi"; left'],
+      ]),
+    ).toBe('name,note\r\nAda,"said ""hi""; left"');
+  });
+
+  it("reads null rows and options as empty", () => {
+    expect(buildCsvFromRows(null)).toBe("");
+    expect(buildCsvFromRows([null, ["a"]], null as never)).toBe("\r\na");
+  });
+});
