@@ -6,6 +6,7 @@ export { getErrorRetryAfterSeconds } from "./get-error-retry-after-seconds.js";
 export { getErrorStatusCode } from "./get-error-status-code.js";
 export { hasErrorStatusCode } from "./has-error-status-code.js";
 export { isError } from "./is-error.js";
+export { isFetchNetworkError } from "./is-fetch-network-error.js";
 export type { HttpErrorLikeProps } from "./is-http-error.js";
 export { isHttpError } from "./is-http-error.js";
 export { isMaintenanceError } from "./is-maintenance-error.js";
