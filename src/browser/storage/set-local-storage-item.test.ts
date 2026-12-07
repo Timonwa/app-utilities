@@ -1,8 +1,17 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { installStorageMocks, installThrowingStorageMocks } from "./_test-helpers.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  installServerStorage,
+  installStorageMocks,
+  installThrowingStorageMocks,
+} from "./_test-helpers.js";
 import { getLocalStorageItem, setLocalStorageItem } from "./index.js";
 
 beforeEach(installStorageMocks);
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("setLocalStorageItem", () => {
   it("JSON-serializes objects, primitives, and arrays", () => {
@@ -20,14 +29,16 @@ describe("setLocalStorageItem", () => {
     expect(getLocalStorageItem<string>("k")).toBe("b");
   });
 
-  it("logs instead of throwing when storage is unusable", () => {
+  it("does nothing, silently, when storage is blocked", () => {
     installThrowingStorageMocks();
-    const silence = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      expect(() => setLocalStorageItem("k", "v")).not.toThrow();
-      expect(silence).toHaveBeenCalled();
-    } finally {
-      silence.mockRestore();
-    }
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => setLocalStorageItem("k", "v")).not.toThrow();
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it("writes nothing to a server's process-wide localStorage when there is no window", () => {
+    const { local } = installServerStorage();
+    setLocalStorageItem("theme", "dark");
+    expect(local.length).toBe(0);
   });
 });

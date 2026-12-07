@@ -1,11 +1,15 @@
+import { getBrowserStorage } from "./_shared.js";
+
 /**
- * Clears all items from sessionStorage.
+ * Clears all items from sessionStorage. Does nothing outside a browser.
  * @example clearSessionStorage()
  */
 export function clearSessionStorage(): void {
+  const storage = getBrowserStorage("session");
+  if (!storage) return;
   try {
-    sessionStorage.clear();
-  } catch (error) {
+    storage.clear();
+  } catch (error: unknown) {
     console.error("Error clearing sessionStorage:", error);
   }
 }

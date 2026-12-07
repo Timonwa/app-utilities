@@ -1,12 +1,14 @@
+import { getBrowserStorage } from "./_shared.js";
+
 /**
- * Checks whether a key exists in sessionStorage.
- * @param key - Storage key
- * @returns True if present
- * @example hasSessionStorageItem("tempData") // true
+ * Checks whether a key exists in sessionStorage; `false` outside a browser.
+ * @example hasSessionStorageItem("checkout-step") // true
  */
 export function hasSessionStorageItem(key: string): boolean {
+  const storage = getBrowserStorage("session");
+  if (!storage) return false;
   try {
-    return sessionStorage.getItem(key) !== null;
+    return storage.getItem(key) !== null;
   } catch {
     return false;
   }

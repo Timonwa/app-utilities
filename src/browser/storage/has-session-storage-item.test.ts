@@ -1,8 +1,16 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { installStorageMocks, installThrowingStorageMocks } from "./_test-helpers.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  installServerStorage,
+  installStorageMocks,
+  installThrowingStorageMocks,
+} from "./_test-helpers.js";
 import { hasSessionStorageItem, setSessionStorageItem } from "./index.js";
 
 beforeEach(installStorageMocks);
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("hasSessionStorageItem", () => {
   it("returns true for a stored key", () => {
@@ -17,5 +25,11 @@ describe("hasSessionStorageItem", () => {
   it("returns false when storage is unusable", () => {
     installThrowingStorageMocks();
     expect(hasSessionStorageItem("k")).toBe(false);
+  });
+
+  it("ignores a server's process-wide sessionStorage when there is no window", () => {
+    const { session } = installServerStorage();
+    session.setItem("checkout-step", "2");
+    expect(hasSessionStorageItem("checkout-step")).toBe(false);
   });
 });

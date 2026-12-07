@@ -15,8 +15,9 @@ function installCanvasMocks(options?: {
   nullContext?: boolean;
 }) {
   const { blobSize = 10, bitmap = { width: 1000, height: 500 } } = options ?? {};
+  const close = vi.fn();
   vi.stubGlobal("createImageBitmap", (_file: File) =>
-    Promise.resolve({ ...bitmap, close: vi.fn() }),
+    Promise.resolve({ ...bitmap, close }),
   );
   vi.stubGlobal(
     "OffscreenCanvas",
@@ -38,6 +39,7 @@ function installCanvasMocks(options?: {
       }
     },
   );
+  return { close };
 }
 
 const makeFile = (type: string, bytes = 100, name = "photo.img") =>
@@ -103,10 +105,69 @@ describe("compressImage", () => {
     await expect(compressImage(original)).resolves.toBe(original);
   });
 
-  it("throws when a 2d context cannot be created", async () => {
-    installCanvasMocks({ nullContext: true });
+  it("returns the resized file even when it came out larger than the original", async () => {
+    installCanvasMocks({ blobSize: 500 });
+    const original = makeFile("image/jpeg", 100);
+    const result = await compressImage(original, { maxWidth: 500 });
+    expect(result).not.toBe(original);
+    expect(result.size).toBe(500);
+    expect(captured.width).toBe(500);
+  });
+
+  it("throws when a 2d context cannot be created, and still closes the bitmap", async () => {
+    const { close } = installCanvasMocks({ nullContext: true });
     await expect(compressImage(makeFile("image/jpeg"))).rejects.toThrow(
       "Failed to get canvas context",
     );
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("closes the bitmap on success", async () => {
+    const { close } = installCanvasMocks();
+    await compressImage(makeFile("image/jpeg"));
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it.each([0, -500, Number.NaN, Number.POSITIVE_INFINITY])(
+    "ignores a maxWidth or maxHeight of %s",
+    async (cap) => {
+      installCanvasMocks();
+      await compressImage(makeFile("image/jpeg"), { maxWidth: cap, maxHeight: cap });
+      expect(captured.width).toBe(1000);
+      expect(captured.height).toBe(500);
+    },
+  );
+
+  it("floors fractional caps to whole pixels", async () => {
+    installCanvasMocks();
+    await compressImage(makeFile("image/jpeg"), { maxWidth: 499.9 });
+    expect(captured.width).toBe(499);
+    expect(captured.height).toBe(250);
+  });
+
+  it("never shrinks a dimension below one pixel", async () => {
+    installCanvasMocks({ bitmap: { width: 10_000, height: 1 } });
+    await compressImage(makeFile("image/jpeg"), { maxWidth: 100 });
+    expect(captured.width).toBe(100);
+    expect(captured.height).toBe(1);
+
+    installCanvasMocks();
+    await compressImage(makeFile("image/jpeg"), { maxWidth: 0.5 });
+    expect(captured.width).toBe(1);
+    expect(captured.height).toBe(1);
+  });
+
+  it("resolves with the original file outside a browser", async () => {
+    vi.stubGlobal("createImageBitmap", undefined);
+    vi.stubGlobal("OffscreenCanvas", undefined);
+    const original = makeFile("image/jpeg");
+    await expect(compressImage(original, { maxWidth: 500 })).resolves.toBe(original);
+  });
+
+  it("resolves with the original file when OffscreenCanvas is missing", async () => {
+    installCanvasMocks();
+    vi.stubGlobal("OffscreenCanvas", undefined);
+    const original = makeFile("image/jpeg");
+    await expect(compressImage(original, { maxWidth: 500 })).resolves.toBe(original);
   });
 });

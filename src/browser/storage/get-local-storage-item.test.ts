@@ -1,5 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { installStorageMocks } from "./_test-helpers.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  installServerStorage,
+  installStorageMocks,
+  installThrowingStorageMocks,
+} from "./_test-helpers.js";
 import {
   getLocalStorageItem,
   hasLocalStorageItem,
@@ -7,6 +11,11 @@ import {
 } from "./index.js";
 
 beforeEach(installStorageMocks);
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 describe("typed round trips", () => {
   it("serializes and parses JSON", () => {
@@ -24,17 +33,27 @@ describe("typed round trips", () => {
   });
 
   it("returns the default for corrupted JSON", () => {
-    const silence = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      localStorage.setItem("broken", "{not json");
-      expect(getLocalStorageItem("broken", "fallback")).toBe("fallback");
-    } finally {
-      silence.mockRestore();
-    }
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    localStorage.setItem("broken", "{not json");
+    expect(getLocalStorageItem("broken", "fallback")).toBe("fallback");
   });
 
   it("returns undefined for a missing key with no default", () => {
     expect(getLocalStorageItem("missing")).toBeUndefined();
     expect(hasLocalStorageItem("missing")).toBe(false);
+  });
+
+  it("returns the default, silently, when storage is blocked", () => {
+    installThrowingStorageMocks();
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(getLocalStorageItem("theme", "light")).toBe("light");
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it("ignores a server's process-wide localStorage when there is no window", () => {
+    const { local } = installServerStorage();
+    local.setItem("theme", '"dark"');
+    expect(getLocalStorageItem("theme")).toBeUndefined();
+    expect(getLocalStorageItem("theme", "light")).toBe("light");
   });
 });

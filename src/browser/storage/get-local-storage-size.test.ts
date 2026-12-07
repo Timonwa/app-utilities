@@ -1,8 +1,16 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { installStorageMocks, installThrowingStorageMocks } from "./_test-helpers.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  installServerStorage,
+  installStorageMocks,
+  installThrowingStorageMocks,
+} from "./_test-helpers.js";
 import { getLocalStorageSize } from "./index.js";
 
 beforeEach(installStorageMocks);
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("getLocalStorageSize", () => {
   it("estimates UTF-16 bytes as twice the key+value character count", () => {
@@ -22,6 +30,12 @@ describe("getLocalStorageSize", () => {
 
   it("returns zero when storage is unusable", () => {
     installThrowingStorageMocks();
+    expect(getLocalStorageSize()).toBe(0);
+  });
+
+  it("ignores a server's process-wide localStorage when there is no window", () => {
+    const { local } = installServerStorage();
+    local.setItem("ab", "cdef");
     expect(getLocalStorageSize()).toBe(0);
   });
 });

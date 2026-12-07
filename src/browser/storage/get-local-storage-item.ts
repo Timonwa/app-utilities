@@ -1,16 +1,18 @@
+import { getBrowserStorage } from "./_shared.js";
+
 /**
- * Gets an item from localStorage with JSON parsing.
- * @param key - Storage key
- * @param defaultValue - Value to return if missing or unparseable
- * @returns Parsed value, or default
- * @example getLocalStorageItem<User>("user") // { id: 1, name: "John" }
+ * Gets an item from localStorage with JSON parsing. Returns `defaultValue` when the key
+ * is missing or unparseable, and outside a browser.
+ * @example getLocalStorageItem<string>("theme", "light") // "dark"
  */
 export function getLocalStorageItem<T>(key: string, defaultValue?: T): T | undefined {
+  const storage = getBrowserStorage("local");
+  if (!storage) return defaultValue;
   try {
-    const item = localStorage.getItem(key);
+    const item = storage.getItem(key);
     if (item === null) return defaultValue;
     return JSON.parse(item) as T;
-  } catch (error) {
+  } catch (error: unknown) {
     console.error(`Error getting localStorage key "${key}":`, error);
     return defaultValue;
   }

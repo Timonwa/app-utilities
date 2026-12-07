@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { installStorageMocks } from "./_test-helpers.js";
+import { installServerStorage, installStorageMocks } from "./_test-helpers.js";
 import {
   getSessionStorageItemWithExpiry,
   hasSessionStorageItem,
@@ -14,6 +14,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe("getSessionStorageItemWithExpiry", () => {
@@ -32,5 +33,14 @@ describe("getSessionStorageItemWithExpiry", () => {
 
   it("returns undefined for a missing key", () => {
     expect(getSessionStorageItemWithExpiry("missing")).toBeUndefined();
+  });
+
+  it("ignores a server's process-wide sessionStorage when there is no window", () => {
+    const { session } = installServerStorage();
+    session.setItem(
+      "draft",
+      JSON.stringify({ value: "another user's", expiry: Date.now() + 60_000 }),
+    );
+    expect(getSessionStorageItemWithExpiry("draft")).toBeUndefined();
   });
 });

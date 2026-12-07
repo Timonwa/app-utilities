@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { installStorageMocks } from "./_test-helpers.js";
+import { installServerStorage, installStorageMocks } from "./_test-helpers.js";
 import { getLocalStorageItemWithExpiry, setLocalStorageItemWithExpiry } from "./index.js";
 
 beforeEach(() => {
@@ -10,26 +10,33 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe("setLocalStorageItemWithExpiry", () => {
   it("stores the value with an absolute expiry timestamp", () => {
-    setLocalStorageItemWithExpiry("token", "abc123", 3_600_000);
-    expect(JSON.parse(localStorage.getItem("token") as string)).toEqual({
-      value: "abc123",
+    setLocalStorageItemWithExpiry("dismissed-banner", true, 3_600_000);
+    expect(JSON.parse(localStorage.getItem("dismissed-banner") ?? "null")).toEqual({
+      value: true,
       expiry: Date.now() + 3_600_000,
     });
   });
 
   it("round-trips while unexpired", () => {
-    setLocalStorageItemWithExpiry("token", "abc123", 3_600_000);
+    setLocalStorageItemWithExpiry("dismissed-banner", true, 3_600_000);
     vi.advanceTimersByTime(3_599_999);
-    expect(getLocalStorageItemWithExpiry<string>("token")).toBe("abc123");
+    expect(getLocalStorageItemWithExpiry<boolean>("dismissed-banner")).toBe(true);
   });
 
   it("a zero lifetime expires immediately on the next tick", () => {
-    setLocalStorageItemWithExpiry("token", "abc123", 0);
+    setLocalStorageItemWithExpiry("dismissed-banner", true, 0);
     vi.advanceTimersByTime(1);
-    expect(getLocalStorageItemWithExpiry<string>("token")).toBeUndefined();
+    expect(getLocalStorageItemWithExpiry<boolean>("dismissed-banner")).toBeUndefined();
+  });
+
+  it("writes nothing to a server's process-wide localStorage when there is no window", () => {
+    const { local } = installServerStorage();
+    setLocalStorageItemWithExpiry("dismissed-banner", true, 3_600_000);
+    expect(local.length).toBe(0);
   });
 });

@@ -1,12 +1,14 @@
+import { getBrowserStorage } from "./_shared.js";
+
 /**
- * Checks whether a key exists in localStorage.
- * @param key - Storage key
- * @returns True if present
- * @example hasLocalStorageItem("user") // true
+ * Checks whether a key exists in localStorage; `false` outside a browser.
+ * @example hasLocalStorageItem("dismissed-banner") // true
  */
 export function hasLocalStorageItem(key: string): boolean {
+  const storage = getBrowserStorage("local");
+  if (!storage) return false;
   try {
-    return localStorage.getItem(key) !== null;
+    return storage.getItem(key) !== null;
   } catch {
     return false;
   }
