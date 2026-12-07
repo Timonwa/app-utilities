@@ -6,5 +6,6 @@
  */
 
 export * from "./clipboard/index.js";
+export * from "./file/index.js";
 export * from "./image/index.js";
 export * from "./storage/index.js";
