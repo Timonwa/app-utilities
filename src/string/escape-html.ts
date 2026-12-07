@@ -14,7 +14,7 @@ const HTML_ESCAPES: Readonly<Record<string, string>> = {
  *
  * @example escapeHtml("<b>Tom & Jerry's</b>") // "&lt;b&gt;Tom &amp; Jerry&#39;s&lt;/b&gt;"
  */
-export function escapeHtml(text: string): string {
+export function escapeHtml(text: string | null | undefined): string {
   return String(text ?? "").replace(
     /[&<>"']/g,
     (character) => HTML_ESCAPES[character] ?? character,

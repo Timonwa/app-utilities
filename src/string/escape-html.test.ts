@@ -15,6 +15,6 @@ describe("escapeHtml", () => {
   it("leaves other text, unicode included, alone", () => {
     expect(escapeHtml("Fête ₦100 😀")).toBe("Fête ₦100 😀");
     expect(escapeHtml("")).toBe("");
-    expect(escapeHtml(null as unknown as string)).toBe("");
+    expect(escapeHtml(null)).toBe("");
   });
 });

@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { convertStringToSnakeCase } from "./index.js";
 
 describe("convertStringToSnakeCase", () => {
+  // It threw a TypeError on `null`.
+  it("reads null and undefined as an empty string", () => {
+    expect(convertStringToSnakeCase(null)).toBe("");
+    expect(convertStringToSnakeCase(undefined)).toBe("");
+  });
+
   it("converts camelCase and PascalCase", () => {
     expect(convertStringToSnakeCase("HelloWorld")).toBe("hello_world");
     expect(convertStringToSnakeCase("helloWorld")).toBe("hello_world");
@@ -22,8 +28,9 @@ describe("convertStringToSnakeCase", () => {
     expect(convertStringToSnakeCase("XMLHttpRequest")).toBe("xml_http_request");
   });
 
-  it("returns strings with no words unchanged", () => {
+  // Input with no words came back unchanged, so "---" stayed "---".
+  it("returns an empty string when there are no words", () => {
     expect(convertStringToSnakeCase("")).toBe("");
-    expect(convertStringToSnakeCase("---")).toBe("---");
+    expect(convertStringToSnakeCase("---")).toBe("");
   });
 });

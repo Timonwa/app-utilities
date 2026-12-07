@@ -23,7 +23,7 @@ describe("createSlugFromString", () => {
     expect(createSlugFromString("")).toBe("");
     expect(createSlugFromString("!!! ???")).toBe("");
     expect(createSlugFromString("Привет мир")).toBe("");
-    expect(createSlugFromString(null as unknown as string)).toBe("");
+    expect(createSlugFromString(null)).toBe("");
   });
 
   it("cuts at a word boundary within maxLength", () => {

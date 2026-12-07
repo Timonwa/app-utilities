@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { splitFullName } from "./index.js";
 
 describe("splitFullName", () => {
+  it("reads null and undefined as empty", () => {
+    expect(splitFullName(null)).toEqual({ firstName: "", lastName: "" });
+    expect(splitFullName(undefined)).toEqual({ firstName: "", lastName: "" });
+  });
+
   it("takes the first token as the first name and the rest as the last", () => {
     expect(splitFullName("Ada Lovelace")).toEqual({
       firstName: "Ada",

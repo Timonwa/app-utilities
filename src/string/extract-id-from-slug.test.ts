@@ -30,8 +30,10 @@ describe("extractIdFromSlug", () => {
     );
   });
 
-  it("URL-decodes the slug before splitting", () => {
+  it("URL-decodes each part after splitting at the last literal hyphen", () => {
     expect(extractIdFromSlug("caf%C3%A9-night-x9")).toBe("x9");
+    expect(extractIdFromSlug("summer-fete-caf%C3%A9")).toBe("café");
+    expect(extractIdFromSlug("summer-fete-a%2Fb")).toBe("a/b");
   });
 
   // decodeURIComponent threw URIError here, which a route turned into a 500.
@@ -44,18 +46,20 @@ describe("extractIdFromSlug", () => {
     expect(extractIdFromSlug("abc123")).toBe("abc123");
   });
 
-  it("returns an empty string for an empty slug or trailing hyphen", () => {
-    expect(extractIdFromSlug("")).toBe("");
-    expect(extractIdFromSlug("name-")).toBe("");
+  // An `extract*` returns undefined for "not there"; it returned "".
+  it("returns undefined for an empty slug or trailing hyphen", () => {
+    expect(extractIdFromSlug("")).toBeUndefined();
+    expect(extractIdFromSlug("name-")).toBeUndefined();
   });
 
   it('reads null and undefined as empty, not as the text "null"', () => {
-    expect(extractIdFromSlug(null)).toBe("");
-    expect(extractIdFromSlug(undefined)).toBe("");
+    expect(extractIdFromSlug(null)).toBeUndefined();
+    expect(extractIdFromSlug(undefined)).toBeUndefined();
   });
 
   it("runs in linear time on a long hex run", () => {
     expect(extractIdFromSlug("0".repeat(200_000))).toHaveLength(200_000);
-    expect(extractIdFromSlug("0-".repeat(100_000))).toBe("");
+    expect(extractIdFromSlug("0-".repeat(100_000))).toBeUndefined();
+    expect(extractIdFromSlug("%".repeat(200_000))).toHaveLength(200_000);
   });
 });

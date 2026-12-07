@@ -16,4 +16,21 @@ describe("reverseString", () => {
   it("handles accented characters", () => {
     expect(reverseString("café")).toBe("éfac");
   });
+
+  // Reversing code points swapped each flag's letters, giving 🇸🇺🇬🇳.
+  it("keeps flags whole", () => {
+    expect(reverseString("🇳🇬🇺🇸")).toBe("🇺🇸🇳🇬");
+  });
+
+  it("keeps ZWJ emoji and combining marks with their character", () => {
+    const family = "\u{1F468}\u200D\u{1F469}\u200D\u{1F467}";
+    expect(reverseString(`a${family}b`)).toBe(`b${family}a`);
+    expect(reverseString("cafe\u0301")).toBe("e\u0301fac");
+  });
+
+  // It returned `null` despite its `string` return type.
+  it("reads null and undefined as an empty string", () => {
+    expect(reverseString(null)).toBe("");
+    expect(reverseString(undefined)).toBe("");
+  });
 });

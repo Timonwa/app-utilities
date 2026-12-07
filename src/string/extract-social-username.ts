@@ -137,19 +137,23 @@ function readHandleFromUrl(text: string): string {
  * Pulls a handle out of whatever a user pasted into a "social link" field — a profile URL, a bare `@handle`, or the handle alone.
  *
  * Reads Instagram, X/Twitter, Facebook, TikTok, LinkedIn, Threads, Bluesky, GitHub and YouTube
- * URLs, with or without the scheme, including `www.`, `m.`, `mobile.` and country subdomains.
- * Returns `""` for `null`, another site, or a URL that names no profile (an Instagram post, a YouTube `/channel/` id).
+ * URLs, with or without the scheme or a `www.`, `m.`, `mobile.` or country subdomain. Returns
+ * `undefined` for another site or a URL that names no profile (an Instagram post, a YouTube `/channel/` id).
  *
  * @example extractSocialUsername("https://instagram.com/timonwa/") // "timonwa"
  * @example extractSocialUsername("@timonwa") // "timonwa"
  */
-export function extractSocialUsername(value: string | null | undefined): string {
+export function extractSocialUsername(
+  value: string | null | undefined,
+): string | undefined {
   const text = String(value ?? "").trim();
-  if (HAS_SCHEME.test(text) || text.includes("/")) return readHandleFromUrl(text);
+  if (HAS_SCHEME.test(text) || text.includes("/")) {
+    return readHandleFromUrl(text) || undefined;
+  }
   const queryStartIndex = text.search(/[?#]/);
   const handle = stripLeadingAt(
     queryStartIndex === -1 ? text : text.slice(0, queryStartIndex),
   );
   // A bare host such as "instagram.com" is a link with no handle, not a handle.
-  return findSocialHostRule(handle.toLowerCase()) ? "" : handle;
+  return findSocialHostRule(handle.toLowerCase()) ? undefined : handle || undefined;
 }

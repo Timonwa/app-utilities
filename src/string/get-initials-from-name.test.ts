@@ -22,6 +22,16 @@ describe("getInitialsFromName", () => {
   it("returns empty when there is nothing to take", () => {
     expect(getInitialsFromName("")).toBe("");
     expect(getInitialsFromName("  !!  ")).toBe("");
-    expect(getInitialsFromName(null as unknown as string)).toBe("");
+    expect(getInitialsFromName(null)).toBe("");
+  });
+
+  // "ß" upper-cases to "SS", so "ßeta ßeta" gave "SSSS".
+  it("takes one letter from a capital that is two", () => {
+    expect(getInitialsFromName("ßeta ßeta")).toBe("SS");
+    expect(getInitialsFromName("ﬁona ﬂynn")).toBe("FF");
+  });
+
+  it("keeps a letter's combining accent with it", () => {
+    expect(getInitialsFromName("q\u0301uinn z\u0327ola")).toBe("Q\u0301Z\u0327");
   });
 });

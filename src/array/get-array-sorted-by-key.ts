@@ -1,21 +1,42 @@
-import { compareSortableValues, toArrayCopy } from "./_shared.js";
+import {
+  compareSortableValues,
+  getSortCollator,
+  readSortableValue,
+  toArrayCopy,
+} from "./_shared.js";
+
+export interface GetArraySortedByKeyOptions {
+  order?: "asc" | "desc";
+  locale?: string;
+}
 
 /**
- * Sorts by one key. Numbers and dates compare numerically; everything else compares
- * as a string through a collator, so "item 10" follows "item 9".
+ * Sorts a copy by one key: numbers and dates in order, everything else as text through a collator, so "item 10" follows "item 9".
  *
- * @example getArraySortedByKey([{ age: 30 }, { age: 20 }], "age") // [{ age: 20 }, { age: 30 }]
+ * `order` is `"asc"` (default) or `"desc"`; text sorts in `locale`, defaulting to the
+ * runtime's. Items with no own value at the key, or one that can't be ordered (`null`, `NaN`,
+ * an invalid Date, an object), go last in either order.
+ *
+ * @example getArraySortedByKey([{ age: 30 }, { age: 20 }], "age", { order: "desc" }) // [{ age: 30 }, { age: 20 }]
  */
-export function getArraySortedByKey<T extends Record<string, unknown>>(
-  array: T[],
+export function getArraySortedByKey<T extends object>(
+  array: readonly T[] | null | undefined,
   key: keyof T,
-  order: "asc" | "desc" = "asc",
+  options: GetArraySortedByKeyOptions | null = {},
 ): T[] {
   const sorted = toArrayCopy(array);
   if (sorted.length < 2 || key == null) return sorted;
 
+  const isDescending = options?.order === "desc";
+  const collator = getSortCollator(options?.locale);
   return sorted.sort((a, b) => {
-    const comparison = compareSortableValues(a[key], b[key]);
-    return order === "desc" ? -comparison : comparison;
+    const valueA = readSortableValue(a, key);
+    const valueB = readSortableValue(b, key);
+    // Settled before the order flips, so these stay at the end in both directions.
+    if (valueA === undefined || valueB === undefined) {
+      return Number(valueA === undefined) - Number(valueB === undefined);
+    }
+    const comparison = compareSortableValues(valueA, valueB, collator);
+    return isDescending ? -comparison : comparison;
   });
 }

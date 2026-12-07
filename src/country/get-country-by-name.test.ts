@@ -40,4 +40,20 @@ describe("name lookups", () => {
     expect(getCountryByName("__proto__")).toBeUndefined();
     expect(getCountryByName("constructor")).toBeUndefined();
   });
+
+  // Exact lookups compared lower-cased text, so a name typed without its accents found nothing.
+  it("ignores accents in the query and the names", () => {
+    expect(getCountryByName("aland islands")?.code).toBe("AX");
+    expect(getCountryByName("Turkiye")?.code).toBe("TR");
+    expect(getCountryByName("Réunion")?.code).toBe("RE");
+    expect(getCountryByName("SÃO TOMÉ AND PRÍNCIPE")?.code).toBe("ST");
+    expect(getCountryByName("Côte d’Ivoire")?.code).toBe("CI");
+  });
+
+  it("still resolves the unaccented names earlier releases shipped", () => {
+    expect(getCountryByName("Cote d'Ivoire")?.code).toBe("CI");
+    expect(getCountryByName("Reunion")?.code).toBe("RE");
+    expect(getCountryByName("Saint Barthelemy")?.code).toBe("BL");
+    expect(getCountryByName("Sao Tome and Principe")?.code).toBe("ST");
+  });
 });

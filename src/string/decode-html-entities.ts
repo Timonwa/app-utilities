@@ -60,7 +60,7 @@ function decodeCodePoint(codePoint: number): string {
  *
  * @example decodeHtmlEntities("Tom &amp; Jerry&#39;s &mdash; &#x1F600;") // "Tom & Jerry's — 😀"
  */
-export function decodeHtmlEntities(text: string): string {
+export function decodeHtmlEntities(text: string | null | undefined): string {
   return String(text ?? "").replace(
     ENTITY_PATTERN,
     (

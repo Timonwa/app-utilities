@@ -1,14 +1,14 @@
 import { splitSlugIntoNameAndId } from "./_shared.js";
 
 /**
- * Returns the name from a `name-id` slug, everything before the id, with hyphens turned into spaces.
+ * Returns the name from a `name-id` slug — everything before the id, URL-decoded, with hyphens turned into spaces.
  *
- * The id is a trailing UUID whole, otherwise the segment after the last hyphen. The slug is
- * URL-decoded first; a malformed `%` escape is read as typed instead of throwing, and `null`
- * or `undefined` read as `""`. Ids other than a canonical UUID must not contain `-`.
+ * The id is a trailing UUID whole, otherwise the segment after the last hyphen, so an id
+ * containing `-` must be a UUID. A malformed `%` escape is read as typed instead of
+ * throwing. Returns `undefined` when the slug has no name part (`"a1b2"`, `""`, `null`).
  *
  * @example extractNameFromSlug("summer-fete-a1b2") // "summer fete"
  */
-export function extractNameFromSlug(slug: string | null | undefined): string {
-  return splitSlugIntoNameAndId(slug).name.split("-").join(" ");
+export function extractNameFromSlug(slug: string | null | undefined): string | undefined {
+  return splitSlugIntoNameAndId(slug).name.replaceAll("-", " ") || undefined;
 }

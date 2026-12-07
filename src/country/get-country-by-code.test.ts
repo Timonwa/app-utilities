@@ -17,7 +17,13 @@ describe("getCountryByCode", () => {
     });
   });
 
-  it("tolerates empty input", () => {
+  it("tolerates empty, null and undefined input", () => {
     expect(getCountryByCode("")).toBeUndefined();
+    expect(getCountryByCode(null)).toBeUndefined();
+    expect(getCountryByCode(undefined)).toBeUndefined();
+  });
+
+  it("returns the frozen list entry", () => {
+    expect(Object.isFrozen(getCountryByCode("NG"))).toBe(true);
   });
 });

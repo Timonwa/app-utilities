@@ -30,6 +30,6 @@ describe("decodeHtmlEntities", () => {
 
   it("tolerates empty and null", () => {
     expect(decodeHtmlEntities("")).toBe("");
-    expect(decodeHtmlEntities(null as unknown as string)).toBe("");
+    expect(decodeHtmlEntities(null)).toBe("");
   });
 });

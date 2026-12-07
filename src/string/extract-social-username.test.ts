@@ -33,7 +33,7 @@ describe("extractSocialUsername", () => {
     expect(extractSocialUsername("https://linkedin.com/in/timonwa")).toBe("timonwa");
     expect(extractSocialUsername("https://uk.linkedin.com/in/timonwa/")).toBe("timonwa");
     expect(extractSocialUsername("linkedin.com/company/acme")).toBe("acme");
-    expect(extractSocialUsername("https://linkedin.com/feed/")).toBe("");
+    expect(extractSocialUsername("https://linkedin.com/feed/")).toBeUndefined();
   });
 
   // Every Bluesky profile used to come back as "profile".
@@ -41,7 +41,7 @@ describe("extractSocialUsername", () => {
     expect(extractSocialUsername("https://bsky.app/profile/timonwa.bsky.social")).toBe(
       "timonwa.bsky.social",
     );
-    expect(extractSocialUsername("https://bsky.app/search?q=x")).toBe("");
+    expect(extractSocialUsername("https://bsky.app/search?q=x")).toBeUndefined();
   });
 
   // m.facebook.com and an uppercase scheme used to return the domain.
@@ -61,14 +61,14 @@ describe("extractSocialUsername", () => {
   it("reads YouTube's legacy /c/ and /user/ names but not a /channel/ id", () => {
     expect(extractSocialUsername("https://youtube.com/c/timonwa")).toBe("timonwa");
     expect(extractSocialUsername("https://m.youtube.com/user/timonwa")).toBe("timonwa");
-    expect(extractSocialUsername("https://youtube.com/channel/UCabc123")).toBe("");
+    expect(extractSocialUsername("https://youtube.com/channel/UCabc123")).toBeUndefined();
   });
 
   it("returns an empty string for a page that names no profile", () => {
-    expect(extractSocialUsername("https://instagram.com/p/Cx1y2z")).toBe("");
-    expect(extractSocialUsername("https://x.com/i/flow/login")).toBe("");
-    expect(extractSocialUsername("https://github.com/")).toBe("");
-    expect(extractSocialUsername("instagram.com")).toBe("");
+    expect(extractSocialUsername("https://instagram.com/p/Cx1y2z")).toBeUndefined();
+    expect(extractSocialUsername("https://x.com/i/flow/login")).toBeUndefined();
+    expect(extractSocialUsername("https://github.com/")).toBeUndefined();
+    expect(extractSocialUsername("instagram.com")).toBeUndefined();
   });
 
   it("reads GitHub users and organizations", () => {
@@ -78,20 +78,28 @@ describe("extractSocialUsername", () => {
 
   // An unknown host used to come back as its own domain.
   it("returns an empty string for a site it does not know", () => {
-    expect(extractSocialUsername("https://example.com/timonwa")).toBe("");
-    expect(extractSocialUsername("example.com/timonwa")).toBe("");
-    expect(extractSocialUsername("https://instagram.com.evil.example/timonwa")).toBe("");
-    expect(extractSocialUsername("https://exa mple.com/timonwa")).toBe("");
+    expect(extractSocialUsername("https://example.com/timonwa")).toBeUndefined();
+    expect(extractSocialUsername("example.com/timonwa")).toBeUndefined();
+    expect(
+      extractSocialUsername("https://instagram.com.evil.example/timonwa"),
+    ).toBeUndefined();
+    expect(extractSocialUsername("https://exa mple.com/timonwa")).toBeUndefined();
   });
 
   it("reads null and undefined as empty instead of throwing", () => {
-    expect(extractSocialUsername(null)).toBe("");
-    expect(extractSocialUsername(undefined)).toBe("");
-    expect(extractSocialUsername("")).toBe("");
+    expect(extractSocialUsername(null)).toBeUndefined();
+    expect(extractSocialUsername(undefined)).toBeUndefined();
+    expect(extractSocialUsername("")).toBeUndefined();
   });
 
   it("runs in linear time on long input", () => {
-    expect(extractSocialUsername(`${"?".repeat(200_000)}\n`)).toBe("");
+    expect(extractSocialUsername(`${"?".repeat(200_000)}\n`)).toBeUndefined();
     expect(extractSocialUsername(`x.com/${"a".repeat(200_000)}`)).toHaveLength(200_000);
+  });
+
+  // An `extract*` returns undefined for "not there"; it returned "".
+  it("returns undefined, not an empty string, when there is no handle", () => {
+    expect(extractSocialUsername("@")).toBeUndefined();
+    expect(extractSocialUsername("   ")).toBeUndefined();
   });
 });

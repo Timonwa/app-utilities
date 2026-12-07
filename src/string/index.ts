@@ -35,4 +35,4 @@ export { serializeJsonLd } from "./serialize-json-ld.js";
 export { splitFullName } from "./split-full-name.js";
 export { stripHtmlTagsFromString } from "./strip-html-tags-from-string.js";
 export { stripToAlphanumeric } from "./strip-to-alphanumeric.js";
-export { truncateString } from "./truncate-string.js";
+export { type TruncateStringOptions, truncateString } from "./truncate-string.js";

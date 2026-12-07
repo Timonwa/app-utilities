@@ -34,4 +34,48 @@ describe("slug round trip", () => {
     expect(createSlugFromNameAndId("!!!", "a1b2")).toBe("a1b2");
     expect(extractIdFromSlug(createSlugFromNameAndId("!!!", UUID))).toBe(UUID);
   });
+
+  // A missing id was written into the URL as "x-undefined" or "x-null".
+  it("adds nothing for a null or undefined id or name", () => {
+    expect(createSlugFromNameAndId("x", undefined)).toBe("x");
+    expect(createSlugFromNameAndId("Summer Fete", null)).toBe("summer-fete");
+    expect(createSlugFromNameAndId(null, "a1b2")).toBe("a1b2");
+    expect(createSlugFromNameAndId(undefined, undefined)).toBe("");
+  });
+
+  // An empty id left a dangling hyphen ("x-").
+  it("adds nothing for an empty-string id", () => {
+    expect(createSlugFromNameAndId("x", "")).toBe("x");
+    expect(createSlugFromNameAndId("", "")).toBe("");
+  });
+
+  // The name had its own weaker folding, so "Straße" became "stra-e" and "Don't" "don-t".
+  it("slugifies the name exactly like createSlugFromString", () => {
+    expect(createSlugFromNameAndId("Straße", "a1")).toBe("strasse-a1");
+    expect(createSlugFromNameAndId("Don't Stop", "a1")).toBe("dont-stop-a1");
+    expect(createSlugFromNameAndId("Øresund Bridge", "a1")).toBe("oresund-bridge-a1");
+  });
+
+  // The id went in raw, so a "/" or "?" in it broke the route.
+  it("percent-encodes the id and round-trips alphanumeric ids and UUIDs", () => {
+    expect(createSlugFromNameAndId("Summer Fête!", "a1b2")).toBe("summer-fete-a1b2");
+    expect(createSlugFromNameAndId("x", "a/b?c")).toBe("x-a%2Fb%3Fc");
+    for (const id of ["a1b2", "Xk9fQ2LmP0aB7cD3eF4g", UUID, "a/b?c#d", "café", "100%"]) {
+      const slug = createSlugFromNameAndId("Summer Fete", id);
+      expect(extractIdFromSlug(slug), id).toBe(id);
+      expect(extractNameFromSlug(slug), id).toBe("summer fete");
+    }
+  });
+
+  it("runs in linear time on long punctuation and hyphen runs", () => {
+    expect(createSlugFromNameAndId("!".repeat(200_000), "a1")).toBe("a1");
+    expect(createSlugFromNameAndId(`a${"-".repeat(200_000)}b`, "a1")).toBe("a-b-a1");
+  });
+
+  // Documented limit: hyphens are left as they are, so only a UUID id may contain one.
+  it("cuts a non-UUID id containing a hyphen at its last hyphen", () => {
+    const slug = createSlugFromNameAndId("Summer Fete", "a1-b2");
+    expect(slug).toBe("summer-fete-a1-b2");
+    expect(extractIdFromSlug(slug)).toBe("b2");
+  });
 });

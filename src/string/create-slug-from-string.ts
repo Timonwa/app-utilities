@@ -1,19 +1,8 @@
+import { foldToLowercaseAscii } from "./_shared.js";
+
 export interface CreateSlugFromStringOptions {
   maxLength?: number;
 }
-
-// Letters NFKD leaves whole, so they would otherwise be dropped rather than folded.
-const UNDECOMPOSABLE_LETTERS: Readonly<Record<string, string>> = {
-  ß: "ss",
-  æ: "ae",
-  œ: "oe",
-  ø: "o",
-  đ: "d",
-  ð: "d",
-  ł: "l",
-  þ: "th",
-  ı: "i",
-};
 
 function truncateSlug(slug: string, maxLength: number): string {
   if (slug.length <= maxLength) return slug;
@@ -31,19 +20,15 @@ function truncateSlug(slug: string, maxLength: number): string {
  * @example createSlugFromString("Summer Fête: Don't Miss It!") // "summer-fete-dont-miss-it"
  */
 export function createSlugFromString(
-  text: string,
-  options: CreateSlugFromStringOptions = {},
+  text: string | null | undefined,
+  options: CreateSlugFromStringOptions | null = {},
 ): string {
-  const slug = String(text ?? "")
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .replace(/[ßæœøđðłþı]/g, (letter) => UNDECOMPOSABLE_LETTERS[letter] ?? letter)
+  const slug = foldToLowercaseAscii(String(text ?? ""))
     .replace(/['’]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-  const { maxLength } = options;
+  const { maxLength } = options ?? {};
   return maxLength !== undefined && Number.isInteger(maxLength) && maxLength > 0
     ? truncateSlug(slug, maxLength)
     : slug;

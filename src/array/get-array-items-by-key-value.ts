@@ -1,17 +1,29 @@
 import { toArrayView } from "./_shared.js";
 
+export interface GetArrayItemsByKeyValueOptions<T, K extends keyof T> {
+  key: K;
+  value: T[K];
+}
+
 /**
- * Returns all items whose given key strictly equals the given value.
+ * Returns every item whose own value at `key` strictly equals `value`.
  *
- * @example getArrayItemsByKeyValue([{ role: "admin" }, { role: "user" }], "role", "admin") // [{ role: "admin" }]
+ * A missing key reads as `undefined`, and only an item's own keys count, so `"constructor"`
+ * never matches through the prototype. Items that are not objects are skipped.
+ *
+ * @example getArrayItemsByKeyValue([{ role: "admin" }, { role: "user" }], { key: "role", value: "admin" }) // [{ role: "admin" }]
  */
-export function getArrayItemsByKeyValue<T extends Record<string, unknown>>(
-  array: T[],
-  key: keyof T,
-  value: unknown,
+export function getArrayItemsByKeyValue<T extends object, K extends keyof T>(
+  array: readonly T[] | null | undefined,
+  options: GetArrayItemsByKeyValueOptions<T, K>,
 ): T[] {
   const source = toArrayView(array);
+  const key = options?.key;
   if (source.length === 0 || key == null) return [];
 
-  return source.filter((item) => item[key] === value);
+  return source.filter((item) => {
+    if (typeof item !== "object" || item === null) return false;
+    const itemValue = Object.hasOwn(item, key) ? item[key] : undefined;
+    return itemValue === options.value;
+  });
 }

@@ -1,13 +1,19 @@
+import { capitalizeString } from "./capitalize-string.js";
+
 /**
- * Turns a CONSTANT_NAME into a sentence-cased label.
+ * Turns a CONSTANT_NAME into a sentence-cased label: "ARTS_AND_CULTURE" → "Arts and culture".
  *
- * Distinct from title case: only the first word is capitalized, which is what reads
- * correctly for a label sitting in a sentence or a form field.
+ * Only the first word is capitalized, which reads correctly inside a sentence or a form
+ * field, unlike title case. Runs of underscores and spaces become one space and the ends are
+ * trimmed. `null` and `undefined` read as `""`.
  *
- * @example humanizeConstant("arts_and_culture") // "Arts and culture"
+ * @example humanizeConstant("ARTS_AND_CULTURE") // "Arts and culture"
  */
-export function humanizeConstant(value: string): string {
-  if (!value) return value;
-  const words = value.toLowerCase().replace(/_/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
+export function humanizeConstant(value: string | null | undefined): string {
+  return capitalizeString(
+    String(value ?? "")
+      .toLowerCase()
+      .replace(/[_\s]+/g, " ")
+      .trim(),
+  );
 }
