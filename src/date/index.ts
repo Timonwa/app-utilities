@@ -24,7 +24,14 @@ export { convertMillisToISOString } from "./convert-millis-to-iso-string.js";
 export { createDateFromComponents } from "./create-date-from-components.js";
 export { extractDateFromISOString } from "./extract-date-from-iso-string.js";
 export { extractTimeFromISOString } from "./extract-time-from-iso-string.js";
-export { formatDateToIsoDate } from "./format-date-to-iso-date.js";
+export {
+  type FormatDateToDateTimeLocalOptions,
+  formatDateToDateTimeLocal,
+} from "./format-date-to-date-time-local.js";
+export {
+  type FormatDateToIsoDateOptions,
+  formatDateToIsoDate,
+} from "./format-date-to-iso-date.js";
 export { formatDateToReadableDate } from "./format-date-to-readable-date.js";
 export { formatDateToReadableDateTime } from "./format-date-to-readable-date-time.js";
 export { formatDateToRelative } from "./format-date-to-relative.js";
@@ -60,6 +67,7 @@ export { getStartOfDayMillis } from "./get-start-of-day-millis.js";
 export { getStartOfMonth } from "./get-start-of-month.js";
 export { getStartOfMonthMillis } from "./get-start-of-month-millis.js";
 export { getStartOfTodayMillis } from "./get-start-of-today-millis.js";
+export { getTimeZoneOffsetInMinutes } from "./get-time-zone-offset-in-minutes.js";
 export { getTodayISODate } from "./get-today-iso-date.js";
 export { isDateInFuture } from "./is-date-in-future.js";
 export { isDateInPast } from "./is-date-in-past.js";
@@ -83,6 +91,10 @@ export {
   MILLIS_PER_SECOND,
   MILLIS_PER_WEEK,
 } from "./millis-constants.js";
+export {
+  type ParseDateTimeLocalOptions,
+  parseDateTimeLocal,
+} from "./parse-date-time-local.js";
 export { subtractDaysFromDate } from "./subtract-days-from-date.js";
 export { subtractDaysFromISODate } from "./subtract-days-from-iso-date.js";
 export { subtractDaysFromMillis } from "./subtract-days-from-millis.js";

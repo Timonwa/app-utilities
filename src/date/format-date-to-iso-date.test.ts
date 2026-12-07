@@ -15,3 +15,23 @@ describe("local calendar dates, never UTC-shifted", () => {
     expect(formatDateToIsoDate(new Date(2024, 0, 15, 23, 59, 59))).toBe("2024-01-15");
   });
 });
+
+describe("with a timeZone", () => {
+  it("returns that zone's calendar date, not the runtime's", () => {
+    const lateUtc = new Date("2026-03-08T23:30:00Z");
+    expect(formatDateToIsoDate(lateUtc, { timeZone: "Africa/Lagos" })).toBe("2026-03-09");
+    expect(formatDateToIsoDate(lateUtc, { timeZone: "America/New_York" })).toBe(
+      "2026-03-08",
+    );
+    expect(formatDateToIsoDate(lateUtc, { timeZone: "UTC" })).toBe("2026-03-08");
+  });
+
+  it("degrades to an empty string for an invalid date or unknown zone", () => {
+    expect(formatDateToIsoDate(new Date(""), { timeZone: "UTC" })).toBe("");
+    expect(formatDateToIsoDate(new Date(), { timeZone: "Mars/Olympus" })).toBe("");
+  });
+
+  it("keeps the local behaviour when the option is absent", () => {
+    expect(formatDateToIsoDate(new Date(2024, 0, 15), {})).toBe("2024-01-15");
+  });
+});
