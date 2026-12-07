@@ -4,9 +4,10 @@
 // truthful.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const SRC = new URL("../src", import.meta.url).pathname;
-const README = new URL("../README.md", import.meta.url).pathname;
+const SRC = fileURLToPath(new URL("../src", import.meta.url));
+const README = fileURLToPath(new URL("../README.md", import.meta.url));
 
 /** One hand-written "how you actually use it" snippet per module, shown above its
  *  generated reference. Kept here so the whole section regenerates as one unit. */
@@ -14,6 +15,8 @@ const MODULE_USAGE = {
   array: `const upcoming = getArraySortedByKey(events, "startDate");
 const visible = getArrayItemsBySearchTerm(upcoming, query, ["name", "venue"]);
 const chunks = getArrayChunks(visible, 20); // page-sized slices`,
+  async: `const data = await retryWithBackoff(() => fetchReport(id), { attempts: 4, shouldRetry: isFetchNetworkError });
+await waitForMillis(500, { signal: controller.signal }); // rejects if aborted`,
   bytes: `formatBytes(file.size); // "4.20 MB"
 const limit = parseSizeToBytes("50 MB"); // 52428800
 getUsageLevel(getStoragePercent(used, quota)); // "high" -> map to your own colors`,
@@ -23,11 +26,14 @@ getUsageLevel(getStoragePercent(used, quota)); // "high" -> map to your own colo
 searchCountriesByName(query); // filter a country picker as the user types`,
   crypto: `if (!isTimingSafeEqual(providedToken, expectedToken)) return notFound(); // no timing leak
 const checksum = await hashTextToSha256Hex(payload); // node, browser, and edge`,
+  csv: `const csv = buildCsvFromRows([["name", "email"], ...users.map((u) => [u.name, u.email])]); // formula cells neutralized
+const rows = parseCsvToRows(upload); // string[][] | null when malformed`,
   currency: `formatCurrencyFromMinorUnit(123450, "NGN", { locale: "en-NG" }); // "₦1,234.50"
 const amount = parseCurrencyString(input); // number | null — "free" is not 0`,
   date: `formatDateToRelative(post.createdAt); // "2 hours ago"
 const due = addMonthsToDate(new Date(), 1); // clamps: Jan 31 + 1mo = Feb 28/29
-getTodayISODate(); // local calendar date, never UTC-shifted`,
+getTodayISODate(); // local calendar date, never UTC-shifted
+const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" }); // Date | null`,
   error: `catch (error) {
   toast.error(formatError(error, { messageForCode: (c) => AUTH_MESSAGES[c] }));
   if (hasErrorStatusCode(error, 429)) wait(getErrorRetryAfterSeconds(error));
@@ -35,23 +41,27 @@ getTodayISODate(); // local calendar date, never UTC-shifted`,
   firestore: `const date = parseFirestoreTimestampToDate(doc.createdAt); // any wire/SDK shape, or null
 events.sort((a, b) => getFirestoreTimestampSortMillis(a.startsAt) - getFirestoreTimestampSortMillis(b.startsAt));
 <input type="datetime-local" value={convertFirestoreTimestampToDateTimeLocal(event.startsAt)} />`,
-  form: `const message = findFirstErrorMessage(form.formState.errors); // works at any depth`,
+  form: `const message = findFirstErrorMessage(form.formState.errors); // works at any depth
+const email = getFormDataString(formData, "email"); // undefined when blank or a file`,
   number: `formatCompactNumber(followers); // "1.5M", localized
 const price = parseStringToNumber(input); // null for "", never 0`,
   random: `const code = generateReadableCode(); // "K3F7-9TXM", crypto-random, no ambiguous chars
 const otp = generateNumericCode(6); // crypto-random too — users redeem these`,
+  request: `const ip = getClientIpFromHeaders(request.headers, { trustedProxyCount: 1 }); // read from the right, not spoofable`,
   string: `convertStringToKebabCase("v2 Rollout"); // "v2-rollout" — digits stay attached
 truncateString(title, 60); // never exceeds 60, ellipsis included
 maskString(cardNumber); // "••••••••••••4242"`,
   time: `formatMillisToShortDuration(runtime); // "2h 30m"
 convertTimeTo12Hour(14, 30); // "2:30 PM"`,
   url: `router.push(safeRedirectPath(searchParams.get("redirect"), "/")); // open-redirect safe
-getOgImageUrl({ siteUrl, title: post.title }); // cover image or generated OG endpoint`,
+getOgImageUrl({ siteUrl, title: post.title }); // cover image or generated OG endpoint
+fetch(joinUrlPath(apiBase, "/users") + buildQueryString({ page, tag: tags }, { prefix: true }));`,
   validation: `const result = validateEmail(input); // { valid: false, message: "Invalid email format" }
 const results = validateFiles(files, (f) => validateImageFile(f, MY_TYPES));
 if (hasValidationErrors(results)) show(results);`,
   clipboard: `const copied = await copyTextToClipboard(inviteCode);
 setLabel(copied ? "Copied" : "Press ⌘C");`,
+  file: `downloadBlobAsFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), "orders.csv");`,
   image: `const upload = await compressImage(file, { maxWidth: 1920, quality: 0.8 });
 // returns the ORIGINAL file if compression came out larger`,
   storage: `setLocalStorageItemWithExpiry("token", token, 3_600_000);

@@ -43,7 +43,7 @@ That split exists for server rendering as much as for React Native — `localSto
 
 Generated from the source JSDoc — CI fails when it drifts, so what you read here is what the code does.
 
-Jump to: [array](#array) · [bytes](#bytes) · [cloudinary](#cloudinary) · [country](#country) · [crypto](#crypto) · [currency](#currency) · [date](#date) · [error](#error) · [firestore](#firestore) · [form](#form) · [number](#number) · [random](#random) · [string](#string) · [time](#time) · [url](#url) · [validation](#validation) · [browser/clipboard](#browserclipboard) · [browser/image](#browserimage) · [browser/storage](#browserstorage)
+Jump to: [array](#array) · [async](#async) · [bytes](#bytes) · [cloudinary](#cloudinary) · [country](#country) · [crypto](#crypto) · [csv](#csv) · [currency](#currency) · [date](#date) · [error](#error) · [firestore](#firestore) · [form](#form) · [number](#number) · [random](#random) · [request](#request) · [string](#string) · [time](#time) · [url](#url) · [validation](#validation) · [browser/clipboard](#browserclipboard) · [browser/file](#browserfile) · [browser/image](#browserimage) · [browser/storage](#browserstorage)
 
 ### Universal — `@timonwa/app-utilities`
 
@@ -76,6 +76,23 @@ const chunks = getArrayChunks(visible, 20); // page-sized slices
 - **`hasArrayItem(array, value)`** — Checks whether the array contains the given value. `hasArrayItem([1, 2, 3], 2) // true`
 - **`isArrayEmpty(array)`** — Checks whether the array has no items. `isArrayEmpty([]) // true`
 - **`rankByTiers(tiers)`** — Builds a comparator-friendly rank from an ordered list of predicates — the index of the first one that matches, or `tiers.length` for no match.
+
+</details>
+
+#### `async`
+
+```ts
+const data = await retryWithBackoff(() => fetchReport(id), { attempts: 4, shouldRetry: isFetchNetworkError });
+await waitForMillis(500, { signal: controller.signal }); // rejects if aborted
+```
+
+<details>
+<summary>All 2 exports</summary>
+
+- **`retryWithBackoff(task)`** — Runs a task, retrying failures with exponential backoff and full jitter until it succeeds, `shouldRetry` returns false, or `attempts` (3) run out — then rethrows the last error. `await retryWithBackoff(() => sendEmail(message), { attempts: 4, shouldRetry: isFetchNetworkError })`
+- **`waitForMillis(milliseconds, options)`** — A promise that resolves after a number of milliseconds, or rejects with the signal's reason if `signal` aborts first. `await waitForMillis(500, { signal: controller.signal })`
+
+Types: `RetryWithBackoffOptions`, `WaitForMillisOptions`
 
 </details>
 
@@ -160,10 +177,31 @@ const checksum = await hashTextToSha256Hex(payload); // node, browser, and edge
 ```
 
 <details>
-<summary>All 2 exports</summary>
+<summary>All 4 exports</summary>
 
+- **`createHmacSignature(message, options)`** — An HMAC signature of a message for signed links and tokens — SHA-256 as hex unless `algorithm` and `encoding` say otherwise. `await createHmacSignature("user-42", { secret: process.env.LINK_SECRET }) // "9f2c…" (64 hex characters)`
 - **`hashTextToSha256Hex(text)`** — SHA-256 of a UTF-8 string as lowercase hex. `await hashTextToSha256Hex("hello") // "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"`
 - **`isTimingSafeEqual(a, b)`** — Constant-time string comparison for secrets — tokens, signatures, codes. `isTimingSafeEqual(providedToken, expectedToken) // true only on exact match`
+- **`verifyHmacSignature(message, options)`** — Whether `signature` is the HMAC of a message, compared in constant time — SHA-256 and case-insensitive hex unless told otherwise. `await verifyHmacSignature(rawBody, { signature: header, secret, algorithm: "SHA-512" }) // true`
+
+Types: `CreateHmacSignatureOptions`, `VerifyHmacSignatureOptions`
+
+</details>
+
+#### `csv`
+
+```ts
+const csv = buildCsvFromRows([["name", "email"], ...users.map((u) => [u.name, u.email])]); // formula cells neutralized
+const rows = parseCsvToRows(upload); // string[][] | null when malformed
+```
+
+<details>
+<summary>All 2 exports</summary>
+
+- **`buildCsvFromRows(rows, options)`** — A CSV document from rows of cells, quoted per RFC 4180, with CRLF line endings unless `lineEnding` says otherwise. `buildCsvFromRows([["name", "note"], ["Ada", 'said "hi", left']]) // 'name,note\r\nAda,"said ""hi"", left"'`
+- **`parseCsvToRows(text, options)`** — Rows of string cells from CSV text, per RFC 4180: quoted fields may hold delimiters, line breaks and doubled quotes; any line ending works; a byte-order mark is dropped. `parseCsvToRows('name,note\r\nAda,"said ""hi"", left"') // [["name", "note"], ["Ada", 'said "hi", left']]`
+
+Types: `CsvCell`, `BuildCsvFromRowsOptions`, `ParseCsvToRowsOptions`
 
 </details>
 
@@ -203,10 +241,11 @@ const amount = parseCurrencyString(input); // number | null — "free" is not 0
 formatDateToRelative(post.createdAt); // "2 hours ago"
 const due = addMonthsToDate(new Date(), 1); // clamps: Jan 31 + 1mo = Feb 28/29
 getTodayISODate(); // local calendar date, never UTC-shifted
+const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" }); // Date | null
 ```
 
 <details>
-<summary>All 98 exports</summary>
+<summary>All 101 exports</summary>
 
 - **`addDaysToDate(date, days)`** — Adds days to a date. `addDaysToDate(new Date("2024-01-01"), 5) // Date for 2024-01-06`
 - **`addDaysToISODate(isoString, days)`** — Adds days to an ISO date string and returns a new ISO string. `addDaysToISODate("2024-01-15T00:00:00.000Z", 5) // "2024-01-20T00:00:00.000Z"`
@@ -234,7 +273,8 @@ getTodayISODate(); // local calendar date, never UTC-shifted
 - **`createDateFromComponents(year, month, day)`** — Creates a Date from year, month (1-indexed), and day. `createDateFromComponents(2024, 1, 15) // Date for January 15, 2024`
 - **`extractDateFromISOString(isoString)`** — Extracts the date portion (YYYY-MM-DD) from an ISO string. `extractDateFromISOString("2024-01-15T10:30:00.000Z") // "2024-01-15"`
 - **`extractTimeFromISOString(isoString)`** — Extracts the time portion from an ISO string. `extractTimeFromISOString("2024-01-15T10:30:00.000Z") // "10:30:00.000Z"`
-- **`formatDateToIsoDate(date)`** — The LOCAL calendar date as YYYY-MM-DD. `formatDateToIsoDate(new Date(2024, 0, 15)) // "2024-01-15"`
+- **`formatDateToDateTimeLocal(date, options)`** — The `<input type="datetime-local">` value ("2026-03-08T14:30") for an instant on an IANA zone's wall clock — the inverse of {@link parseDateTimeLocal}. `formatDateToDateTimeLocal(new Date("2026-03-08T13:30:00Z"), { timeZone: "Africa/Lagos" }) // "2026-03-08T14:30"`
+- **`formatDateToIsoDate(date, options)`** — The calendar date of an instant as YYYY-MM-DD — in the runtime's local zone, or in `timeZone` when given, which a server needs because its own zone is usually UTC. `formatDateToIsoDate(new Date("2026-03-08T23:30:00Z"), { timeZone: "Africa/Lagos" }) // "2026-03-09"`
 - **`formatDateToReadableDateTime(date, locale)`** — A localized long date with the time — "January 15, 2024, 3:30 PM". `formatDateToReadableDateTime(new Date(2024, 0, 15, 15, 30)) // "January 15, 2024 at 3:30 PM"`
 - **`formatDateToReadableDate(date, locale, options)`** — A localized long date — "January 15, 2024". `formatDateToReadableDate(new Date(2024, 0, 15)) // "January 15, 2024"`
 - **`formatDateToRelativeShort(date)`** — Compact relative time for tight UI — "5m ago", "2h ago", "in 3d". `formatDateToRelativeShort(new Date(Date.now() - 300_000)) // "5m ago"`
@@ -270,6 +310,7 @@ getTodayISODate(); // local calendar date, never UTC-shifted
 - **`getStartOfMonthMillis(millis)`** — Returns the milliseconds timestamp of the first instant of the month containing the given timestamp, in local time. `getStartOfMonthMillis(new Date(2024, 0, 15).getTime()) // millis of Jan 1 00:00:00.000`
 - **`getStartOfMonth(date)`** — Returns the start of the given month (first day at 00:00:00.000). `getStartOfMonth(new Date("2024-01-15")) // 2024-01-01T00:00:00.000`
 - **`getStartOfTodayMillis()`** — Gets the start of today in milliseconds. `getStartOfTodayMillis() // Start-of-today millis`
+- **`getTimeZoneOffsetInMinutes(date, timeZone)`** — How far an IANA time zone's wall clock is ahead of UTC at an instant, in minutes: `60` for Africa/Lagos, `-300` for America/New_York in winter and `-240` in summer. `getTimeZoneOffsetInMinutes(new Date("2026-01-15T12:00:00Z"), "America/New_York") // -300`
 - **`getTodayISODate()`** — Today's LOCAL calendar date as YYYY-MM-DD — not the UTC date, which is a different day for part of every timezone's evening or morning. `getTodayISODate() // "2026-08-16"`
 - **`isDateInFuture(date)`** — Checks whether a date is strictly in the future. `isDateInFuture(new Date("2030-01-01")) // true`
 - **`isDateInPast(date)`** — Checks whether a date is strictly in the past. `isDateInPast(new Date("2020-01-01")) // true`
@@ -291,6 +332,7 @@ getTodayISODate(); // local calendar date, never UTC-shifted
 - **`MILLIS_PER_HOUR`** — Milliseconds in one hour.
 - **`MILLIS_PER_DAY`** — Milliseconds in one day.
 - **`MILLIS_PER_WEEK`** — Milliseconds in one week.
+- **`parseDateTimeLocal(value, options)`** — Reads a `datetime-local` value ("2026-03-08T14:30") as wall-clock time in an IANA `timeZone` and returns that instant. `parseDateTimeLocal("2026-03-08T14:30", { timeZone: "Africa/Lagos" })?.toISOString() // "2026-03-08T13:30:00.000Z"`
 - **`subtractDaysFromDate(date, days)`** — Subtracts days from a Date. `subtractDaysFromDate(new Date("2024-01-15"), 5) // Date for 2024-01-10`
 - **`subtractDaysFromISODate(isoString, days)`** — Subtracts days from an ISO date string and returns a new ISO string. `subtractDaysFromISODate("2024-01-15T00:00:00.000Z", 5) // "2024-01-10T00:00:00.000Z"`
 - **`subtractDaysFromMillis(millis, days)`** — Subtracts days from a milliseconds timestamp. `subtractDaysFromMillis(millis, 5) // 5 × 24h earlier`
@@ -307,6 +349,8 @@ getTodayISODate(); // local calendar date, never UTC-shifted
 - **`subtractYearsFromISODate(isoString, years)`** — Subtracts calendar years from an ISO date string and returns a new ISO string, clamping Feb 29 to Feb 28 in a non-leap target year. `subtractYearsFromISODate(isoString, 2) // 2 years earlier`
 - **`subtractYearsFromMillis(millis, years)`** — Subtracts calendar years from a milliseconds timestamp, clamping Feb 29 to Feb 28 in a non-leap target year. `subtractYearsFromMillis(millis, 2) // 2 years earlier`
 
+Types: `FormatDateToDateTimeLocalOptions`, `FormatDateToIsoDateOptions`, `ParseDateTimeLocalOptions`
+
 </details>
 
 #### `error`
@@ -319,7 +363,7 @@ catch (error) {
 ```
 
 <details>
-<summary>All 9 exports</summary>
+<summary>All 10 exports</summary>
 
 - **`formatAuthError(error, options)`** — Like `formatError`, but unwraps `response.data.error` FIRST — auth providers wrap the real error there, and the outer envelope's message ("Request failed with status 400") is never the one to show a user. `formatAuthError(err, { messageForCode: (c) => AUTH_MESSAGES[c] }) // "Incorrect password"`
 - **`formatError(error, options)`** — One displayable string from an error of any shape — HTTP-like, Firebase-shaped, `Error`, or a bare string. `formatError(err) // "Request failed: /events"`
@@ -328,6 +372,7 @@ catch (error) {
 - **`getErrorStatusCode(error)`** — Reads the HTTP status code from an HTTP-shaped error, preferring `response.status` over `status`, and returns `undefined` for anything that is not one. `getErrorStatusCode(err) // 404`
 - **`hasErrorStatusCode(error, statusCode)`** — Checks whether an error carries a specific HTTP status code. `hasErrorStatusCode(err, 404) // true`
 - **`isError(value)`** — Narrows an unknown value to `Error` via `instanceof`. `isError(new Error("oops")) // true`
+- **`isFetchNetworkError(error)`** — Whether an error is `fetch` failing to get any response — offline, DNS failure, connection refused or dropped — across Chrome, Firefox, Safari, Node, Deno, Bun and Cloudflare Workers, which each word it differently. `isFetchNetworkError(new TypeError("Failed to fetch")) // true`
 - **`isHttpError(error)`** — Narrows an unknown value to an HTTP-shaped error — anything carrying a numeric `status`, a `response.status`, or an `isAxiosError` flag. `isHttpError({ response: { status: 404 } }) // true`
 - **`isMaintenanceError(error, options)`** — Whether an error means "the platform is deliberately down", so an error boundary can render the maintenance page instead of "Something went wrong". `isMaintenanceError(err) // true`
 
@@ -379,12 +424,17 @@ Types: `FirestoreTimestampInput`, `SerializedFirestoreTimestamp`
 
 ```ts
 const message = findFirstErrorMessage(form.formState.errors); // works at any depth
+const email = getFormDataString(formData, "email"); // undefined when blank or a file
 ```
 
 <details>
-<summary>1 export</summary>
+<summary>All 3 exports</summary>
 
 - **`findFirstErrorMessage(tree)`** — Walks a nested form-errors tree and returns the first leaf `message` string. `findFirstErrorMessage(errors) // "Venue name is required"`
+- **`getFormDataFile(formData, name)`** — A file field from submitted `FormData`, or `undefined` when none was chosen. `getFormDataFile(formData, "avatar")?.size // 48213 or undefined`
+- **`getFormDataString(formData, name, options)`** — A text field from submitted `FormData`, trimmed, or `undefined` when it is missing, blank or a file — browsers send `""` for every untouched input. `getFormDataString(formData, "email") // "ada@example.com" or undefined`
+
+Types: `GetFormDataStringOptions`
 
 </details>
 
@@ -445,6 +495,21 @@ const otp = generateNumericCode(6); // crypto-random too — users redeem these
 
 </details>
 
+#### `request`
+
+```ts
+const ip = getClientIpFromHeaders(request.headers, { trustedProxyCount: 1 }); // read from the right, not spoofable
+```
+
+<details>
+<summary>1 export</summary>
+
+- **`getClientIpFromHeaders(headers, options)`** — The client's IP from request headers, read so a client cannot spoof it: anyone can prepend fake X-Forwarded-For entries, so it counts from the right past your `trustedProxyCount` proxies (1). `getClientIpFromHeaders(request.headers, { trustedProxyCount: 2 }) // "203.0.113.7"`
+
+Types: `FetchHeaders`, `NodeHeaders`, `HeadersLike`, `GetClientIpFromHeadersOptions`
+
+</details>
+
 #### `string`
 
 ```ts
@@ -454,7 +519,7 @@ maskString(cardNumber); // "••••••••••••4242"
 ```
 
 <details>
-<summary>All 23 exports</summary>
+<summary>All 31 exports</summary>
 
 - **`capitalizeString(value)`** — Upper-cases the first character and leaves the rest alone. `capitalizeString("hello") // "Hello"`
 - **`convertStringToCamelCase(value)`** — Converts a string to camelCase, keeping digits attached to their word ("v2 rollout" becomes "v2Rollout"). `convertStringToCamelCase("hello world") // "helloWorld"`
@@ -464,21 +529,31 @@ maskString(cardNumber); // "••••••••••••4242"
 - **`convertStringToUpperSnakeCase(value)`** — Converts a string to UPPER_SNAKE_CASE, keeping digits attached to their word and stripping any character that is not A-Z, 0-9, or underscore. `convertStringToUpperSnakeCase("my new flag") // "MY_NEW_FLAG"`
 - **`countWordsInString(value)`** — Counts the whitespace-separated words in a string, returning 0 for empty or blank input. `countWordsInString("hello world") // 2`
 - **`createSlugFromNameAndId(name, id)`** — Builds a `name-id` URL slug. `createSlugFromNameAndId(" Summer  Fête! ", "a1b2") // "summer-fete-a1b2"`
+- **`createSlugFromString(text, options)`** — A lowercase, hyphenated URL slug from any text: accents folded ("Fête" → "fete"), apostrophes dropped ("Don't" → "dont"), other punctuation runs one hyphen. `createSlugFromString("Summer Fête: Don't Miss It!") // "summer-fete-dont-miss-it"`
 - **`decodeBase64Url(value)`** — Decodes a base64url string — base64 with `-`/`_` instead of `+`/`/`, and padding dropped. `decodeBase64Url("eyJhIjoxfQ") // '{"a":1}'`
+- **`decodeHtmlEntities(text)`** — Decodes HTML character references back to text: numeric ones (`&#39;`, `&#x2019;`) and the common named ones (`&amp;`, `&nbsp;`, `&mdash;`…). `decodeHtmlEntities("Tom &amp; Jerry&#39;s &mdash; &#x1F600;") // "Tom & Jerry's — 😀"`
 - **`encodeBase64Url(value)`** — Encodes a string as base64url — base64 with `-`/`_` instead of `+`/`/` and no padding, the encoding JWT segments and URL-safe tokens use. `encodeBase64Url('{"a":1}') // "eyJhIjoxfQ"`
+- **`escapeHtml(text)`** — Escapes `& < > " '` so text can sit inside HTML element content or a quoted attribute value without changing the markup. `escapeHtml("<b>Tom & Jerry's</b>") // "&lt;b&gt;Tom &amp; Jerry&#39;s&lt;/b&gt;"`
 - **`extractIdFromSlug(slug)`** — Returns the segment after the last hyphen of a URL-decoded slug — the id in `name-id` slugs. `extractIdFromSlug("summer-fete-a1b2") // "a1b2"`
 - **`extractNameFromSlug(slug)`** — Returns everything before the last hyphen of a URL-decoded slug with hyphens turned into spaces — the name in `name-id` slugs. `extractNameFromSlug("summer-fete-a1b2") // "summer fete"`
 - **`extractSocialUsername(value)`** — Pulls a handle out of whatever a user pasted into a "social link" field — a full URL, a bare `@handle`, or the handle alone. `extractSocialUsername("https://instagram.com/timonwa/") // "timonwa"`
 - **`extractUuidFromPath(path)`** — Pulls the first UUID out of a path or key. `extractUuidFromPath("/f/3f2504e0-4f89-11d3-9a0c-0305e82c3301/raw/a.jpg")`
+- **`formatCountWithNoun(count, forms, options)`** — A count with its noun in the plural form the locale's rules pick — "1 task", "3 tasks" — via `Intl.PluralRules`, with the number localized too ("1,200 tasks"). `formatCountWithNoun(1200, { one: "task", other: "tasks" }, { locale: "en-US" }) // "1,200 tasks"`
+- **`getInitialsFromName(name)`** — Up to two initials from a name — the first letter of its first and last words, uppercased: "Ada King Lovelace" → "AL", "Cher" → "C". `getInitialsFromName("Ada King Lovelace") // "AL"`
 - **`humanizeConstant(value)`** — Turns a CONSTANT_NAME into a sentence-cased label. `humanizeConstant("arts_and_culture") // "Arts and culture"`
 - **`isStringPalindrome(value)`** — Whether a string reads the same both ways, ignoring case and anything that is not a letter or digit — so "A man, a plan, a canal: Panama" qualifies. `isStringPalindrome("racecar") // true`
+- **`joinFullName(firstName, lastName)`** — Joins a first and last name into one display name, trimming each part and collapsing inner whitespace — the inverse of {@link splitFullName}. `joinFullName(" Ada ", "Lovelace") // "Ada Lovelace"`
 - **`maskString(value, visibleCharacters = 4)`** — Hides all but the trailing characters of a sensitive value. `maskString("4242424242424242") // "••••••••••••4242"`
+- **`normalizeEmailAddress(email)`** — The form to store and compare an email address in: trimmed, Unicode-normalized and lowercased, so `Ada@Example.com` and `ada@example.com` are one account. `normalizeEmailAddress("  Ada.Lovelace@Example.COM ") // "ada.lovelace@example.com"`
 - **`normalizeStringWhitespace(value)`** — Collapses every run of whitespace into a single space and trims the ends. `normalizeStringWhitespace("hello    world ") // "hello world"`
 - **`reverseString(value)`** — Reverses a string by code point, so astral characters survive. `reverseString("hello") // "olleh"`
+- **`serializeJsonLd(data)`** — JSON for an inline `<script type="application/ld+json">`: `JSON.stringify` with `<`, `>`, `&` and the U+2028/U+2029 separators written as `\u` escapes, so a `</script>` inside a title or description cannot close the tag. `serializeJsonLd({ name: "</script>" }) // '{"name":"\u003c/script\u003e"}'`
 - **`splitFullName(fullName)`** — Splits a full name into a first name and everything after it. `splitFullName("Ada Lovelace") // { firstName: "Ada", lastName: "Lovelace" }`
 - **`stripHtmlTagsFromString(value)`** — Removes anything that looks like a tag, for producing a plain-text excerpt. `stripHtmlTagsFromString("<p>Hello</p>") // "Hello"`
 - **`stripToAlphanumeric(value)`** — Reduces a string to lowercase letters and digits, for use as a comparison key. `stripToAlphanumeric("O'Brien-Smith") // "obriensmith"`
 - **`truncateString(value, maxLength, ellipsis = "…")`** — Shortens a string to at most `maxLength` characters, ellipsis included. `truncateString("This is a long string", 10) // "This is a…"`
+
+Types: `CreateSlugFromStringOptions`, `PluralForms`, `FormatCountWithNounOptions`
 
 </details>
 
@@ -516,15 +591,21 @@ convertTimeTo12Hour(14, 30); // "2:30 PM"
 ```ts
 router.push(safeRedirectPath(searchParams.get("redirect"), "/")); // open-redirect safe
 getOgImageUrl({ siteUrl, title: post.title }); // cover image or generated OG endpoint
+fetch(joinUrlPath(apiBase, "/users") + buildQueryString({ page, tag: tags }, { prefix: true }));
 ```
 
 <details>
-<summary>All 2 exports</summary>
+<summary>All 7 exports</summary>
 
+- **`buildQueryString(params, options)`** — A URL query string from a plain object: `undefined`, `null` and invalid dates skipped, arrays as repeated keys, dates as ISO strings. `buildQueryString({ q: "tea cups", page: 2, tag: ["a", "b"], sort: undefined }) // "q=tea+cups&page=2&tag=a&tag=b"`
+- **`buildShareUrl(options)`** — The link that opens a platform's share screen for a URL, every value `encodeURIComponent`-encoded. `buildShareUrl({ platform: "x", url: "https://example.com/post", text: "Read this" }) // "https://x.com/intent/tweet?text=Read%20this&url=https%3A%2F%2Fexample.com%2Fpost"`
 - **`getOgImageUrl(options)`** — Build the OG image URL for a page.
+- **`isExternalUrl(href, origin)`** — Whether a link leaves the given origin. `isExternalUrl("https://github.com/timonwa", "https://timonwa.com") // true`
+- **`isHttpUrl(value)`** — Whether a string is an absolute `http:` or `https:` URL, judged by the WHATWG URL parser — not `startsWith("http")`, which also passes "httpfoo". `isHttpUrl("https://example.com/a?b=1") // true`
+- **`joinUrlPath(base, ...segments)`** — Joins a base URL and path segments with exactly one `/` between each, whatever slashes they arrive with. `joinUrlPath("https://api.example.com/v1/", "/users/", "42") // "https://api.example.com/v1/users/42"`
 - **`safeRedirectPath(redirect, fallback)`** — Validates a `?redirect=...` query value before pushing the user to it. `safeRedirectPath("/account", "/") // "/account"`
 
-Types: `OgImageArgsProps`
+Types: `QueryValue`, `QueryParams`, `BuildQueryStringOptions`, `SharePlatform`, `BuildShareUrlOptions`, `OgImageArgsProps`
 
 </details>
 
@@ -575,6 +656,19 @@ setLabel(copied ? "Copied" : "Press ⌘C");
 
 - **`copyTextToClipboard(text)`** — Copies text to the clipboard.
 - **`readTextFromClipboard()`** — Reads text from the clipboard.
+
+</details>
+
+#### `browser/file`
+
+```ts
+downloadBlobAsFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), "orders.csv");
+```
+
+<details>
+<summary>1 export</summary>
+
+- **`downloadBlobAsFile(blob, fileName)`** — Saves a Blob as a file through the browser's download flow, for CSV exports and generated images. `downloadBlobAsFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), "orders.csv") // true`
 
 </details>
 
