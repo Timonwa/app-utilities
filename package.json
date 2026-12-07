@@ -5,9 +5,19 @@
   "keywords": [
     "utilities",
     "helpers",
+    "typescript",
     "format",
     "intl",
-    "typescript",
+    "date",
+    "timezone",
+    "currency",
+    "slug",
+    "csv",
+    "validation",
+    "cloudinary",
+    "firestore",
+    "localstorage",
+    "clipboard",
     "browser",
     "react-native"
   ],
@@ -40,7 +50,8 @@
         "types": "./dist/browser/index.d.cts",
         "default": "./dist/browser/index.cjs"
       }
-    }
+    },
+    "./package.json": "./package.json"
   },
   "publishConfig": {
     "access": "public",
@@ -51,7 +62,7 @@
   ],
   "sideEffects": false,
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "packageManager": "pnpm@11.1.1",
   "scripts": {
@@ -62,28 +73,32 @@
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
+    "format:md": "prettier --write \"**/*.md\"",
+    "format:md:check": "prettier --check \"**/*.md\"",
     "check:exports": "attw --pack . --profile node16",
     "check:publish": "publint",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm check:publish && pnpm check:exports && pnpm docs:api && git diff --exit-code README.md",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format:md:check && pnpm test && pnpm build && pnpm check:publish && pnpm check:exports && pnpm docs:api && git diff --exit-code README.md",
     "release": "pnpm build && changeset publish",
     "prepare": "husky",
-    "docs:api": "node scripts/generate-readme-api.mjs"
+    "docs:api": "node scripts/generate-readme-api.mjs && prettier --write README.md"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@biomejs/biome": "^2.4.0",
-    "@changesets/changelog-github": "^0.5.1",
-    "@changesets/cli": "^3.0.0",
+    "@biomejs/biome": "^2.6.10",
+    "@changesets/changelog-github": "^0.5.2",
+    "@changesets/cli": "^3.1.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.3.0",
-    "publint": "^0.3.23",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "publint": "^0.3.25",
     "tsdown": "^0.22.14",
     "typescript": "^5.9.3",
     "unrun": "^0.3.1",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.12"
   },
   "lint-staged": {
-    "*.{ts,json,md}": "biome check --write --no-errors-on-unmatched"
+    "*.{ts,json}": "biome check --write --no-errors-on-unmatched",
+    "*.md": "prettier --write"
   },
   "dependencies": {
     "date-fns": "^4.4.0"
