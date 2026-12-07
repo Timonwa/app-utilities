@@ -1,9 +1,22 @@
 import { addYearsToMillis } from "./add-years-to-millis.js";
 
+export interface SubtractYearsFromMillisOptions {
+  timeZone?: string;
+}
+
 /**
- * Subtracts calendar years from a milliseconds timestamp, clamping Feb 29 to Feb 28 in a non-leap target year.
- * @example subtractYearsFromMillis(millis, 2) // 2 years earlier
+ * Subtracts calendar years from a millis timestamp, clamping Feb 29 to Feb 28 in a
+ * non-leap target year. Without `timeZone` it uses the runtime's local calendar, so a
+ * UTC server and a New York browser can disagree; a `timeZone` gives one answer
+ * everywhere, moving a DST-skipped wall time forward by the gap and taking the earlier
+ * of a repeated one. `NaN` for an invalid timestamp or an unknown zone.
+ *
+ * @example subtractYearsFromMillis(Date.UTC(2024, 1, 29, 12), 1, { timeZone: "UTC" }) // Date.UTC(2023, 1, 28, 12)
  */
-export function subtractYearsFromMillis(millis: number, years: number): number {
-  return addYearsToMillis(millis, -years);
+export function subtractYearsFromMillis(
+  millis: number,
+  years: number,
+  options?: SubtractYearsFromMillisOptions,
+): number {
+  return addYearsToMillis(millis, -years, options);
 }

@@ -1,4 +1,4 @@
-import { RELATIVE_TIME_DIVISIONS } from "./_shared.js";
+import { RELATIVE_TIME_DIVISIONS, readValidDate } from "./_shared.js";
 
 const SHORT_UNIT: Record<string, string> = {
   second: "s",
@@ -11,12 +11,15 @@ const SHORT_UNIT: Record<string, string> = {
 };
 
 /**
- * Compact relative time for tight UI — "5m ago", "2h ago", "in 3d".
+ * Compact relative time for tight UI — "5m ago", "2h ago", "in 3d". `""` for an invalid
+ * date or `null`.
  *
  * @example formatDateToRelativeShort(new Date(Date.now() - 300_000)) // "5m ago"
  */
-export function formatDateToRelativeShort(date: Date): string {
-  let duration = (date.getTime() - Date.now()) / 1000;
+export function formatDateToRelativeShort(date: Date | null | undefined): string {
+  const validDate = readValidDate(date);
+  if (!validDate) return "";
+  let duration = (validDate.getTime() - Date.now()) / 1000;
 
   for (const division of RELATIVE_TIME_DIVISIONS) {
     if (Math.abs(duration) < division.amount) {

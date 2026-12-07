@@ -1,11 +1,12 @@
 /**
- * Creates a Date from year, month (1-indexed), and day.
- * @param year - Full year
- * @param month - Month (1-12)
- * @param day - Day of month
- * @returns New Date
+ * Creates a local-midnight Date from a year, a 1-indexed month and a day; out-of-range
+ * days roll over as they do in `Date`. Years 0–99 stay as given, unlike `new Date(99, 0)`,
+ * which means 1999.
+ *
  * @example createDateFromComponents(2024, 1, 15) // Date for January 15, 2024
  */
 export function createDateFromComponents(year: number, month: number, day: number): Date {
-  return new Date(year, month - 1, day);
+  const date = new Date(2000, 0, 1);
+  date.setFullYear(year, month - 1, day);
+  return date;
 }

@@ -18,4 +18,19 @@ describe("subtractMonthsFromISODate", () => {
     const input = new Date(2024, 0, 15, 12).toISOString();
     expect(new Date(subtractMonthsFromISODate(input, -1)).getMonth()).toBe(1);
   });
+
+  it("gives the same instant on every runtime when a timeZone is passed", () => {
+    expect(
+      subtractMonthsFromISODate("2024-03-31T03:00:00.000Z", 1, { timeZone: "UTC" }),
+    ).toBe("2024-02-29T03:00:00.000Z");
+    expect(
+      subtractMonthsFromISODate("2024-01-15T12:00:00.000Z", 2, { timeZone: "UTC" }),
+    ).toBe("2023-11-15T12:00:00.000Z");
+  });
+
+  it("returns an empty string for an unknown zone", () => {
+    expect(
+      subtractMonthsFromISODate("2024-03-31T03:00:00.000Z", 1, { timeZone: "Nowhere" }),
+    ).toBe("");
+  });
 });

@@ -24,4 +24,10 @@ describe("isDateToday", () => {
   it("returns false for the same day in a different year", () => {
     expect(isDateToday(new Date(2023, 0, 15, 12))).toBe(false);
   });
+
+  it("returns false for an invalid date or null instead of throwing", () => {
+    expect(isDateToday(new Date(Number.NaN))).toBe(false);
+    expect(isDateToday(null)).toBe(false);
+    expect(isDateToday(undefined)).toBe(false);
+  });
 });

@@ -22,4 +22,9 @@ describe("addHoursToISODate", () => {
       "2024-01-15T10:00:00.000Z",
     );
   });
+
+  it("returns an empty string for null and non-ISO strings instead of throwing", () => {
+    expect(addHoursToISODate(null, 1)).toBe("");
+    expect(addHoursToISODate("junk", 1)).toBe("");
+  });
 });

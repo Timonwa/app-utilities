@@ -25,4 +25,20 @@ describe("addMonthsToMillis", () => {
     const result = new Date(addMonthsToMillis(nov15, 3));
     expect([result.getFullYear(), result.getMonth()]).toEqual([2025, 1]);
   });
+
+  it("gives the same instant on every runtime when a timeZone is passed", () => {
+    expect(addMonthsToMillis(Date.UTC(2024, 0, 31, 3), 1, { timeZone: "UTC" })).toBe(
+      Date.UTC(2024, 1, 29, 3),
+    );
+    expect(
+      addMonthsToMillis(Date.UTC(2026, 1, 15, 17), 1, { timeZone: "America/New_York" }),
+    ).toBe(Date.UTC(2026, 2, 15, 16));
+  });
+
+  it("returns NaN for an unknown zone or an invalid timestamp", () => {
+    expect(
+      addMonthsToMillis(Date.UTC(2024, 0, 15), 1, { timeZone: "Mars/Olympus" }),
+    ).toBeNaN();
+    expect(addMonthsToMillis(Number.NaN, 1, { timeZone: "UTC" })).toBeNaN();
+  });
 });

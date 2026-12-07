@@ -14,4 +14,10 @@ describe("subtractYearsFromISODate", () => {
       2023, 1, 28,
     ]);
   });
+
+  it("gives the same instant on every runtime when a timeZone is passed", () => {
+    expect(
+      subtractYearsFromISODate("2024-02-29T02:00:00.000Z", 1, { timeZone: "UTC" }),
+    ).toBe("2023-02-28T02:00:00.000Z");
+  });
 });

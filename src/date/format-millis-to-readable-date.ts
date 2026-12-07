@@ -1,20 +1,23 @@
+import { formatDateWithIntl, mergeDateTimeFormatOptions, readMillis } from "./_shared.js";
+
 /**
- * Formats milliseconds as a readable date string.
- * @param millis - Source milliseconds
- * @param locale - Locale string for formatting
- * @param options - Optional `Intl.DateTimeFormatOptions` overrides
- * @returns Readable date string
- * @example formatMillisToReadableDate(1705276800000) // "January 15, 2024"
+ * Formats a millis timestamp as a localized long date — "January 15, 2024". Pass Intl
+ * options to adjust; a `dateStyle` or `timeStyle` replaces the defaults. `""` for `null`,
+ * `NaN`, millis beyond a Date's range, an invalid locale or options Intl rejects.
+ *
+ * @example formatMillisToReadableDate(new Date(2024, 0, 15).getTime()) // "January 15, 2024"
  */
 export function formatMillisToReadableDate(
-  millis: number,
+  millis: number | null | undefined,
   locale: string = "en-US",
   options?: Intl.DateTimeFormatOptions,
 ): string {
-  return new Date(millis).toLocaleDateString(locale, {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    ...options,
-  });
+  return formatDateWithIntl(
+    readMillis(millis),
+    locale,
+    mergeDateTimeFormatOptions(
+      { year: "numeric", month: "long", day: "numeric" },
+      options,
+    ),
+  );
 }

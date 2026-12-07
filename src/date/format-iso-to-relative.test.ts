@@ -30,4 +30,14 @@ describe("formatISOToRelative", () => {
     expect(formatISOToRelative("junk")).toBe("");
     expect(formatISOToRelative("")).toBe("");
   });
+
+  it("counts a bare YYYY-MM-DD from local midnight", () => {
+    expect(formatISOToRelative("2024-01-15", "en")).toBe("12 hours ago");
+  });
+
+  it("returns an empty string for null, non-ISO strings or an invalid locale", () => {
+    expect(formatISOToRelative(null)).toBe("");
+    expect(formatISOToRelative("Thu Jan 15 2024", "en")).toBe("");
+    expect(formatISOToRelative("2024-01-15", "en_US")).toBe("");
+  });
 });

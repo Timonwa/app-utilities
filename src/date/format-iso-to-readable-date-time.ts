@@ -1,16 +1,17 @@
+import { formatDateWithIntl, readIsoString } from "./_shared.js";
+
 /**
- * Formats an ISO string to a readable date and time.
- * @param isoString - ISO date string
- * @param locale - Locale string for formatting
- * @returns Readable date-time string
- * @example formatISOToReadableDateTime("2024-01-15T10:30:00.000Z") // "January 15, 2024, 10:30 AM"
+ * An ISO string as a localized date and time in the runtime's zone — "January 15, 2024
+ * at 10:30 AM" in en-US. A string with no offset is read as local time. `""` for a string
+ * that isn't ISO, `null` or an invalid locale.
+ *
+ * @example formatISOToReadableDateTime("2024-01-15T10:30:00") // "January 15, 2024 at 10:30 AM"
  */
 export function formatISOToReadableDateTime(
-  isoString: string,
+  isoString: string | null | undefined,
   locale: string = "en-US",
 ): string {
-  const date = new Date(isoString);
-  return date.toLocaleString(locale, {
+  return formatDateWithIntl(readIsoString(isoString), locale, {
     year: "numeric",
     month: "long",
     day: "numeric",

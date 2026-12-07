@@ -17,4 +17,13 @@ describe("getDaysDifferenceFromISO", () => {
   it("counts across the leap day", () => {
     expect(getDaysDifferenceFromISO("2024-02-28", "2024-03-01")).toBe(2);
   });
+
+  it("reads a bare YYYY-MM-DD as that local calendar day", () => {
+    expect(getDaysDifferenceFromISO("2024-01-15", "2024-01-15T10:00:00")).toBe(0);
+  });
+
+  it("returns NaN when either side is null or not ISO", () => {
+    expect(getDaysDifferenceFromISO("1", "2024-01-15")).toBeNaN();
+    expect(getDaysDifferenceFromISO("2024-01-15", null)).toBeNaN();
+  });
 });

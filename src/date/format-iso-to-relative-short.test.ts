@@ -24,4 +24,13 @@ describe("formatISOToRelativeShort", () => {
     expect(formatISOToRelativeShort("not a date")).toBe("");
     expect(formatISOToRelativeShort("")).toBe("");
   });
+
+  it("counts a bare YYYY-MM-DD from local midnight", () => {
+    expect(formatISOToRelativeShort("2024-01-15")).toBe("12h ago");
+  });
+
+  it("returns an empty string for null and non-ISO strings", () => {
+    expect(formatISOToRelativeShort(null)).toBe("");
+    expect(formatISOToRelativeShort("1")).toBe("");
+  });
 });

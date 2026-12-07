@@ -27,4 +27,14 @@ describe("compareISODates", () => {
       "2024-03-01",
     ]);
   });
+
+  it("reads a bare YYYY-MM-DD as local midnight against a local date-time", () => {
+    expect(compareISODates("2024-01-15", "2024-01-14T22:00:00")).toBe(1);
+    expect(compareISODates("2024-01-15", "2024-01-15T00:00:00")).toBe(0);
+  });
+
+  it("does not guess at non-ISO strings", () => {
+    expect(compareISODates("1", "2024-01-01")).toBe(0);
+    expect(compareISODates(null, "2024-01-01")).toBe(0);
+  });
 });

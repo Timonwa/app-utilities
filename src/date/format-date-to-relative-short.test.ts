@@ -29,4 +29,10 @@ describe("formatDateToRelativeShort", () => {
     expect(formatDateToRelativeShort(new Date(2023, 10, 15, 12))).toBe("2mo ago");
     expect(formatDateToRelativeShort(new Date(2021, 0, 15, 12))).toBe("3y ago");
   });
+
+  it('returns an empty string for an invalid date or null, not "in NaNy"', () => {
+    expect(formatDateToRelativeShort(new Date(Number.NaN))).toBe("");
+    expect(formatDateToRelativeShort(null)).toBe("");
+    expect(formatDateToRelativeShort(undefined)).toBe("");
+  });
 });

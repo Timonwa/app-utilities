@@ -36,4 +36,11 @@ describe("relative time via Intl", () => {
       "il y a 2 heures",
     );
   });
+
+  it("returns an empty string for an invalid date, null or an invalid locale", () => {
+    expect(formatDateToRelative(new Date(Number.NaN), "en")).toBe("");
+    expect(formatDateToRelative(null, "en")).toBe("");
+    expect(formatDateToRelative(new Date(), "en_US")).toBe("");
+    expect(formatDateToRelativeShort(new Date(Number.NaN))).toBe("");
+  });
 });

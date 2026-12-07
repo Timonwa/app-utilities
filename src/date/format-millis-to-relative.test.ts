@@ -23,4 +23,17 @@ describe("formatMillisToRelative", () => {
   it("returns an empty string for non-finite input", () => {
     expect(formatMillisToRelative(Number.NaN)).toBe("");
   });
+
+  it("returns an empty string for null, NaN and millis beyond a Date's range", () => {
+    for (const millis of [
+      null,
+      undefined,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      9e15,
+      -9e15,
+    ]) {
+      expect(formatMillisToRelative(millis)).toBe("");
+    }
+  });
 });

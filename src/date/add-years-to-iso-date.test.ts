@@ -22,4 +22,21 @@ describe("addYearsToISODate", () => {
     const input = new Date(2024, 0, 15, 12).toISOString();
     expect(new Date(addYearsToISODate(input, -4)).getFullYear()).toBe(2020);
   });
+
+  // Without a zone, Feb 29 02:00 UTC is Feb 28 in New York and landed on Mar 1 there.
+  it("gives the same instant on every runtime when a timeZone is passed", () => {
+    expect(addYearsToISODate("2024-02-29T02:00:00.000Z", 1, { timeZone: "UTC" })).toBe(
+      "2025-02-28T02:00:00.000Z",
+    );
+    expect(
+      addYearsToISODate("2024-02-29T02:00:00.000Z", 1, { timeZone: "America/New_York" }),
+    ).toBe("2025-03-01T02:00:00.000Z");
+  });
+
+  it("returns an empty string for an unknown zone or a non-ISO string", () => {
+    expect(
+      addYearsToISODate("2024-02-29T02:00:00.000Z", 1, { timeZone: "Nowhere" }),
+    ).toBe("");
+    expect(addYearsToISODate("1", 1)).toBe("");
+  });
 });

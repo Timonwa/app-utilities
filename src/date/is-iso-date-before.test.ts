@@ -18,4 +18,14 @@ describe("isISODateBefore", () => {
       true,
     );
   });
+
+  it("reads a bare YYYY-MM-DD as local midnight against a local date-time", () => {
+    expect(isISODateBefore("2024-01-14T22:00:00", "2024-01-15")).toBe(true);
+  });
+
+  it("returns false when either side is null or not ISO", () => {
+    expect(isISODateBefore("1", "2024-01-01")).toBe(false);
+    expect(isISODateBefore(null, "2024-01-01")).toBe(false);
+    expect(isISODateBefore("2024-01-01", undefined)).toBe(false);
+  });
 });

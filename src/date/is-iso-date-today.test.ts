@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { isISODateToday } from "./index.js";
+import { getTodayISODate, isISODateToday } from "./index.js";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -23,5 +23,17 @@ describe("isISODateToday", () => {
   it("returns false for garbage input instead of throwing", () => {
     expect(isISODateToday("junk")).toBe(false);
     expect(isISODateToday("")).toBe(false);
+  });
+
+  // A bare date used to be read as UTC midnight, which is yesterday west of UTC.
+  it("treats today's YYYY-MM-DD as today in every time zone", () => {
+    expect(isISODateToday(getTodayISODate())).toBe(true);
+    expect(isISODateToday("2024-01-15")).toBe(true);
+    expect(isISODateToday("2024-01-16")).toBe(false);
+  });
+
+  it("returns false for null and non-ISO strings", () => {
+    expect(isISODateToday(null)).toBe(false);
+    expect(isISODateToday("Mon Jan 15 2024")).toBe(false);
   });
 });

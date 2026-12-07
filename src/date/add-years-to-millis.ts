@@ -1,9 +1,22 @@
-import { addYears } from "date-fns";
+import { addCalendarMonths } from "./_shared.js";
+
+export interface AddYearsToMillisOptions {
+  timeZone?: string;
+}
 
 /**
- * Adds calendar years to a milliseconds timestamp, clamping Feb 29 to Feb 28 in a non-leap target year.
- * @example addYearsToMillis(Date.UTC(2024, 1, 29), 1) // Date.UTC(2025, 1, 28)
+ * Adds calendar years to a millis timestamp, clamping Feb 29 to Feb 28 in a non-leap
+ * target year. Without `timeZone` it uses the runtime's local calendar, so a UTC server
+ * and a New York browser can disagree; a `timeZone` gives one answer everywhere, moving
+ * a DST-skipped wall time forward by the gap and taking the earlier of a repeated one.
+ * `NaN` for an invalid timestamp or an unknown zone.
+ *
+ * @example addYearsToMillis(Date.UTC(2024, 1, 29, 12), 1, { timeZone: "UTC" }) // Date.UTC(2025, 1, 28, 12)
  */
-export function addYearsToMillis(millis: number, years: number): number {
-  return addYears(new Date(millis), years).getTime();
+export function addYearsToMillis(
+  millis: number,
+  years: number,
+  options?: AddYearsToMillisOptions,
+): number {
+  return addCalendarMonths(new Date(millis), years * 12, options?.timeZone).getTime();
 }

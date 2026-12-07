@@ -28,4 +28,14 @@ describe("formatISOToOrdinalDate", () => {
       "15th Jan, 2024",
     );
   });
+
+  it("shows a bare YYYY-MM-DD as that calendar day in every time zone", () => {
+    expect(formatISOToOrdinalDate("2023-06-22")).toBe("22nd Jun, 2023");
+  });
+
+  it("returns an empty string for null and non-ISO strings, not NaNth", () => {
+    expect(formatISOToOrdinalDate(null)).toBe("");
+    expect(formatISOToOrdinalDate("junk")).toBe("");
+    expect(formatISOToOrdinalDate("2023-06-31")).toBe("");
+  });
 });

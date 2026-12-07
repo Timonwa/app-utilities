@@ -14,6 +14,18 @@ describe("local calendar dates, never UTC-shifted", () => {
   it("stays on the local day right up to midnight", () => {
     expect(formatDateToIsoDate(new Date(2024, 0, 15, 23, 59, 59))).toBe("2024-01-15");
   });
+
+  it("returns an empty string for an invalid date or null, not NaN-NaN-NaN", () => {
+    expect(formatDateToIsoDate(new Date(Number.NaN))).toBe("");
+    expect(formatDateToIsoDate(null)).toBe("");
+    expect(formatDateToIsoDate(undefined)).toBe("");
+  });
+
+  it("pads years below 1000 to four digits", () => {
+    const year99 = new Date(2000, 0, 1);
+    year99.setFullYear(99);
+    expect(formatDateToIsoDate(year99)).toBe("0099-01-01");
+  });
 });
 
 describe("with a timeZone", () => {

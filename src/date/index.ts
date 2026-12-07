@@ -8,11 +8,20 @@ export { addMinutesToDate } from "./add-minutes-to-date.js";
 export { addMinutesToISODate } from "./add-minutes-to-iso-date.js";
 export { addMinutesToMillis } from "./add-minutes-to-millis.js";
 export { addMonthsToDate } from "./add-months-to-date.js";
-export { addMonthsToISODate } from "./add-months-to-iso-date.js";
-export { addMonthsToMillis } from "./add-months-to-millis.js";
+export {
+  type AddMonthsToISODateOptions,
+  addMonthsToISODate,
+} from "./add-months-to-iso-date.js";
+export {
+  type AddMonthsToMillisOptions,
+  addMonthsToMillis,
+} from "./add-months-to-millis.js";
 export { addYearsToDate } from "./add-years-to-date.js";
-export { addYearsToISODate } from "./add-years-to-iso-date.js";
-export { addYearsToMillis } from "./add-years-to-millis.js";
+export {
+  type AddYearsToISODateOptions,
+  addYearsToISODate,
+} from "./add-years-to-iso-date.js";
+export { type AddYearsToMillisOptions, addYearsToMillis } from "./add-years-to-millis.js";
 export { compareDates } from "./compare-dates.js";
 export { compareISODates } from "./compare-iso-dates.js";
 export { convertDateToISOString } from "./convert-date-to-iso-string.js";
@@ -105,8 +114,20 @@ export { subtractMinutesFromDate } from "./subtract-minutes-from-date.js";
 export { subtractMinutesFromISODate } from "./subtract-minutes-from-iso-date.js";
 export { subtractMinutesFromMillis } from "./subtract-minutes-from-millis.js";
 export { subtractMonthsFromDate } from "./subtract-months-from-date.js";
-export { subtractMonthsFromISODate } from "./subtract-months-from-iso-date.js";
-export { subtractMonthsFromMillis } from "./subtract-months-from-millis.js";
+export {
+  type SubtractMonthsFromISODateOptions,
+  subtractMonthsFromISODate,
+} from "./subtract-months-from-iso-date.js";
+export {
+  type SubtractMonthsFromMillisOptions,
+  subtractMonthsFromMillis,
+} from "./subtract-months-from-millis.js";
 export { subtractYearsFromDate } from "./subtract-years-from-date.js";
-export { subtractYearsFromISODate } from "./subtract-years-from-iso-date.js";
-export { subtractYearsFromMillis } from "./subtract-years-from-millis.js";
+export {
+  type SubtractYearsFromISODateOptions,
+  subtractYearsFromISODate,
+} from "./subtract-years-from-iso-date.js";
+export {
+  type SubtractYearsFromMillisOptions,
+  subtractYearsFromMillis,
+} from "./subtract-years-from-millis.js";

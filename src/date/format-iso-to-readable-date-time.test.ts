@@ -13,4 +13,22 @@ describe("formatISOToReadableDateTime", () => {
     const iso = new Date(2024, 0, 15, 12).toISOString();
     expect(formatISOToReadableDateTime(iso, "fr")).toContain("janvier");
   });
+
+  it("matches its documented example in every time zone", () => {
+    expect(formatISOToReadableDateTime("2024-01-15T10:30:00")).toBe(
+      "January 15, 2024 at 10:30 AM",
+    );
+  });
+
+  it("reads a bare YYYY-MM-DD as local midnight", () => {
+    expect(formatISOToReadableDateTime("2024-01-15")).toBe(
+      "January 15, 2024 at 12:00 AM",
+    );
+  });
+
+  it("returns an empty string for null, non-ISO strings or an invalid locale", () => {
+    expect(formatISOToReadableDateTime(null)).toBe("");
+    expect(formatISOToReadableDateTime("Mon, 15 Jan 2024 10:30:00 GMT")).toBe("");
+    expect(formatISOToReadableDateTime("2024-01-15T10:30:00", "en_US")).toBe("");
+  });
 });

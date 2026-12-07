@@ -23,4 +23,17 @@ describe("isISODateInPast", () => {
   it("returns false for garbage input", () => {
     expect(isISODateInPast("junk")).toBe(false);
   });
+
+  it("reads a bare YYYY-MM-DD as local midnight", () => {
+    vi.setSystemTime(new Date(2024, 0, 14, 20, 0));
+    expect(isISODateInPast("2024-01-15")).toBe(false);
+    vi.setSystemTime(new Date(2024, 0, 15, 0, 30));
+    expect(isISODateInPast("2024-01-15")).toBe(true);
+  });
+
+  it("returns false for null and strings Date would guess at", () => {
+    expect(isISODateInPast(null)).toBe(false);
+    expect(isISODateInPast("1")).toBe(false);
+    expect(isISODateInPast("Thu Jan 15 2024")).toBe(false);
+  });
 });

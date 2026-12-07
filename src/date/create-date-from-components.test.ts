@@ -20,4 +20,10 @@ describe("createDateFromComponents", () => {
     const date = createDateFromComponents(2023, 2, 30);
     expect([date.getMonth(), date.getDate()]).toEqual([2, 2]);
   });
+
+  it("keeps years below 100 instead of reading them as 19xx", () => {
+    const date = createDateFromComponents(99, 1, 1);
+    expect([date.getFullYear(), date.getMonth(), date.getDate()]).toEqual([99, 0, 1]);
+    expect(date.getHours()).toBe(0);
+  });
 });

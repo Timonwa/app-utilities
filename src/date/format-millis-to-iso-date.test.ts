@@ -15,4 +15,17 @@ describe("formatMillisToIsoDate", () => {
   it("zero-pads single-digit months and days", () => {
     expect(formatMillisToIsoDate(new Date(2024, 8, 5).getTime())).toBe("2024-09-05");
   });
+
+  it("returns an empty string for null, NaN and millis beyond a Date's range", () => {
+    for (const millis of [
+      null,
+      undefined,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      9e15,
+      -9e15,
+    ]) {
+      expect(formatMillisToIsoDate(millis)).toBe("");
+    }
+  });
 });
