@@ -4,7 +4,7 @@ Bug reports, fixes, and new functions are all welcome. For anything bigger than 
 
 ## Setup
 
-You need Node 22 or later (`.nvmrc` pins the version CI uses) and pnpm (run `corepack enable` to get the version the repo pins). Then install and run the full quality gate:
+You need the Node version in `.nvmrc` (26) to work on the code, and pnpm (run `corepack enable` to get the version the repo pins). The published package supports Node 24 and later. Then install and run the full quality gate:
 
 ```bash
 pnpm install

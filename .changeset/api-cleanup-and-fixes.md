@@ -6,7 +6,7 @@ This release finishes a full review of every helper: it renames exports to one n
 
 Breaking changes:
 
-- Node 22 or later is required (was 20, which reached end of life in April 2026).
+- Node 24 or later is required (was 20, which reached end of life in April 2026). Node 22 is still maintained until April 2027, but 24 is supported until April 2028.
 - Renamed, with nothing left under the old name:
   - Every date export spelled `ISO` now spells it `Iso`: `addDaysToISODate` → `addDaysToIsoDate`, `formatISOToShortDate` → `formatIsoToShortDate`, `convertDateToISOString` → `convertDateToIsoString`, `getTodayISODate` → `getTodayIsoDate`, `compareISODates` → `compareIsoDates`, and the same for the other 27 `ISO` names (`convertFirestoreTimestampToISOString` → `convertFirestoreTimestampToIsoString` included).
   - `getDaysDifferenceFromISO` → `getDaysBetweenIsoDates`; `isValidISODateString` → `isValidIsoDateTime` (it checks a date-time; `isValidIsoDate` checks a date).

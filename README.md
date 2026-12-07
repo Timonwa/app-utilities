@@ -18,7 +18,7 @@ Typed helper functions for apps: formatting, dates and time zones, strings, mone
 
 ## Prerequisites
 
-- Node 22 or later.
+- Node 24 or later.
 - TypeScript or a bundler using modern module resolution (`bundler`, `node16` or `nodenext`). The pre-TS-4.7 `node` mode isn't supported, because subpath exports can't work under it.
 
 The package ships ESM and CJS with type declarations and is side-effect free, so bundlers drop what you don't import. Its one dependency is `date-fns`, for calendar arithmetic.
