@@ -2,6 +2,7 @@ import { createNumberFormat } from "./_shared.js";
 import { isNumber } from "./is-number.js";
 
 export interface FormatNumberWithLocaleOptions extends Intl.NumberFormatOptions {
+  /** Defaults to the runtime's; an invalid one falls back to it. */
   locale?: string;
 }
 

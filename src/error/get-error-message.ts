@@ -2,7 +2,9 @@ import { readErrorProp, readNonEmptyString, resolveErrorFallback } from "./_shar
 import { isHttpError } from "./is-http-error.js";
 
 export interface GetErrorMessageOptions {
+  /** Defaults to "Something went wrong. Try again.", which a blank value also gives. */
   fallback?: string;
+  /** Joins the messages of a `response.data.errors` array; defaults to `"; "`. */
   separator?: string;
 }
 

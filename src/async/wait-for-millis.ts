@@ -1,4 +1,5 @@
 export interface WaitForMillisOptions {
+  /** Aborting clears the timer and rejects with the signal's reason. */
   signal?: AbortSignal;
 }
 

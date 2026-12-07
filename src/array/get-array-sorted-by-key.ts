@@ -6,7 +6,9 @@ import {
 } from "./_shared.js";
 
 export interface GetArraySortedByKeyOptions {
+  /** Defaults to "asc". Items with no sortable value go last in either order. */
   order?: "asc" | "desc";
+  /** Collation for text, such as "sv"; none or an invalid one uses the runtime's. */
   locale?: string;
 }
 

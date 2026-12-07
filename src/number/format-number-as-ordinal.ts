@@ -3,7 +3,15 @@ import { createNumberFormat } from "./_shared.js";
 type OrdinalCategory = Intl.LDMLPluralRule;
 
 export interface FormatNumberAsOrdinalOptions {
+  /**
+   * Picks the ordinal category and the digits. Defaults to "en-US"; an invalid one falls
+   * back to the runtime's.
+   */
   locale?: string;
+  /**
+   * Suffix per ordinal category; a missing one uses `other`. Defaults to "st", "nd",
+   * "rd" and "th" for an English locale, else none, which gives the bare number.
+   */
   suffixes?: Partial<Record<OrdinalCategory, string>> | null;
 }
 

@@ -7,7 +7,11 @@ import {
 } from "./_shared.js";
 
 export interface FormatIsoToOrdinalDateOptions {
+  /** Omitted or English gives "22nd Jun, 2023"; another BCP 47 tag uses Intl's format.
+   *  An invalid one falls back to the runtime's locale. */
   locale?: string;
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone.
+   *  A string with no offset is read as wall time there. */
   timeZone?: string;
 }
 

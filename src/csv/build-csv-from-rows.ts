@@ -3,9 +3,13 @@ import { requireValidCsvDelimiter } from "./_shared.js";
 export type CsvCell = string | number | boolean | bigint | Date | null | undefined;
 
 export interface BuildCsvFromRowsOptions {
+  /** One character, not a quote or line break, else a TypeError. Defaults to ",". */
   delimiter?: string;
+  /** Between rows; none follows the last. Defaults to "\r\n", as RFC 4180 specifies. */
   lineEnding?: "\r\n" | "\n";
+  /** Prefixes ' to string cells starting = + - @, tab or CR. Defaults to true. */
   escapeFormulas?: boolean;
+  /** Starts the file with U+FEFF so Excel reads it as UTF-8. Defaults to false. */
   byteOrderMark?: boolean;
 }
 
@@ -23,10 +27,11 @@ function formatCellText(cell: CsvCell): string {
 
 /**
  * A CSV document from rows of cells, quoted per RFC 4180, with CRLF line endings unless
- * `lineEnding` says otherwise. Empty for `null`/`undefined`, ISO strings for dates. A cell with a
- * `;` or tab is quoted too, so a spreadsheet set to split on those keeps it whole, and text
- * starting `= + - @` or a tab gets a leading `'` so it won't run as a formula (`escapeFormulas:
- * false` skips this). Throws a TypeError for an unsafe delimiter.
+ * `lineEnding` says otherwise. Empty for `null`/`undefined`, ISO strings for dates. A
+ * cell with a `;` or tab is quoted too, so a spreadsheet set to split on those keeps it
+ * whole, and text starting `= + - @`, a tab or a carriage return gets a leading `'` so it
+ * won't run as a formula (`escapeFormulas: false` skips this). Throws a TypeError for an
+ * unsafe delimiter.
  *
  * @example buildCsvFromRows([["name", "note"], ["Ada", "said \"hi\"; left"]]) // 'name,note\r\nAda,"said ""hi""; left"'
  */

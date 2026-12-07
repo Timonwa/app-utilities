@@ -10,8 +10,11 @@ export const DEFAULT_DOCUMENT_TYPES = [
 ] as const;
 
 export interface ValidateDocumentFileOptions {
+  /** Matched exactly against `file.type`; defaults to `DEFAULT_DOCUMENT_TYPES`. */
   allowedTypes?: readonly string[];
+  /** Names MIME types in messages; extends or overrides `DEFAULT_FILE_TYPE_LABELS`. */
   typeLabels?: Readonly<Record<string, string>>;
+  /** Replaces any of `DEFAULT_FILE_TYPE_MESSAGES`; the rest keep the English copy. */
   messages?: Partial<ValidateFileTypeMessages>;
 }
 

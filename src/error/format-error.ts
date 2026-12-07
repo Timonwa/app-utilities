@@ -12,7 +12,10 @@ import { isHttpError } from "./is-http-error.js";
 export type ErrorMessageResolver = (code: string) => string | undefined;
 
 export interface FormatErrorOptions {
+  /** Defaults to "Something went wrong. Try again.", which a blank value also gives. */
   fallback?: string;
+  /** Maps a Firebase error's `code` to text, and in `formatAuthError` a string or REST
+   *  error code too; a blank or `undefined` result keeps the error's own message. */
   messageForCode?: ErrorMessageResolver;
 }
 

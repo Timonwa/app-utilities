@@ -25,12 +25,12 @@ compressImage(file: File, options?: CompressImageOptions | null): Promise<File>
 
 Its options, `CompressImageOptions`:
 
-| Option      | Type                |
-| ----------- | ------------------- |
-| `maxWidth`  | `number` (optional) |
-| `maxHeight` | `number` (optional) |
-| `quality`   | `number` (optional) |
-| `type`      | `string` (optional) |
+| Option      | Type                | Description                                                                                                                                                       |
+| ----------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `maxWidth`  | `number` (optional) | Pixels; shrinks to fit, keeping the aspect ratio. Ignored unless positive.                                                                                        |
+| `maxHeight` | `number` (optional) | Pixels; shrinks to fit, keeping the aspect ratio. Ignored unless positive.                                                                                        |
+| `quality`   | `number` (optional) | From 0 to 1, for lossy types such as JPEG and WebP. Defaults to 0.8.                                                                                              |
+| `type`      | `string` (optional) | A MIME type such as "image/webp"; PNG if the browser can't encode it. Without it, PNG and WebP keep their type, GIF and SVG are left alone, the rest become JPEG. |
 
 Example:
 

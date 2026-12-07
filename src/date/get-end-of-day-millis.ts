@@ -1,6 +1,7 @@
 import { getStartOfDayInTimeZone, isTimeZoneGiven, readMillis } from "./_shared.js";
 
 export interface GetEndOfDayMillisOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. */
   timeZone?: string;
 }
 

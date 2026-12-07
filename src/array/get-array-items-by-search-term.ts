@@ -2,6 +2,7 @@ import { foldStringForComparison } from "../string/_shared.js";
 import { readSearchableText, toArrayView } from "./_shared.js";
 
 export interface GetArrayItemsBySearchTermOptions<T> {
+  /** Keys searched on each item; only own string, number and bigint values can match. */
   fields: readonly (keyof T)[];
 }
 

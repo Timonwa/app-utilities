@@ -2,6 +2,10 @@ import { isDateToday } from "../date/is-date-today.js";
 import { parseFirestoreTimestampToDate } from "./parse-firestore-timestamp-to-date.js";
 
 export interface IsFirestoreTimestampTodayOptions {
+  /**
+   * An IANA zone whose calendar day counts as today. Defaults to the runtime's; an
+   * unknown one gives `false`.
+   */
   timeZone?: string;
 }
 

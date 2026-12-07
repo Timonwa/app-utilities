@@ -1,7 +1,9 @@
 import { readErrorProp } from "./_shared.js";
 
 export interface IsMaintenanceErrorOptions {
+  /** Defaults to `"PLATFORM_MAINTENANCE"`; `""` turns the code check off. */
   code?: string;
+  /** Matched in any case; defaults to `"scheduled maintenance"`; blank turns it off. */
   messageIncludes?: string;
 }
 

@@ -1,6 +1,7 @@
 import { getStartOfDayMillis } from "./get-start-of-day-millis.js";
 
 export interface GetStartOfTodayMillisOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. */
   timeZone?: string;
 }
 

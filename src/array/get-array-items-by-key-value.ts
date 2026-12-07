@@ -1,7 +1,9 @@
 import { toArrayView } from "./_shared.js";
 
 export interface GetArrayItemsByKeyValueOptions<T, K extends keyof T> {
+  /** Only an item's own key counts, so "constructor" never matches via the prototype. */
   key: K;
+  /** Compared with ===, so objects match by reference; a missing key is undefined. */
   value: T[K];
 }
 

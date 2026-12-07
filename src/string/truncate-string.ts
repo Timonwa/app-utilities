@@ -1,6 +1,7 @@
 import { iterateStringGraphemes } from "./_shared.js";
 
 export interface TruncateStringOptions {
+  /** Counts toward `maxLength`. Defaults to "…"; `null` is the default, "" adds none. */
   ellipsis?: string | null;
 }
 

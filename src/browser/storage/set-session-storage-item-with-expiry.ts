@@ -1,6 +1,7 @@
 import { writeStorageItemWithExpiry } from "./_shared.js";
 
 export interface SetSessionStorageItemWithExpiryOptions {
+  /** Time to live from now; missing, negative or non-finite writes nothing. */
   expiryMillis: number;
 }
 

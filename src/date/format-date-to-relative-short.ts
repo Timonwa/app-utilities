@@ -6,6 +6,7 @@ import {
 } from "./_shared.js";
 
 export interface FormatDateToRelativeShortOptions {
+  /** A BCP 47 tag such as "fr". Defaults to "en"; an invalid one gives the runtime's. */
   locale?: string;
 }
 

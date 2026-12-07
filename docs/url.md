@@ -29,10 +29,10 @@ buildQueryString(params: QueryParams | null | undefined, options?: BuildQueryStr
 
 Its options, `BuildQueryStringOptions`:
 
-| Option             | Type                 |
-| ------------------ | -------------------- |
-| `prefix`           | `boolean` (optional) |
-| `omitEmptyStrings` | `boolean` (optional) |
+| Option             | Type                 | Description                                                                     |
+| ------------------ | -------------------- | ------------------------------------------------------------------------------- |
+| `prefix`           | `boolean` (optional) | Adds "?" before a non-empty result. Defaults to false.                          |
+| `omitEmptyStrings` | `boolean` (optional) | Drops "" values too; null, undefined, NaN and invalid dates are always dropped. |
 
 Example:
 
@@ -50,11 +50,11 @@ buildShareUrl(options: BuildShareUrlOptions | null | undefined): string
 
 Its options, `BuildShareUrlOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `platform` | `SharePlatform`     |
-| `url`      | `string`            |
-| `text`     | `string` (optional) |
+| Option     | Type                | Description                                                                                                        |
+| ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `platform` | `SharePlatform`     | An unknown platform gives "".                                                                                      |
+| `url`      | `string`            | Facebook and LinkedIn read the title and image from its Open Graph tags.                                           |
+| `text`     | `string` (optional) | Trimmed. The subject for email, the title for Reddit, before the URL on WhatsApp; Facebook and LinkedIn ignore it. |
 
 Example:
 
@@ -72,13 +72,13 @@ getOgImageUrl(options: GetOgImageUrlOptions | null | undefined): string
 
 Its options, `GetOgImageUrlOptions`:
 
-| Option       | Type                        |
-| ------------ | --------------------------- |
-| `path`       | `string` (optional)         |
-| `siteUrl`    | `string`                    |
-| `title`      | `string` (optional)         |
-| `subtitle`   | `string` (optional)         |
-| `coverImage` | `string \| null` (optional) |
+| Option       | Type                        | Description                                                        |
+| ------------ | --------------------------- | ------------------------------------------------------------------ |
+| `path`       | `string` (optional)         | The image endpoint, joined to `siteUrl`. Defaults to "/api/og".    |
+| `siteUrl`    | `string`                    | An origin such as "https://example.com"; a trailing slash is fine. |
+| `title`      | `string` (optional)         | Sent as the `title` query param; left out when empty.              |
+| `subtitle`   | `string` (optional)         | Sent as the `subtitle` query param; left out when empty.           |
+| `coverImage` | `string \| null` (optional) | Returned as it is in place of the generated URL when set.          |
 
 Example:
 

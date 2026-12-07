@@ -2,7 +2,9 @@ import { createNumberFormat } from "./_shared.js";
 import { isNumber } from "./is-number.js";
 
 export interface FormatCompactNumberOptions {
+  /** Defaults to the runtime's; an invalid one falls back to it. */
   locale?: string;
+  /** "long" spells the scale out ("1.5 million"). Defaults to "short". */
   compactDisplay?: "short" | "long";
 }
 

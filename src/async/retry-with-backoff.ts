@@ -1,14 +1,23 @@
 import { waitForMillis } from "./wait-for-millis.js";
 
 export interface RetryWithBackoffOptions {
+  /** Total runs, the first included; floored to at least 1. Defaults to 3. */
   attempts?: number;
+  /** Ceiling of the first wait, doubled on each retry. Defaults to 500. */
   baseDelayMillis?: number;
+  /** Cap on the backoff ceiling; hinted delays aren't capped by it. Defaults to 30000. */
   maxDelayMillis?: number;
+  /** Waits a random time below the ceiling rather than the ceiling. Defaults to true. */
   jitter?: boolean;
+  /** Return false to rethrow at once; `attempt` is the 1-based run that failed. */
   shouldRetry?: (error: unknown, attempt: number) => boolean;
+  /** Replaces backoff, as for Retry-After; a negative or non-finite value is ignored. */
   getRetryDelayMillis?: (error: unknown, attempt: number) => number | undefined;
+  /** A hinted delay above this rethrows at once instead of waiting. Defaults to 60000. */
   maxRetryAfterMillis?: number;
+  /** Runs before each wait with the failed attempt and the chosen delay. */
   onRetry?: (error: unknown, attempt: number, delayMillis: number) => void;
+  /** Aborting rejects with its reason between runs or mid-wait, not during a run. */
   signal?: AbortSignal;
 }
 

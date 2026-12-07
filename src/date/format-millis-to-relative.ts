@@ -2,6 +2,7 @@ import { readMillis } from "./_shared.js";
 import { formatDateToRelative } from "./format-date-to-relative.js";
 
 export interface FormatMillisToRelativeOptions {
+  /** A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one. */
   locale?: string;
 }
 

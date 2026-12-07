@@ -124,9 +124,9 @@ formatFirestoreTimestampToDateTimeLocal(value: unknown, options?: FormatFirestor
 
 Its options, `FormatFirestoreTimestampToDateTimeLocalOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                       |
+| ---------- | ------------------- | --------------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's; unknown gives "". |
 
 Example:
 
@@ -147,10 +147,10 @@ formatFirestoreTimestampToIsoDate(value: unknown, options?: FormatFirestoreTimes
 
 Its options, `FormatFirestoreTimestampToIsoDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `fallback` | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                |
+| ---------- | ------------------- | -------------------------------------------------------------------------- |
+| `fallback` | `string` (optional) | Returned for input that doesn't parse or an unknown zone. Defaults to "—". |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's.            |
 
 Example:
 
@@ -171,11 +171,11 @@ formatFirestoreTimestampToOrdinalDate(value: unknown, options?: FormatFirestoreT
 
 Its options, `FormatFirestoreTimestampToOrdinalDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `fallback` | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                                                                         |
+| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `locale`   | `string` (optional) | Unset or English gives "22nd Jun, 2023"; another gets Intl's day, short month and year. An invalid one falls back to the runtime's. |
+| `fallback` | `string` (optional) | Returned for input that doesn't parse or an unknown zone. Defaults to "—".                                                          |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's.                                                                     |
 
 Example:
 
@@ -185,7 +185,7 @@ formatFirestoreTimestampToOrdinalDate({ _seconds: 1705276800 }, { timeZone: "UTC
 
 ### `formatFirestoreTimestampToReadableDate`
 
-A localized long date ("January 15, 2024" in en-US) from any timestamp shape, on `timeZone`'s calendar or else the runtime's — pass the zone on a server. `locale` defaults to the runtime's. The `fallback` (`"—"`) is returned for anything that doesn't parse, an invalid locale or an unknown zone.
+A localized long date ("January 15, 2024" in en-US) from any timestamp shape, on `timeZone`'s calendar or else the runtime's — pass the zone on a server. `locale` defaults to the runtime's, as does an invalid one. The `fallback` (`"—"`) is returned for anything that doesn't parse or an unknown zone.
 
 ```ts
 formatFirestoreTimestampToReadableDate(value: unknown, options?: FormatFirestoreTimestampToReadableDateOptions): string
@@ -193,11 +193,11 @@ formatFirestoreTimestampToReadableDate(value: unknown, options?: FormatFirestore
 
 Its options, `FormatFirestoreTimestampToReadableDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `fallback` | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                |
+| ---------- | ------------------- | -------------------------------------------------------------------------- |
+| `locale`   | `string` (optional) | Defaults to the runtime's; an invalid one falls back to it.                |
+| `fallback` | `string` (optional) | Returned for input that doesn't parse or an unknown zone. Defaults to "—". |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's.            |
 
 Example:
 
@@ -210,7 +210,7 @@ formatFirestoreTimestampToReadableDate(
 
 ### `formatFirestoreTimestampToReadableDateTime`
 
-A localized long date with the time ("January 15, 2024 at 3:30 PM" in en-US) from any timestamp shape, on `timeZone`'s clock or else the runtime's — pass the zone on a server. `locale` defaults to the runtime's. The `fallback` (`"—"`) is returned for anything that doesn't parse, an invalid locale or an unknown zone.
+A localized long date with the time ("January 15, 2024 at 3:30 PM" in en-US) from any timestamp shape, on `timeZone`'s clock or else the runtime's — pass the zone on a server. `locale` defaults to the runtime's, as does an invalid one. The `fallback` (`"—"`) is returned for anything that doesn't parse or an unknown zone.
 
 ```ts
 formatFirestoreTimestampToReadableDateTime(value: unknown, options?: FormatFirestoreTimestampToReadableDateTimeOptions): string
@@ -218,11 +218,11 @@ formatFirestoreTimestampToReadableDateTime(value: unknown, options?: FormatFires
 
 Its options, `FormatFirestoreTimestampToReadableDateTimeOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `fallback` | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                |
+| ---------- | ------------------- | -------------------------------------------------------------------------- |
+| `locale`   | `string` (optional) | Defaults to the runtime's; an invalid one falls back to it.                |
+| `fallback` | `string` (optional) | Returned for input that doesn't parse or an unknown zone. Defaults to "—". |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's.            |
 
 Example:
 
@@ -243,10 +243,10 @@ formatFirestoreTimestampToRelative(value: unknown, options?: FormatFirestoreTime
 
 Its options, `FormatFirestoreTimestampToRelativeOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `fallback` | `string` (optional) |
+| Option     | Type                | Description                                                 |
+| ---------- | ------------------- | ----------------------------------------------------------- |
+| `locale`   | `string` (optional) | Defaults to the runtime's; an invalid one falls back to it. |
+| `fallback` | `string` (optional) | Returned for input that doesn't parse. Defaults to "—".     |
 
 Example:
 
@@ -267,10 +267,10 @@ formatFirestoreTimestampToRelativeShort(value: unknown, options?: FormatFirestor
 
 Its options, `FormatFirestoreTimestampToRelativeShortOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `fallback` | `string` (optional) |
+| Option     | Type                | Description                                                   |
+| ---------- | ------------------- | ------------------------------------------------------------- |
+| `locale`   | `string` (optional) | Defaults to "en"; an invalid one falls back to the runtime's. |
+| `fallback` | `string` (optional) | Returned for input that doesn't parse. Defaults to "—".       |
 
 Example:
 
@@ -280,7 +280,7 @@ formatFirestoreTimestampToRelativeShort({ seconds: Math.floor(Date.now() / 1000)
 
 ### `formatFirestoreTimestampToShortDate`
 
-A localized numeric date ("1/15/24" in en-US) from any timestamp shape, on `timeZone`'s calendar or else the runtime's — pass the zone on a server. `locale` defaults to the runtime's. The `fallback` (`"—"`) is returned for anything that doesn't parse, an invalid locale or an unknown zone.
+A localized numeric date ("1/15/24" in en-US) from any timestamp shape, on `timeZone`'s calendar or else the runtime's — pass the zone on a server. `locale` defaults to the runtime's, as does an invalid one. The `fallback` (`"—"`) is returned for anything that doesn't parse or an unknown zone.
 
 ```ts
 formatFirestoreTimestampToShortDate(value: unknown, options?: FormatFirestoreTimestampToShortDateOptions): string
@@ -288,11 +288,11 @@ formatFirestoreTimestampToShortDate(value: unknown, options?: FormatFirestoreTim
 
 Its options, `FormatFirestoreTimestampToShortDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `fallback` | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                |
+| ---------- | ------------------- | -------------------------------------------------------------------------- |
+| `locale`   | `string` (optional) | Defaults to the runtime's; an invalid one falls back to it.                |
+| `fallback` | `string` (optional) | Returned for input that doesn't parse or an unknown zone. Defaults to "—". |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's.            |
 
 Example:
 
@@ -313,10 +313,10 @@ formatFirestoreTimestampToTime(value: unknown, options?: FormatFirestoreTimestam
 
 Its options, `FormatFirestoreTimestampToTimeOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `fallback` | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                |
+| ---------- | ------------------- | -------------------------------------------------------------------------- |
+| `fallback` | `string` (optional) | Returned for input that doesn't parse or an unknown zone. Defaults to "—". |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's.            |
 
 Example:
 
@@ -395,9 +395,9 @@ isFirestoreTimestampToday(value: unknown, options?: IsFirestoreTimestampTodayOpt
 
 Its options, `IsFirestoreTimestampTodayOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                                               |
+| ---------- | ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone whose calendar day counts as today. Defaults to the runtime's; an unknown one gives `false`. |
 
 Example:
 

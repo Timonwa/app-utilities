@@ -53,9 +53,9 @@ getFormDataString(formData: FormData | null | undefined, name: string, options: 
 
 Its options, `GetFormDataStringOptions`:
 
-| Option | Type                 |
-| ------ | -------------------- |
-| `trim` | `boolean` (optional) |
+| Option | Type                 | Description                                                                 |
+| ------ | -------------------- | --------------------------------------------------------------------------- |
+| `trim` | `boolean` (optional) | Defaults to `true`; with `false`, whitespace is kept and `" "` is returned. |
 
 Example:
 

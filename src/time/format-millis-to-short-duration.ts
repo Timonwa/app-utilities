@@ -5,7 +5,9 @@ import {
 } from "./_shared.js";
 
 export interface FormatMillisToShortDurationOptions {
+  /** Defaults to "en"; an invalid one falls back to the runtime's. */
   locale?: string;
+  /** Defaults to "narrow" ("2h 30m"); "long" gives "2 hours, 30 minutes". */
   style?: DurationStyle;
 }
 

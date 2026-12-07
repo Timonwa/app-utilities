@@ -2,6 +2,7 @@ import { addDaysInTimeZone, isTimeZoneGiven, readMillis } from "./_shared.js";
 import { MILLIS_PER_DAY } from "./millis-constants.js";
 
 export interface AddDaysToMillisOptions {
+  /** Counts calendar days in this IANA zone; without one, a day is exactly 24 hours. */
   timeZone?: string;
 }
 

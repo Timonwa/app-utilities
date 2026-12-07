@@ -1,6 +1,9 @@
 export interface CreateDateFromComponentsOptions {
+  /** Taken as given, so 99 is the year 99, not 1999. */
   year: number;
+  /** 1 is January. Values outside 1–12 roll over into other years, as in `Date`. */
   month: number;
+  /** Day of the month. Out of range rolls over: 0 is the previous month's last day. */
   day: number;
 }
 

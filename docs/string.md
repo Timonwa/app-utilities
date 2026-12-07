@@ -28,9 +28,9 @@ capitalizeString(value: string | null | undefined, options: CapitalizeStringOpti
 
 Its options, `CapitalizeStringOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                  |
+| -------- | ------------------- | ---------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | Casing rules, such as "tr"; none or an invalid one gives locale-free casing. |
 
 Example:
 
@@ -98,9 +98,9 @@ convertStringToTitleCase(value: string | null | undefined, options: ConvertStrin
 
 Its options, `ConvertStringToTitleCaseOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                  |
+| -------- | ------------------- | ---------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | Casing rules, such as "tr"; none or an invalid one gives locale-free casing. |
 
 Example:
 
@@ -136,9 +136,9 @@ countWordsInString(value: string | null | undefined, options: CountWordsInString
 
 Its options, `CountWordsInStringOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                  |
+| -------- | ------------------- | ---------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | Tunes Intl.Segmenter for scripts such as Chinese. Defaults to the runtime's. |
 
 Example:
 
@@ -172,9 +172,9 @@ createSlugFromString(text: string | null | undefined, options: CreateSlugFromStr
 
 Its options, `CreateSlugFromStringOptions`:
 
-| Option      | Type                |
-| ----------- | ------------------- |
-| `maxLength` | `number` (optional) |
+| Option      | Type                | Description                                                                    |
+| ----------- | ------------------- | ------------------------------------------------------------------------------ |
+| `maxLength` | `number` (optional) | Cuts at the last whole word that fits; ignored unless a positive whole number. |
 
 Example:
 
@@ -317,10 +317,10 @@ formatCountWithNoun(count: number | null | undefined, forms: PluralForms | null 
 
 Its options, `FormatCountWithNounOptions`:
 
-| Option         | Type                 |
-| -------------- | -------------------- |
-| `locale`       | `string` (optional)  |
-| `includeCount` | `boolean` (optional) |
+| Option         | Type                 | Description                                                                       |
+| -------------- | -------------------- | --------------------------------------------------------------------------------- |
+| `locale`       | `string` (optional)  | Plural rule and number format to use; none or an invalid one uses the runtime's.  |
+| `includeCount` | `boolean` (optional) | false returns the noun alone, with any `#` placeholder dropped. Defaults to true. |
 
 Example:
 
@@ -340,9 +340,9 @@ getInitialsFromName(name: string | null | undefined, options: GetInitialsFromNam
 
 Its options, `GetInitialsFromNameOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                  |
+| -------- | ------------------- | ---------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | Casing rules, such as "tr"; none or an invalid one gives locale-free casing. |
 
 Example:
 
@@ -362,9 +362,9 @@ humanizeConstant(value: string | null | undefined, options: HumanizeConstantOpti
 
 Its options, `HumanizeConstantOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                  |
+| -------- | ------------------- | ---------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | Casing rules, such as "tr"; none or an invalid one gives locale-free casing. |
 
 Example:
 
@@ -415,9 +415,9 @@ maskString(value: string | null | undefined, visibleCharacters = 4, options: Mas
 
 Its options, `MaskStringOptions`:
 
-| Option          | Type                        |
-| --------------- | --------------------------- |
-| `maskCharacter` | `string \| null` (optional) |
+| Option          | Type                        | Description                                                                       |
+| --------------- | --------------------------- | --------------------------------------------------------------------------------- |
+| `maskCharacter` | `string \| null` (optional) | Repeated once per hidden character. Defaults to "•"; `null` reads as the default. |
 
 Examples:
 
@@ -547,9 +547,9 @@ truncateString(value: string | null | undefined, maxLength: number, options: Tru
 
 Its options, `TruncateStringOptions`:
 
-| Option     | Type                        |
-| ---------- | --------------------------- |
-| `ellipsis` | `string \| null` (optional) |
+| Option     | Type                        | Description                                                                      |
+| ---------- | --------------------------- | -------------------------------------------------------------------------------- |
+| `ellipsis` | `string \| null` (optional) | Counts toward `maxLength`. Defaults to "…"; `null` is the default, "" adds none. |
 
 Examples:
 
@@ -562,8 +562,11 @@ truncateString("This is a long string", 12, { ellipsis: "..." }); // "This is a.
 
 ### `PluralForms`
 
-```ts
-type PluralForms = { other: string } & Partial<
-  Record<Exclude<Intl.LDMLPluralRule, "other">, string>
->;
-```
+| Property | Type                | Description                                                                      |
+| -------- | ------------------- | -------------------------------------------------------------------------------- |
+| `zero`   | `string` (optional) | The form for the locale's "zero" category, such as 0 in Arabic or Welsh.         |
+| `one`    | `string` (optional) | The form for the locale's "one" category: 1 in English, 1, 21 and 31 in Russian. |
+| `two`    | `string` (optional) | The form for the locale's "two" category, such as 2 in Arabic or Welsh.          |
+| `few`    | `string` (optional) | The form for the locale's "few" category, such as 2–4 in Polish.                 |
+| `many`   | `string` (optional) | The form for the locale's "many" category, such as 5–21 in Polish.               |
+| `other`  | `string`            | The form for every count no other category covers; a `#` in it marks the number. |

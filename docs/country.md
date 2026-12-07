@@ -60,9 +60,9 @@ getCountryByName(name: string | null | undefined, options: GetCountryByNameOptio
 
 Its options, `GetCountryByNameOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                    |
+| -------- | ------------------- | ------------------------------------------------------------------------------ |
+| `locale` | `string` (optional) | Also matches names in this language, such as "de"; English names always match. |
 
 Example:
 
@@ -82,9 +82,9 @@ getCountryDisplayName(code: string | null | undefined, options: GetCountryDispla
 
 Its options, `GetCountryDisplayNameOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                 |
+| -------- | ------------------- | --------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | Defaults to the runtime's; English if invalid or without Intl.DisplayNames. |
 
 Example:
 
@@ -104,9 +104,9 @@ searchCountriesByName(query: string | null | undefined, options: SearchCountries
 
 Its options, `SearchCountriesByNameOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                    |
+| -------- | ------------------- | ------------------------------------------------------------------------------ |
+| `locale` | `string` (optional) | Also matches names in this language, such as "de"; English names always match. |
 
 Example:
 
@@ -132,12 +132,12 @@ const COUNTRIES_LIST: readonly [{ readonly name: "Afghanistan"; readonly flag: "
 
 One entry of `COUNTRIES_LIST`, for phone inputs, country pickers and address forms. Which country a form preselects, and country-to-currency or time-zone maps, are app config.
 
-| Property   | Type     |
-| ---------- | -------- |
-| `name`     | `string` |
-| `flag`     | `string` |
-| `code`     | `string` |
-| `dialCode` | `string` |
+| Property   | Type     | Description                                                                     |
+| ---------- | -------- | ------------------------------------------------------------------------------- |
+| `name`     | `string` | The English name; `getCountryDisplayName` gives it in other languages.          |
+| `flag`     | `string` | The flag emoji, a pair of regional indicator symbols.                           |
+| `code`     | `string` | ISO 3166-1 alpha-2, uppercase, such as "NG"; Kosovo has the user-assigned "XK". |
+| `dialCode` | `string` | "+" then digits, such as "+234"; NANP territories add the area code ("+1684").  |
 
 ### `CountryCode`
 

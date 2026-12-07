@@ -7,19 +7,30 @@ import type { ValidationMessage } from "./validation-message.js";
 import type { ValidationResult } from "./validation-result.js";
 
 export interface ValidatePasswordMessages {
+  /** Returned when the password is shorter than `minLength`; receives `{ minLength }`. */
   tooShort: ValidationMessage<{ minLength: number }>;
+  /** Returned when `requireUppercase` is on and the password has no uppercase letter. */
   missingUppercase: string;
+  /** Returned when `requireLowercase` is on and the password has no lowercase letter. */
   missingLowercase: string;
+  /** Returned when `requireNumbers` is on and the password has no number. */
   missingNumber: string;
+  /** Returned when `requireSpecialChars` is on and only letters and numbers are used. */
   missingSpecialCharacter: string;
 }
 
 export interface ValidatePasswordOptions {
+  /** In user-perceived characters; defaults to `8`, and `NaN` fails every password. */
   minLength?: number;
+  /** Requires an uppercase letter in any script (`A`, `É`); defaults to `true`. */
   requireUppercase?: boolean;
+  /** Requires a lowercase letter in any script (`a`, `é`); defaults to `true`. */
   requireLowercase?: boolean;
+  /** Requires a number in any script (`3`, `٣`); defaults to `true`. */
   requireNumbers?: boolean;
+  /** Requires any non-letter, non-number (`-`, space, `£`); defaults to `false`. */
   requireSpecialChars?: boolean;
+  /** Replaces any of `DEFAULT_PASSWORD_MESSAGES`; the rest keep the English copy. */
   messages?: Partial<ValidatePasswordMessages>;
 }
 

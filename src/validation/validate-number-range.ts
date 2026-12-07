@@ -12,15 +12,24 @@ import type { ValidationResult } from "./validation-result.js";
 type NumberRangeDetails = { fieldName: string; min: number; max: number };
 
 export interface ValidateNumberRangeMessages {
+  /** Returned unless the value is a finite number; receives `{ fieldName, min, max }`. */
   notNumber: ValidationMessage<NumberRangeDetails>;
+  /** Returned when the value is below `min`; receives `{ fieldName, min, max }`, an unset
+   *  bound as `-Infinity` or `Infinity`. */
   tooSmall: ValidationMessage<NumberRangeDetails>;
+  /** Returned when the value is above `max`; receives `{ fieldName, min, max }`, an unset
+   *  bound as `-Infinity` or `Infinity`. */
   tooLarge: ValidationMessage<NumberRangeDetails>;
 }
 
 export interface ValidateNumberRangeOptions {
+  /** Inclusive; unset means no lower bound, and `NaN` fails every value. */
   min?: number;
+  /** Inclusive; unset means no upper bound, and `NaN` fails every value. */
   max?: number;
+  /** Names the field in messages; message functions get `""` when unset or blank. */
   fieldName?: string;
+  /** Replaces any of `DEFAULT_NUMBER_RANGE_MESSAGES`; the rest keep the English copy. */
   messages?: Partial<ValidateNumberRangeMessages>;
 }
 

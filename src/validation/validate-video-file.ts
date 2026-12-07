@@ -23,9 +23,13 @@ export interface ValidateVideoFileMessages
     ValidateFileSizeMessages {}
 
 export interface ValidateVideoFileOptions {
+  /** Matched exactly against `file.type`; defaults to `DEFAULT_VIDEO_TYPES`. */
   allowedTypes?: readonly string[];
+  /** In bytes, inclusive; unset skips the check, `NaN` or negative fails every file. */
   maxSizeBytes?: number;
+  /** Names MIME types in messages; extends or overrides `DEFAULT_FILE_TYPE_LABELS`. */
   typeLabels?: Readonly<Record<string, string>>;
+  /** Replaces any of `DEFAULT_VIDEO_FILE_MESSAGES`; the rest keep the English copy. */
   messages?: Partial<ValidateVideoFileMessages>;
 }
 

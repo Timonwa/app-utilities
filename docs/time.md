@@ -39,11 +39,11 @@ convertTimeTo24Hour(time: ConvertTimeTo24HourOptions): { hours: number; minutes:
 
 Its options, `ConvertTimeTo24HourOptions`:
 
-| Option    | Type                           |
-| --------- | ------------------------------ |
-| `hours`   | `number`                       |
-| `minutes` | `number`                       |
-| `period`  | `"AM" \| "PM" \| "am" \| "pm"` |
+| Option    | Type                           | Description                                               |
+| --------- | ------------------------------ | --------------------------------------------------------- |
+| `hours`   | `number`                       | A whole number from 1 to 12; anything else gives `null`.  |
+| `minutes` | `number`                       | A whole number from 0 to 59; anything else gives `null`.  |
+| `period`  | `"AM" \| "PM" \| "am" \| "pm"` | Read in any case. 12 AM becomes hour 0 and 12 PM hour 12. |
 
 Example:
 
@@ -89,9 +89,9 @@ formatDateToTime(date: Date | null | undefined, options?: FormatDateToTimeOption
 
 Its options, `FormatDateToTimeOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                       |
+| ---------- | ------------------- | --------------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's; unknown gives "". |
 
 Example:
 
@@ -123,10 +123,10 @@ formatMillisToDuration(ms: number | null | undefined, options?: FormatMillisToDu
 
 Its options, `FormatMillisToDurationOptions`:
 
-| Option   | Type                       |
-| -------- | -------------------------- |
-| `locale` | `string` (optional)        |
-| `style`  | `DurationStyle` (optional) |
+| Option   | Type                       | Description                                                                   |
+| -------- | -------------------------- | ----------------------------------------------------------------------------- |
+| `locale` | `string` (optional)        | Defaults to "en"; an invalid one falls back to the runtime's.                 |
+| `style`  | `DurationStyle` (optional) | Defaults to "long"; "short" and "narrow" abbreviate the units ("1 hr", "1h"). |
 
 Example:
 
@@ -144,10 +144,10 @@ formatMillisToShortDuration(ms: number | null | undefined, options?: FormatMilli
 
 Its options, `FormatMillisToShortDurationOptions`:
 
-| Option   | Type                       |
-| -------- | -------------------------- |
-| `locale` | `string` (optional)        |
-| `style`  | `DurationStyle` (optional) |
+| Option   | Type                       | Description                                                          |
+| -------- | -------------------------- | -------------------------------------------------------------------- |
+| `locale` | `string` (optional)        | Defaults to "en"; an invalid one falls back to the runtime's.        |
+| `style`  | `DurationStyle` (optional) | Defaults to "narrow" ("2h 30m"); "long" gives "2 hours, 30 minutes". |
 
 Example:
 
@@ -179,11 +179,11 @@ formatTimeComponentsTo12Hour(time: FormatTimeComponentsTo12HourOptions): string
 
 Its options, `FormatTimeComponentsTo12HourOptions`:
 
-| Option    | Type                |
-| --------- | ------------------- |
-| `hours`   | `number`            |
-| `minutes` | `number`            |
-| `locale`  | `string` (optional) |
+| Option    | Type                | Description                                                         |
+| --------- | ------------------- | ------------------------------------------------------------------- |
+| `hours`   | `number`            | 24-hour clock, a whole number from 0 to 23; anything else gives "". |
+| `minutes` | `number`            | A whole number from 0 to 59; anything else gives "".                |
+| `locale`  | `string` (optional) | Defaults to "en-US"; an invalid one falls back to the runtime's.    |
 
 Example:
 
@@ -201,9 +201,9 @@ formatTimeTo12Hour(time: string | null | undefined, options?: FormatTimeTo12Hour
 
 Its options, `FormatTimeTo12HourOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                      |
+| -------- | ------------------- | ---------------------------------------------------------------- |
+| `locale` | `string` (optional) | Defaults to "en-US"; an invalid one falls back to the runtime's. |
 
 Example:
 
@@ -249,10 +249,10 @@ isTimeInRange(time: string | null | undefined, range: IsTimeInRangeOptions): boo
 
 Its options, `IsTimeInRangeOptions`:
 
-| Option  | Type                          |
-| ------- | ----------------------------- |
-| `start` | `string \| null \| undefined` |
-| `end`   | `string \| null \| undefined` |
+| Option  | Type                          | Description                                                                       |
+| ------- | ----------------------------- | --------------------------------------------------------------------------------- |
+| `start` | `string \| null \| undefined` | HH:MM or HH:MM:SS, inclusive. Later than `end`, the range crosses midnight.       |
+| `end`   | `string \| null \| undefined` | HH:MM or HH:MM:SS, inclusive. An invalid or `null` bound makes the check `false`. |
 
 Example:
 

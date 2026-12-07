@@ -2,6 +2,7 @@ import { splitWords, toLowerCaseForLocale } from "./_shared.js";
 import { capitalizeString } from "./capitalize-string.js";
 
 export interface ConvertStringToTitleCaseOptions {
+  /** Casing rules, such as "tr"; none or an invalid one gives locale-free casing. */
   locale?: string;
 }
 

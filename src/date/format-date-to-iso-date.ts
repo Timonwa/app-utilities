@@ -1,6 +1,12 @@
-import { getZonedDateParts, padNumber, toLocalIsoDate } from "./_shared.js";
+import {
+  getZonedDateParts,
+  isTimeZoneGiven,
+  padNumber,
+  toLocalIsoDate,
+} from "./_shared.js";
 
 export interface FormatDateToIsoDateOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. */
   timeZone?: string;
 }
 
@@ -17,7 +23,7 @@ export function formatDateToIsoDate(
   date: Date | null | undefined,
   options?: FormatDateToIsoDateOptions,
 ): string {
-  if (options?.timeZone === undefined) return toLocalIsoDate(date);
+  if (!isTimeZoneGiven(options?.timeZone)) return toLocalIsoDate(date);
   const parts = getZonedDateParts(date ?? new Date(Number.NaN), options.timeZone);
   if (!parts) return "";
   return `${padNumber(parts.year, 4)}-${padNumber(parts.month)}-${padNumber(parts.day)}`;

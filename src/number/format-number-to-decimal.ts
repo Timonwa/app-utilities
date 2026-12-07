@@ -2,6 +2,7 @@ import { clampFractionDigits, createNumberFormat } from "./_shared.js";
 import { isNumber } from "./is-number.js";
 
 export interface FormatNumberToDecimalOptions {
+  /** Defaults to "en-US"; an invalid one falls back to the runtime's. */
   locale?: string;
 }
 

@@ -4,6 +4,7 @@ import { buildDecimalStringFromMinorUnits, formatDecimalString } from "./_shared
 import { getCurrencyFractionDigits } from "./get-currency-fraction-digits.js";
 
 export interface FormatCurrencyFromMinorUnitOptions {
+  /** Defaults to the runtime's; an invalid one falls back to it. */
   locale?: string;
 }
 

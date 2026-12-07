@@ -5,12 +5,16 @@ import type { ValidationResult } from "./validation-result.js";
 type UrlDetails = { protocols: readonly string[] };
 
 export interface ValidateUrlMessages {
+  /** Returned when it isn't an absolute URL; receives normalized `{ protocols }`. */
   invalidFormat: ValidationMessage<UrlDetails>;
+  /** Returned when the protocol isn't allowed; receives normalized `{ protocols }`. */
   disallowedProtocol: ValidationMessage<UrlDetails>;
 }
 
 export interface ValidateUrlOptions {
+  /** Case-insensitive, colon optional; defaults to `http:` and `https:`. */
   protocols?: readonly string[];
+  /** Replaces any of `DEFAULT_URL_MESSAGES`; the rest keep the English copy. */
   messages?: Partial<ValidateUrlMessages>;
 }
 

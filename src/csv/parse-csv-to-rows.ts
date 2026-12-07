@@ -1,6 +1,7 @@
 import { requireValidCsvDelimiter } from "./_shared.js";
 
 export interface ParseCsvToRowsOptions {
+  /** One character, not a quote or line break, else a TypeError. Defaults to ",". */
   delimiter?: string;
 }
 

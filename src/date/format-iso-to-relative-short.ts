@@ -2,6 +2,7 @@ import { readIsoString } from "./_shared.js";
 import { formatDateToRelativeShort } from "./format-date-to-relative-short.js";
 
 export interface FormatIsoToRelativeShortOptions {
+  /** A BCP 47 tag such as "fr". Defaults to "en"; an invalid one gives the runtime's. */
   locale?: string;
 }
 

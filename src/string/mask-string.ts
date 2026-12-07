@@ -1,6 +1,7 @@
 import { iterateStringGraphemes } from "./_shared.js";
 
 export interface MaskStringOptions {
+  /** Repeated once per hidden character. Defaults to "•"; `null` reads as the default. */
   maskCharacter?: string | null;
 }
 

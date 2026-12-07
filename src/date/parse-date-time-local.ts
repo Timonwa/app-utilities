@@ -6,7 +6,9 @@ import {
 } from "./_shared.js";
 
 export interface ParseDateTimeLocalOptions {
+  /** An IANA zone such as "Africa/Lagos"; the value is wall-clock time there. */
   timeZone: string;
+  /** Picks the instant for a time DST repeats; the default "reject" returns `null`. */
   ambiguous?: "earlier" | "later" | "reject";
 }
 

@@ -1,6 +1,7 @@
 import { addCalendarMonths } from "./_shared.js";
 
 export interface AddMonthsToMillisOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. */
   timeZone?: string;
 }
 

@@ -16,13 +16,19 @@ type FileTypeDetails = {
 };
 
 export interface ValidateFileTypeMessages {
+  /** Returned when no file is given. */
   required: string;
+  /** Returned when the type isn't allowed; receives `{ fileType, fileTypeLabel,
+   *  allowedTypes, allowedTypeLabels }`, the labels deduplicated. */
   invalidType: ValidationMessage<FileTypeDetails>;
 }
 
 export interface ValidateFileTypeOptions {
+  /** Matched exactly against `file.type`; `null` or `[]` accepts nothing. */
   allowedTypes: readonly string[];
+  /** Names MIME types in messages; extends or overrides `DEFAULT_FILE_TYPE_LABELS`. */
   typeLabels?: Readonly<Record<string, string>>;
+  /** Replaces any of `DEFAULT_FILE_TYPE_MESSAGES`; the rest keep the English copy. */
   messages?: Partial<ValidateFileTypeMessages>;
 }
 

@@ -1,7 +1,9 @@
 import { readNumberRangeBounds } from "./_shared.js";
 
 export interface ClampNumberOptions {
+  /** Inclusive; `null` or unset leaves this side open. Swapped with a smaller `max`. */
   min?: number | null;
+  /** Inclusive; `null` or unset leaves this side open. Swapped with a larger `min`. */
   max?: number | null;
 }
 

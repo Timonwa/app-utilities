@@ -100,10 +100,10 @@ getArrayItemsByKeyValue<T extends object, K extends keyof T>(array: readonly T[]
 
 Its options, `GetArrayItemsByKeyValueOptions`:
 
-| Option  | Type   |
-| ------- | ------ |
-| `key`   | `K`    |
-| `value` | `T[K]` |
+| Option  | Type   | Description                                                                      |
+| ------- | ------ | -------------------------------------------------------------------------------- |
+| `key`   | `K`    | Only an item's own key counts, so "constructor" never matches via the prototype. |
+| `value` | `T[K]` | Compared with ===, so objects match by reference; a missing key is undefined.    |
 
 Example:
 
@@ -126,9 +126,9 @@ getArrayItemsBySearchTerm<T extends object>(array: readonly T[] | null | undefin
 
 Its options, `GetArrayItemsBySearchTermOptions`:
 
-| Option   | Type                   |
-| -------- | ---------------------- |
-| `fields` | `readonly (keyof T)[]` |
+| Option   | Type                   | Description                                                                      |
+| -------- | ---------------------- | -------------------------------------------------------------------------------- |
+| `fields` | `readonly (keyof T)[]` | Keys searched on each item; only own string, number and bigint values can match. |
 
 Example:
 
@@ -150,10 +150,10 @@ getArraySortedByKey<T extends object>(array: readonly T[] | null | undefined, ke
 
 Its options, `GetArraySortedByKeyOptions`:
 
-| Option   | Type                         |
-| -------- | ---------------------------- |
-| `order`  | `"asc" \| "desc"` (optional) |
-| `locale` | `string` (optional)          |
+| Option   | Type                         | Description                                                                  |
+| -------- | ---------------------------- | ---------------------------------------------------------------------------- |
+| `order`  | `"asc" \| "desc"` (optional) | Defaults to "asc". Items with no sortable value go last in either order.     |
+| `locale` | `string` (optional)          | Collation for text, such as "sv"; none or an invalid one uses the runtime's. |
 
 Example:
 

@@ -1,6 +1,7 @@
 import { roundHalfAwayFromZero } from "./_shared.js";
 
 export interface CalculateNumberPercentageOptions {
+  /** Decimal places. Defaults to 2; a non-finite count gives `NaN`. */
   decimals?: number;
 }
 

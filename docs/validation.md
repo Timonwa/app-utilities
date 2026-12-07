@@ -42,11 +42,11 @@ validateDocumentFile(file: File | null | undefined, options: ValidateDocumentFil
 
 Its options, `ValidateDocumentFileOptions`:
 
-| Option         | Type                                           |
-| -------------- | ---------------------------------------------- |
-| `allowedTypes` | `readonly string[]` (optional)                 |
-| `typeLabels`   | `Readonly<Record<string, string>>` (optional)  |
-| `messages`     | `Partial<ValidateFileTypeMessages>` (optional) |
+| Option         | Type                                           | Description                                                                    |
+| -------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `allowedTypes` | `readonly string[]` (optional)                 | Matched exactly against `file.type`; defaults to `DEFAULT_DOCUMENT_TYPES`.     |
+| `typeLabels`   | `Readonly<Record<string, string>>` (optional)  | Names MIME types in messages; extends or overrides `DEFAULT_FILE_TYPE_LABELS`. |
+| `messages`     | `Partial<ValidateFileTypeMessages>` (optional) | Replaces any of `DEFAULT_FILE_TYPE_MESSAGES`; the rest keep the English copy.  |
 
 Example:
 
@@ -64,9 +64,9 @@ validateEmail(email: string | null | undefined, options: ValidateEmailOptions = 
 
 Its options, `ValidateEmailOptions`:
 
-| Option     | Type                                        |
-| ---------- | ------------------------------------------- |
-| `messages` | `Partial<ValidateEmailMessages>` (optional) |
+| Option     | Type                                        | Description                                                               |
+| ---------- | ------------------------------------------- | ------------------------------------------------------------------------- |
+| `messages` | `Partial<ValidateEmailMessages>` (optional) | Replaces any of `DEFAULT_EMAIL_MESSAGES`; the rest keep the English copy. |
 
 Example:
 
@@ -98,10 +98,10 @@ validateFileSize(file: File | null | undefined, options: ValidateFileSizeOptions
 
 Its options, `ValidateFileSizeOptions`:
 
-| Option         | Type                                           |
-| -------------- | ---------------------------------------------- |
-| `maxSizeBytes` | `number`                                       |
-| `messages`     | `Partial<ValidateFileSizeMessages>` (optional) |
+| Option         | Type                                           | Description                                                                   |
+| -------------- | ---------------------------------------------- | ----------------------------------------------------------------------------- |
+| `maxSizeBytes` | `number`                                       | In bytes, inclusive; unset, `NaN` or negative fails every file.               |
+| `messages`     | `Partial<ValidateFileSizeMessages>` (optional) | Replaces any of `DEFAULT_FILE_SIZE_MESSAGES`; the rest keep the English copy. |
 
 Example:
 
@@ -119,11 +119,11 @@ validateFileType(file: File | null | undefined, options: ValidateFileTypeOptions
 
 Its options, `ValidateFileTypeOptions`:
 
-| Option         | Type                                           |
-| -------------- | ---------------------------------------------- |
-| `allowedTypes` | `readonly string[]`                            |
-| `typeLabels`   | `Readonly<Record<string, string>>` (optional)  |
-| `messages`     | `Partial<ValidateFileTypeMessages>` (optional) |
+| Option         | Type                                           | Description                                                                    |
+| -------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `allowedTypes` | `readonly string[]`                            | Matched exactly against `file.type`; `null` or `[]` accepts nothing.           |
+| `typeLabels`   | `Readonly<Record<string, string>>` (optional)  | Names MIME types in messages; extends or overrides `DEFAULT_FILE_TYPE_LABELS`. |
+| `messages`     | `Partial<ValidateFileTypeMessages>` (optional) | Replaces any of `DEFAULT_FILE_TYPE_MESSAGES`; the rest keep the English copy.  |
 
 Example:
 
@@ -141,11 +141,11 @@ validateImageFile(file: File | null | undefined, options: ValidateImageFileOptio
 
 Its options, `ValidateImageFileOptions`:
 
-| Option         | Type                                           |
-| -------------- | ---------------------------------------------- |
-| `allowedTypes` | `readonly string[]` (optional)                 |
-| `typeLabels`   | `Readonly<Record<string, string>>` (optional)  |
-| `messages`     | `Partial<ValidateFileTypeMessages>` (optional) |
+| Option         | Type                                           | Description                                                                    |
+| -------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `allowedTypes` | `readonly string[]` (optional)                 | Matched exactly against `file.type`; defaults to `DEFAULT_IMAGE_TYPES`.        |
+| `typeLabels`   | `Readonly<Record<string, string>>` (optional)  | Names MIME types in messages; extends or overrides `DEFAULT_FILE_TYPE_LABELS`. |
+| `messages`     | `Partial<ValidateFileTypeMessages>` (optional) | Replaces any of `DEFAULT_FILE_TYPE_MESSAGES`; the rest keep the English copy.  |
 
 Example:
 
@@ -163,12 +163,12 @@ validateNumberRange(value: number | null | undefined, options: ValidateNumberRan
 
 Its options, `ValidateNumberRangeOptions`:
 
-| Option      | Type                                              |
-| ----------- | ------------------------------------------------- |
-| `min`       | `number` (optional)                               |
-| `max`       | `number` (optional)                               |
-| `fieldName` | `string` (optional)                               |
-| `messages`  | `Partial<ValidateNumberRangeMessages>` (optional) |
+| Option      | Type                                              | Description                                                                      |
+| ----------- | ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `min`       | `number` (optional)                               | Inclusive; unset means no lower bound, and `NaN` fails every value.              |
+| `max`       | `number` (optional)                               | Inclusive; unset means no upper bound, and `NaN` fails every value.              |
+| `fieldName` | `string` (optional)                               | Names the field in messages; message functions get `""` when unset or blank.     |
+| `messages`  | `Partial<ValidateNumberRangeMessages>` (optional) | Replaces any of `DEFAULT_NUMBER_RANGE_MESSAGES`; the rest keep the English copy. |
 
 Example:
 
@@ -186,14 +186,14 @@ validatePassword(password: string | null | undefined, options: ValidatePasswordO
 
 Its options, `ValidatePasswordOptions`:
 
-| Option                | Type                                           |
-| --------------------- | ---------------------------------------------- |
-| `minLength`           | `number` (optional)                            |
-| `requireUppercase`    | `boolean` (optional)                           |
-| `requireLowercase`    | `boolean` (optional)                           |
-| `requireNumbers`      | `boolean` (optional)                           |
-| `requireSpecialChars` | `boolean` (optional)                           |
-| `messages`            | `Partial<ValidatePasswordMessages>` (optional) |
+| Option                | Type                                           | Description                                                                    |
+| --------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `minLength`           | `number` (optional)                            | In user-perceived characters; defaults to `8`, and `NaN` fails every password. |
+| `requireUppercase`    | `boolean` (optional)                           | Requires an uppercase letter in any script (`A`, `É`); defaults to `true`.     |
+| `requireLowercase`    | `boolean` (optional)                           | Requires a lowercase letter in any script (`a`, `é`); defaults to `true`.      |
+| `requireNumbers`      | `boolean` (optional)                           | Requires a number in any script (`3`, `٣`); defaults to `true`.                |
+| `requireSpecialChars` | `boolean` (optional)                           | Requires any non-letter, non-number (`-`, space, `£`); defaults to `false`.    |
+| `messages`            | `Partial<ValidatePasswordMessages>` (optional) | Replaces any of `DEFAULT_PASSWORD_MESSAGES`; the rest keep the English copy.   |
 
 Example:
 
@@ -211,10 +211,10 @@ validatePdfFile(file: File | null | undefined, options: ValidatePdfFileOptions =
 
 Its options, `ValidatePdfFileOptions`:
 
-| Option       | Type                                           |
-| ------------ | ---------------------------------------------- |
-| `typeLabels` | `Readonly<Record<string, string>>` (optional)  |
-| `messages`   | `Partial<ValidateFileTypeMessages>` (optional) |
+| Option       | Type                                           | Description                                                                    |
+| ------------ | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `typeLabels` | `Readonly<Record<string, string>>` (optional)  | Names MIME types in messages; extends or overrides `DEFAULT_FILE_TYPE_LABELS`. |
+| `messages`   | `Partial<ValidateFileTypeMessages>` (optional) | Replaces any of `DEFAULT_FILE_TYPE_MESSAGES`; the rest keep the English copy.  |
 
 Example:
 
@@ -232,10 +232,10 @@ validateRequired(value: unknown, options: ValidateRequiredOptions = {}): Validat
 
 Its options, `ValidateRequiredOptions`:
 
-| Option      | Type                                           |
-| ----------- | ---------------------------------------------- |
-| `fieldName` | `string` (optional)                            |
-| `messages`  | `Partial<ValidateRequiredMessages>` (optional) |
+| Option      | Type                                           | Description                                                                  |
+| ----------- | ---------------------------------------------- | ---------------------------------------------------------------------------- |
+| `fieldName` | `string` (optional)                            | Names the field in messages; message functions get `""` when unset or blank. |
+| `messages`  | `Partial<ValidateRequiredMessages>` (optional) | Replaces any of `DEFAULT_REQUIRED_MESSAGES`; the rest keep the English copy. |
 
 Example:
 
@@ -253,12 +253,12 @@ validateStringLength(value: string | null | undefined, options: ValidateStringLe
 
 Its options, `ValidateStringLengthOptions`:
 
-| Option      | Type                                               |
-| ----------- | -------------------------------------------------- |
-| `minLength` | `number` (optional)                                |
-| `maxLength` | `number` (optional)                                |
-| `fieldName` | `string` (optional)                                |
-| `messages`  | `Partial<ValidateStringLengthMessages>` (optional) |
+| Option      | Type                                               | Description                                                                       |
+| ----------- | -------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `minLength` | `number` (optional)                                | Inclusive, user-perceived characters; defaults to `0`, `NaN` fails every value.   |
+| `maxLength` | `number` (optional)                                | Inclusive, user-perceived characters; unset is no limit, `NaN` fails every value. |
+| `fieldName` | `string` (optional)                                | Names the field in messages; message functions get `""` when unset or blank.      |
+| `messages`  | `Partial<ValidateStringLengthMessages>` (optional) | Replaces any of `DEFAULT_STRING_LENGTH_MESSAGES`; the rest keep the English copy. |
 
 Example:
 
@@ -276,10 +276,10 @@ validateUrl(url: string | null | undefined, options: ValidateUrlOptions = {}): V
 
 Its options, `ValidateUrlOptions`:
 
-| Option      | Type                                      |
-| ----------- | ----------------------------------------- |
-| `protocols` | `readonly string[]` (optional)            |
-| `messages`  | `Partial<ValidateUrlMessages>` (optional) |
+| Option      | Type                                      | Description                                                             |
+| ----------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| `protocols` | `readonly string[]` (optional)            | Case-insensitive, colon optional; defaults to `http:` and `https:`.     |
+| `messages`  | `Partial<ValidateUrlMessages>` (optional) | Replaces any of `DEFAULT_URL_MESSAGES`; the rest keep the English copy. |
 
 Example:
 
@@ -297,12 +297,12 @@ validateVideoFile(file: File | null | undefined, options: ValidateVideoFileOptio
 
 Its options, `ValidateVideoFileOptions`:
 
-| Option         | Type                                            |
-| -------------- | ----------------------------------------------- |
-| `allowedTypes` | `readonly string[]` (optional)                  |
-| `maxSizeBytes` | `number` (optional)                             |
-| `typeLabels`   | `Readonly<Record<string, string>>` (optional)   |
-| `messages`     | `Partial<ValidateVideoFileMessages>` (optional) |
+| Option         | Type                                            | Description                                                                     |
+| -------------- | ----------------------------------------------- | ------------------------------------------------------------------------------- |
+| `allowedTypes` | `readonly string[]` (optional)                  | Matched exactly against `file.type`; defaults to `DEFAULT_VIDEO_TYPES`.         |
+| `maxSizeBytes` | `number` (optional)                             | In bytes, inclusive; unset skips the check, `NaN` or negative fails every file. |
+| `typeLabels`   | `Readonly<Record<string, string>>` (optional)   | Names MIME types in messages; extends or overrides `DEFAULT_FILE_TYPE_LABELS`.  |
+| `messages`     | `Partial<ValidateVideoFileMessages>` (optional) | Replaces any of `DEFAULT_VIDEO_FILE_MESSAGES`; the rest keep the English copy.  |
 
 Example:
 
@@ -436,69 +436,69 @@ const DEFAULT_VIDEO_TYPES: readonly [
 
 ### `ValidateEmailMessages`
 
-| Property        | Type     |
-| --------------- | -------- |
-| `required`      | `string` |
-| `invalidFormat` | `string` |
+| Property        | Type     | Description                                                                     |
+| --------------- | -------- | ------------------------------------------------------------------------------- |
+| `required`      | `string` | Returned when the value is missing, empty or whitespace only.                   |
+| `invalidFormat` | `string` | Returned when the value isn't like `name@domain.tld` or is over 254 characters. |
 
 ### `ValidateFileSizeMessages`
 
-| Property   | Type                                                             |
-| ---------- | ---------------------------------------------------------------- |
-| `tooLarge` | `ValidationMessage<{ sizeBytes: number; maxSizeBytes: number }>` |
+| Property   | Type                                                             | Description                                                                                                                                     |
+| ---------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tooLarge` | `ValidationMessage<{ sizeBytes: number; maxSizeBytes: number }>` | Returned when the file is over `maxSizeBytes` or the limit is invalid; receives `{ sizeBytes, maxSizeBytes }`, `maxSizeBytes` `NaN` when unset. |
 
 ### `ValidateFileTypeMessages`
 
-| Property      | Type                                 |
-| ------------- | ------------------------------------ |
-| `required`    | `string`                             |
-| `invalidType` | `ValidationMessage<FileTypeDetails>` |
+| Property      | Type                                 | Description                                                                                                                             |
+| ------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `required`    | `string`                             | Returned when no file is given.                                                                                                         |
+| `invalidType` | `ValidationMessage<FileTypeDetails>` | Returned when the type isn't allowed; receives `{ fileType, fileTypeLabel, allowedTypes, allowedTypeLabels }`, the labels deduplicated. |
 
 ### `ValidateNumberRangeMessages`
 
-| Property    | Type                                    |
-| ----------- | --------------------------------------- |
-| `notNumber` | `ValidationMessage<NumberRangeDetails>` |
-| `tooSmall`  | `ValidationMessage<NumberRangeDetails>` |
-| `tooLarge`  | `ValidationMessage<NumberRangeDetails>` |
+| Property    | Type                                    | Description                                                                                                              |
+| ----------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `notNumber` | `ValidationMessage<NumberRangeDetails>` | Returned unless the value is a finite number; receives `{ fieldName, min, max }`.                                        |
+| `tooSmall`  | `ValidationMessage<NumberRangeDetails>` | Returned when the value is below `min`; receives `{ fieldName, min, max }`, an unset bound as `-Infinity` or `Infinity`. |
+| `tooLarge`  | `ValidationMessage<NumberRangeDetails>` | Returned when the value is above `max`; receives `{ fieldName, min, max }`, an unset bound as `-Infinity` or `Infinity`. |
 
 ### `ValidatePasswordMessages`
 
-| Property                  | Type                                       |
-| ------------------------- | ------------------------------------------ |
-| `tooShort`                | `ValidationMessage<{ minLength: number }>` |
-| `missingUppercase`        | `string`                                   |
-| `missingLowercase`        | `string`                                   |
-| `missingNumber`           | `string`                                   |
-| `missingSpecialCharacter` | `string`                                   |
+| Property                  | Type                                       | Description                                                                       |
+| ------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------- |
+| `tooShort`                | `ValidationMessage<{ minLength: number }>` | Returned when the password is shorter than `minLength`; receives `{ minLength }`. |
+| `missingUppercase`        | `string`                                   | Returned when `requireUppercase` is on and the password has no uppercase letter.  |
+| `missingLowercase`        | `string`                                   | Returned when `requireLowercase` is on and the password has no lowercase letter.  |
+| `missingNumber`           | `string`                                   | Returned when `requireNumbers` is on and the password has no number.              |
+| `missingSpecialCharacter` | `string`                                   | Returned when `requireSpecialChars` is on and only letters and numbers are used.  |
 
 ### `ValidateRequiredMessages`
 
-| Property   | Type                                       |
-| ---------- | ------------------------------------------ |
-| `required` | `ValidationMessage<{ fieldName: string }>` |
+| Property   | Type                                       | Description                                                                     |
+| ---------- | ------------------------------------------ | ------------------------------------------------------------------------------- |
+| `required` | `ValidationMessage<{ fieldName: string }>` | Returned for `null`, `undefined`, blank text or `[]`; receives `{ fieldName }`. |
 
 ### `ValidateStringLengthMessages`
 
-| Property   | Type                                     |
-| ---------- | ---------------------------------------- |
-| `tooShort` | `ValidationMessage<StringLengthDetails>` |
-| `tooLong`  | `ValidationMessage<StringLengthDetails>` |
+| Property   | Type                                     | Description                                                                                                                             |
+| ---------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `tooShort` | `ValidationMessage<StringLengthDetails>` | Returned when the text is shorter than `minLength`; receives `{ fieldName, minLength, maxLength }`, an unset `maxLength` as `Infinity`. |
+| `tooLong`  | `ValidationMessage<StringLengthDetails>` | Returned when the text is longer than `maxLength`; receives `{ fieldName, minLength, maxLength }`, an unset `maxLength` as `Infinity`.  |
 
 ### `ValidateUrlMessages`
 
-| Property             | Type                            |
-| -------------------- | ------------------------------- |
-| `invalidFormat`      | `ValidationMessage<UrlDetails>` |
-| `disallowedProtocol` | `ValidationMessage<UrlDetails>` |
+| Property             | Type                            | Description                                                                    |
+| -------------------- | ------------------------------- | ------------------------------------------------------------------------------ |
+| `invalidFormat`      | `ValidationMessage<UrlDetails>` | Returned when it isn't an absolute URL; receives normalized `{ protocols }`.   |
+| `disallowedProtocol` | `ValidationMessage<UrlDetails>` | Returned when the protocol isn't allowed; receives normalized `{ protocols }`. |
 
 ### `ValidateVideoFileMessages`
 
-| Property      | Type                                                             |
-| ------------- | ---------------------------------------------------------------- |
-| `required`    | `string`                                                         |
-| `invalidType` | `ValidationMessage<FileTypeDetails>`                             |
-| `tooLarge`    | `ValidationMessage<{ sizeBytes: number; maxSizeBytes: number }>` |
+| Property      | Type                                                             | Description                                                                                                                                     |
+| ------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `required`    | `string`                                                         | Returned when no file is given.                                                                                                                 |
+| `invalidType` | `ValidationMessage<FileTypeDetails>`                             | Returned when the type isn't allowed; receives `{ fileType, fileTypeLabel, allowedTypes, allowedTypeLabels }`, the labels deduplicated.         |
+| `tooLarge`    | `ValidationMessage<{ sizeBytes: number; maxSizeBytes: number }>` | Returned when the file is over `maxSizeBytes` or the limit is invalid; receives `{ sizeBytes, maxSizeBytes }`, `maxSizeBytes` `NaN` when unset. |
 
 ### `ValidationMessage`
 
@@ -512,7 +512,7 @@ type ValidationMessage = string | ((details: TDetails) => string);
 
 The one shape every validator returns: `valid`, and a `message` when it is not.
 
-| Property  | Type                |
-| --------- | ------------------- |
-| `valid`   | `boolean`           |
-| `message` | `string` (optional) |
+| Property  | Type                | Description                                                              |
+| --------- | ------------------- | ------------------------------------------------------------------------ |
+| `valid`   | `boolean`           |                                                                          |
+| `message` | `string` (optional) | Why the value failed, ready to show; `undefined` when `valid` is `true`. |

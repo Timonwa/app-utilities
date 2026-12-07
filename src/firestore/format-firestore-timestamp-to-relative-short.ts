@@ -2,7 +2,9 @@ import { formatDateToRelativeShort } from "../date/index.js";
 import { DEFAULT_FIRESTORE_FALLBACK, formatParsedFirestoreTimestamp } from "./_shared.js";
 
 export interface FormatFirestoreTimestampToRelativeShortOptions {
+  /** Defaults to "en"; an invalid one falls back to the runtime's. */
   locale?: string;
+  /** Returned for input that doesn't parse. Defaults to "—". */
   fallback?: string;
 }
 

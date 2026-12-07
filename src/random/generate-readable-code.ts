@@ -6,8 +6,11 @@ import {
 } from "./_shared.js";
 
 export interface GenerateReadableCodeOptions {
+  /** Excludes separators; floored, and "" if negative or non-finite. Defaults to 8. */
   length?: number;
+  /** Characters per group. Defaults to 4; 0, or at least `length`, turns grouping off. */
   groupSize?: number;
+  /** Placed between groups. Defaults to "-". */
   separator?: string;
 }
 

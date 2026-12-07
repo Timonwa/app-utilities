@@ -3,11 +3,15 @@ import type { ValidationMessage } from "./validation-message.js";
 import type { ValidationResult } from "./validation-result.js";
 
 export interface ValidateFileSizeMessages {
+  /** Returned when the file is over `maxSizeBytes` or the limit is invalid; receives
+   *  `{ sizeBytes, maxSizeBytes }`, `maxSizeBytes` `NaN` when unset. */
   tooLarge: ValidationMessage<{ sizeBytes: number; maxSizeBytes: number }>;
 }
 
 export interface ValidateFileSizeOptions {
+  /** In bytes, inclusive; unset, `NaN` or negative fails every file. */
   maxSizeBytes: number;
+  /** Replaces any of `DEFAULT_FILE_SIZE_MESSAGES`; the rest keep the English copy. */
   messages?: Partial<ValidateFileSizeMessages>;
 }
 

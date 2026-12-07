@@ -3,7 +3,9 @@ import { isNumber } from "../number/is-number.js";
 import { getCurrencyDisplayDigits } from "./_shared.js";
 
 export interface FormatCurrencyAmountWithoutSymbolOptions {
+  /** Defaults to the runtime's; an invalid one falls back to it. */
   locale?: string;
+  /** An ISO 4217 code such as "JPY" that sets the decimals; unset or unknown gives 2. */
   currency?: string;
 }
 

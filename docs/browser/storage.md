@@ -57,10 +57,10 @@ getLocalStorageItem<T = unknown>(key: string | null | undefined, options?: GetLo
 
 Its options, `GetLocalStorageItemOptions`:
 
-| Option         | Type                                        |
-| -------------- | ------------------------------------------- |
-| `defaultValue` | `T` (optional)                              |
-| `validate`     | `(value: unknown) => value is T` (optional) |
+| Option         | Type                                        | Description                                                                     |
+| -------------- | ------------------------------------------- | ------------------------------------------------------------------------------- |
+| `defaultValue` | `T` (optional)                              | Returned when the item is missing, unparseable or fails `validate`.             |
+| `validate`     | `(value: unknown) => value is T` (optional) | A type guard on the parsed JSON; without it the stored value is trusted as `T`. |
 
 Example:
 
@@ -79,10 +79,10 @@ getLocalStorageItemWithExpiry<T = unknown>(key: string | null | undefined, optio
 
 Its options, `GetLocalStorageItemWithExpiryOptions`:
 
-| Option         | Type                                        |
-| -------------- | ------------------------------------------- |
-| `defaultValue` | `T` (optional)                              |
-| `validate`     | `(value: unknown) => value is T` (optional) |
+| Option         | Type                                        | Description                                                                     |
+| -------------- | ------------------------------------------- | ------------------------------------------------------------------------------- |
+| `defaultValue` | `T` (optional)                              | Returned when the item is missing, expired or fails `validate`.                 |
+| `validate`     | `(value: unknown) => value is T` (optional) | A type guard on the parsed JSON; without it the stored value is trusted as `T`. |
 
 Example:
 
@@ -129,10 +129,10 @@ getSessionStorageItem<T = unknown>(key: string | null | undefined, options?: Get
 
 Its options, `GetSessionStorageItemOptions`:
 
-| Option         | Type                                        |
-| -------------- | ------------------------------------------- |
-| `defaultValue` | `T` (optional)                              |
-| `validate`     | `(value: unknown) => value is T` (optional) |
+| Option         | Type                                        | Description                                                                     |
+| -------------- | ------------------------------------------- | ------------------------------------------------------------------------------- |
+| `defaultValue` | `T` (optional)                              | Returned when the item is missing, unparseable or fails `validate`.             |
+| `validate`     | `(value: unknown) => value is T` (optional) | A type guard on the parsed JSON; without it the stored value is trusted as `T`. |
 
 Example:
 
@@ -151,10 +151,10 @@ getSessionStorageItemWithExpiry<T = unknown>(key: string | null | undefined, opt
 
 Its options, `GetSessionStorageItemWithExpiryOptions`:
 
-| Option         | Type                                        |
-| -------------- | ------------------------------------------- |
-| `defaultValue` | `T` (optional)                              |
-| `validate`     | `(value: unknown) => value is T` (optional) |
+| Option         | Type                                        | Description                                                                     |
+| -------------- | ------------------------------------------- | ------------------------------------------------------------------------------- |
+| `defaultValue` | `T` (optional)                              | Returned when the item is missing, expired or fails `validate`.                 |
+| `validate`     | `(value: unknown) => value is T` (optional) | A type guard on the parsed JSON; without it the stored value is trusted as `T`. |
 
 Example:
 
@@ -298,9 +298,9 @@ setLocalStorageItemWithExpiry<T>(key: string | null | undefined, value: T, optio
 
 Its options, `SetLocalStorageItemWithExpiryOptions`:
 
-| Option         | Type     |
-| -------------- | -------- |
-| `expiryMillis` | `number` |
+| Option         | Type     | Description                                                            |
+| -------------- | -------- | ---------------------------------------------------------------------- |
+| `expiryMillis` | `number` | Time to live from now; missing, negative or non-finite writes nothing. |
 
 Example:
 
@@ -332,9 +332,9 @@ setSessionStorageItemWithExpiry<T>(key: string | null | undefined, value: T, opt
 
 Its options, `SetSessionStorageItemWithExpiryOptions`:
 
-| Option         | Type     |
-| -------------- | -------- |
-| `expiryMillis` | `number` |
+| Option         | Type     | Description                                                            |
+| -------------- | -------- | ---------------------------------------------------------------------- |
+| `expiryMillis` | `number` | Time to live from now; missing, negative or non-finite writes nothing. |
 
 Example:
 

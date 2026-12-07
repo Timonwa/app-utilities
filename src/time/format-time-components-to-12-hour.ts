@@ -2,8 +2,11 @@ import { createWithLocaleFallback } from "../date/_shared.js";
 import { isWholeNumberInRange } from "./_shared.js";
 
 export interface FormatTimeComponentsTo12HourOptions {
+  /** 24-hour clock, a whole number from 0 to 23; anything else gives "". */
   hours: number;
+  /** A whole number from 0 to 59; anything else gives "". */
   minutes: number;
+  /** Defaults to "en-US"; an invalid one falls back to the runtime's. */
   locale?: string;
 }
 

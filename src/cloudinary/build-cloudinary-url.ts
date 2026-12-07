@@ -5,10 +5,16 @@ import { CLOUDINARY_HOST, isUrlBreakingCharacterCode } from "./_shared.js";
 export type CloudinaryAssetType = "image" | "video" | "raw";
 
 export interface BuildCloudinaryUrlOptions {
+  /** Letters, digits, "-" and "_", up to 128 characters; anything else gives "". */
   cloudName: string;
+  /** Folders included, such as "blog-covers/post-42"; spaces, ?, # and \ are encoded. */
   publicId: string;
+  /** A chain such as "c_limit,w_800/f_auto/q_auto"; omit it for the original. */
   transform?: string;
+  /** Defaults to "image". */
   assetType?: CloudinaryAssetType;
+  /** Digits only, written as `v<digits>`; anything else gives "".
+   *  Without it, an id with a folder gets `v1`. */
   version?: string | number;
 }
 

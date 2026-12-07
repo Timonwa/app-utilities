@@ -47,10 +47,10 @@ formatError(error: unknown, options: FormatErrorOptions = {}): string
 
 Its options, `FormatErrorOptions`:
 
-| Option           | Type                              |
-| ---------------- | --------------------------------- |
-| `fallback`       | `string` (optional)               |
-| `messageForCode` | `ErrorMessageResolver` (optional) |
+| Option           | Type                              | Description                                                                                                                                                    |
+| ---------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fallback`       | `string` (optional)               | Defaults to "Something went wrong. Try again.", which a blank value also gives.                                                                                |
+| `messageForCode` | `ErrorMessageResolver` (optional) | Maps a Firebase error's `code` to text, and in `formatAuthError` a string or REST error code too; a blank or `undefined` result keeps the error's own message. |
 
 Example:
 
@@ -74,10 +74,10 @@ getErrorMessage(error: unknown, options: GetErrorMessageOptions = {}): string
 
 Its options, `GetErrorMessageOptions`:
 
-| Option      | Type                |
-| ----------- | ------------------- |
-| `fallback`  | `string` (optional) |
-| `separator` | `string` (optional) |
+| Option      | Type                | Description                                                                     |
+| ----------- | ------------------- | ------------------------------------------------------------------------------- |
+| `fallback`  | `string` (optional) | Defaults to "Something went wrong. Try again.", which a blank value also gives. |
+| `separator` | `string` (optional) | Joins the messages of a `response.data.errors` array; defaults to `"; "`.       |
 
 Example:
 
@@ -181,10 +181,10 @@ isMaintenanceError(error: unknown, options: IsMaintenanceErrorOptions = {}): boo
 
 Its options, `IsMaintenanceErrorOptions`:
 
-| Option            | Type                |
-| ----------------- | ------------------- |
-| `code`            | `string` (optional) |
-| `messageIncludes` | `string` (optional) |
+| Option            | Type                | Description                                                                     |
+| ----------------- | ------------------- | ------------------------------------------------------------------------------- |
+| `code`            | `string` (optional) | Defaults to `"PLATFORM_MAINTENANCE"`; `""` turns the code check off.            |
+| `messageIncludes` | `string` (optional) | Matched in any case; defaults to `"scheduled maintenance"`; blank turns it off. |
 
 Example:
 
@@ -206,10 +206,10 @@ type ErrorMessageResolver = (code: string) => string | undefined;
 
 The structural shape of an HTTP error from any client — axios, ky, a fetch wrapper, a typed server error. Duck-typed on purpose: depending on one client library would make every consumer install it.
 
-| Property       | Type                                                                 |
-| -------------- | -------------------------------------------------------------------- |
-| `message`      | `string` (optional)                                                  |
-| `status`       | `number` (optional)                                                  |
-| `code`         | `string` (optional)                                                  |
-| `response`     | `{ status?: number; headers?: unknown; data?: unknown; }` (optional) |
-| `isAxiosError` | `boolean` (optional)                                                 |
+| Property       | Type                                                                                                                                                                                                                                                                             | Description                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `message`      | `string` (optional)                                                                                                                                                                                                                                                              | The client's own text, such as axios's "Request failed with status code 404".     |
+| `status`       | `number` (optional)                                                                                                                                                                                                                                                              | An HTTP status set on the error itself; `response.status` wins when both are set. |
+| `code`         | `string` (optional)                                                                                                                                                                                                                                                              | The client's error code, such as axios's `"ERR_BAD_REQUEST"`.                     |
+| `response`     | `{ /** The HTTP status, preferred over the error's own `status`. */ status?: number; /** A fetch `Headers`or plain object;`Retry-After`is read in any casing. */ headers?: unknown; /** The parsed body, read for`message`, `error`and`errors`. */ data?: unknown; }` (optional) | The server's reply; absent when none arrived.                                     |
+| `isAxiosError` | `boolean` (optional)                                                                                                                                                                                                                                                             | Set by axios; `true` marks an HTTP error even without a status.                   |

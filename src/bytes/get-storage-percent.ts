@@ -2,6 +2,7 @@ import { clampFractionDigits, roundHalfAwayFromZero } from "../number/_shared.js
 import { isNumber } from "../number/is-number.js";
 
 export interface GetStoragePercentOptions {
+  /** Decimal places, clamped to 0–100 and rounded half away from zero. Defaults to 0. */
   decimals?: number;
 }
 

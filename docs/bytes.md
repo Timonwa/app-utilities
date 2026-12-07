@@ -166,10 +166,10 @@ formatBytes(bytes: number | null | undefined, decimals = 2, options?: FormatByte
 
 Its options, `FormatBytesOptions`:
 
-| Option       | Type                                                   |
-| ------------ | ------------------------------------------------------ |
-| `locale`     | `string` (optional)                                    |
-| `unitLabels` | `Partial<Record<ByteUnit, string>> \| null` (optional) |
+| Option       | Type                                                   | Description                                                                             |
+| ------------ | ------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `locale`     | `string` (optional)                                    | Sets the decimal mark. Defaults to "en-US"; an invalid one falls back to the runtime's. |
+| `unitLabels` | `Partial<Record<ByteUnit, string>> \| null` (optional) | Renames units, such as `{ KB: "KiB" }`; the rest keep B, KB, MB, GB, TB and PB.         |
 
 Examples:
 
@@ -188,9 +188,9 @@ getStoragePercent(used: number | null | undefined, limit: number | null | undefi
 
 Its options, `GetStoragePercentOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `decimals` | `number` (optional) |
+| Option     | Type                | Description                                                                      |
+| ---------- | ------------------- | -------------------------------------------------------------------------------- |
+| `decimals` | `number` (optional) | Decimal places, clamped to 0–100 and rounded half away from zero. Defaults to 0. |
 
 Example:
 
@@ -208,11 +208,11 @@ getUsageLevel(percent: number | null | undefined, options?: GetUsageLevelOptions
 
 Its options, `GetUsageLevelOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `medium`   | `number` (optional) |
-| `high`     | `number` (optional) |
-| `critical` | `number` (optional) |
+| Option     | Type                | Description                                                                |
+| ---------- | ------------------- | -------------------------------------------------------------------------- |
+| `medium`   | `number` (optional) | Percentage, inclusive, from which the level is "medium". Defaults to 50.   |
+| `high`     | `number` (optional) | Percentage, inclusive, from which the level is "high". Defaults to 70.     |
+| `critical` | `number` (optional) | Percentage, inclusive, from which the level is "critical". Defaults to 90. |
 
 Example:
 

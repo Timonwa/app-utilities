@@ -4,6 +4,7 @@ import type { Country } from "./countries-list.js";
 import { COUNTRIES_LIST } from "./countries-list.js";
 
 export interface GetCountryByNameOptions {
+  /** Also matches names in this language, such as "de"; English names always match. */
   locale?: string;
 }
 

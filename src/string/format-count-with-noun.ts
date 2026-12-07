@@ -1,9 +1,22 @@
-export type PluralForms = { other: string } & Partial<
-  Record<Exclude<Intl.LDMLPluralRule, "other">, string>
->;
+export interface PluralForms {
+  /** The form for the locale's "zero" category, such as 0 in Arabic or Welsh. */
+  zero?: string;
+  /** The form for the locale's "one" category: 1 in English, 1, 21 and 31 in Russian. */
+  one?: string;
+  /** The form for the locale's "two" category, such as 2 in Arabic or Welsh. */
+  two?: string;
+  /** The form for the locale's "few" category, such as 2–4 in Polish. */
+  few?: string;
+  /** The form for the locale's "many" category, such as 5–21 in Polish. */
+  many?: string;
+  /** The form for every count no other category covers; a `#` in it marks the number. */
+  other: string;
+}
 
 export interface FormatCountWithNounOptions {
+  /** Plural rule and number format to use; none or an invalid one uses the runtime's. */
   locale?: string;
+  /** false returns the noun alone, with any `#` placeholder dropped. Defaults to true. */
   includeCount?: boolean;
 }
 

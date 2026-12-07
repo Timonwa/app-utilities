@@ -1,6 +1,8 @@
 import { addYearsToIsoDate } from "./add-years-to-iso-date.js";
 
 export interface SubtractYearsFromIsoDateOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone.
+   *  A string with no offset is read as wall time there. */
   timeZone?: string;
 }
 

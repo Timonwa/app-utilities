@@ -5,7 +5,9 @@ import {
 } from "./_shared.js";
 
 export interface GetLocalStorageItemOptions<T> {
+  /** Returned when the item is missing, unparseable or fails `validate`. */
   defaultValue?: T;
+  /** A type guard on the parsed JSON; without it the stored value is trusted as `T`. */
   validate?: (value: unknown) => value is T;
 }
 

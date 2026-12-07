@@ -1,4 +1,5 @@
 export interface GetFormDataStringOptions {
+  /** Defaults to `true`; with `false`, whitespace is kept and `"  "` is returned. */
   trim?: boolean;
 }
 

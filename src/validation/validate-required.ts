@@ -9,11 +9,14 @@ import type { ValidationMessage } from "./validation-message.js";
 import type { ValidationResult } from "./validation-result.js";
 
 export interface ValidateRequiredMessages {
+  /** Returned for `null`, `undefined`, blank text or `[]`; receives `{ fieldName }`. */
   required: ValidationMessage<{ fieldName: string }>;
 }
 
 export interface ValidateRequiredOptions {
+  /** Names the field in messages; message functions get `""` when unset or blank. */
   fieldName?: string;
+  /** Replaces any of `DEFAULT_REQUIRED_MESSAGES`; the rest keep the English copy. */
   messages?: Partial<ValidateRequiredMessages>;
 }
 

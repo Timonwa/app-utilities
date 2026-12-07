@@ -4,8 +4,11 @@ import type { HmacSecret } from "./hmac-secret.js";
 import type { SignatureEncoding } from "./signature-encoding.js";
 
 export interface CreateHmacSignatureOptions {
+  /** A string is read as UTF-8; pass bytes for a decoded key. Empty or missing throws. */
   secret: HmacSecret | null | undefined;
+  /** Defaults to "SHA-256". */
   algorithm?: HmacAlgorithm;
+  /** Defaults to "hex", in lowercase. */
   encoding?: SignatureEncoding;
 }
 

@@ -8,8 +8,12 @@ export type SharePlatform =
   | "email";
 
 export interface BuildShareUrlOptions {
+  /** An unknown platform gives "". */
   platform: SharePlatform;
+  /** Facebook and LinkedIn read the title and image from its Open Graph tags. */
   url: string;
+  /** Trimmed. The subject for email, the title for Reddit, before the URL on WhatsApp;
+   *  Facebook and LinkedIn ignore it. */
   text?: string;
 }
 

@@ -1,6 +1,7 @@
 import { addDaysToMillis } from "./add-days-to-millis.js";
 
 export interface SubtractDaysFromMillisOptions {
+  /** Counts calendar days in this IANA zone; without one, a day is exactly 24 hours. */
   timeZone?: string;
 }
 

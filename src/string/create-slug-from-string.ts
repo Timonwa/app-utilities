@@ -1,6 +1,7 @@
 import { foldToLowercaseAscii } from "./_shared.js";
 
 export interface CreateSlugFromStringOptions {
+  /** Cuts at the last whole word that fits; ignored unless a positive whole number. */
   maxLength?: number;
 }
 

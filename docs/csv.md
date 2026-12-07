@@ -25,12 +25,12 @@ buildCsvFromRows(rows: ReadonlyArray<ReadonlyArray<CsvCell> | null | undefined> 
 
 Its options, `BuildCsvFromRowsOptions`:
 
-| Option           | Type                        |
-| ---------------- | --------------------------- |
-| `delimiter`      | `string` (optional)         |
-| `lineEnding`     | `"\r\n" \| "\n"` (optional) |
-| `escapeFormulas` | `boolean` (optional)        |
-| `byteOrderMark`  | `boolean` (optional)        |
+| Option           | Type                        | Description                                                                     |
+| ---------------- | --------------------------- | ------------------------------------------------------------------------------- |
+| `delimiter`      | `string` (optional)         | One character, not a quote or line break, else a TypeError. Defaults to ",".    |
+| `lineEnding`     | `"\r\n" \| "\n"` (optional) | Between rows; none follows the last. Defaults to "\r\n", as RFC 4180 specifies. |
+| `escapeFormulas` | `boolean` (optional)        | Prefixes ' to string cells starting = + -                                       |
+| `byteOrderMark`  | `boolean` (optional)        | Starts the file with U+FEFF so Excel reads it as UTF-8. Defaults to false.      |
 
 Example:
 
@@ -51,9 +51,9 @@ parseCsvToRows(text: string | null | undefined, options: ParseCsvToRowsOptions =
 
 Its options, `ParseCsvToRowsOptions`:
 
-| Option      | Type                |
-| ----------- | ------------------- |
-| `delimiter` | `string` (optional) |
+| Option      | Type                | Description                                                                  |
+| ----------- | ------------------- | ---------------------------------------------------------------------------- |
+| `delimiter` | `string` (optional) | One character, not a quote or line break, else a TypeError. Defaults to ",". |
 
 Example:
 

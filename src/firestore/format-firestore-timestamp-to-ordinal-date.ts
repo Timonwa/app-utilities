@@ -2,8 +2,14 @@ import { formatDateToIsoDate, formatIsoToOrdinalDate } from "../date/index.js";
 import { DEFAULT_FIRESTORE_FALLBACK, formatParsedFirestoreTimestamp } from "./_shared.js";
 
 export interface FormatFirestoreTimestampToOrdinalDateOptions {
+  /**
+   * Unset or English gives "22nd Jun, 2023"; another gets Intl's day, short month and
+   * year. An invalid one falls back to the runtime's.
+   */
   locale?: string;
+  /** Returned for input that doesn't parse or an unknown zone. Defaults to "—". */
   fallback?: string;
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's. */
   timeZone?: string;
 }
 

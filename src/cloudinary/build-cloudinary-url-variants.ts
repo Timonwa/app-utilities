@@ -6,6 +6,7 @@ import {
 export interface BuildCloudinaryUrlVariantsOptions<
   TVariants extends Readonly<Record<string, string>>,
 > extends Omit<BuildCloudinaryUrlOptions, "transform"> {
+  /** Transforms by name, such as `{ thumb: "c_fill,w_96" }`; you get one URL per name. */
   variants: TVariants | null | undefined;
 }
 

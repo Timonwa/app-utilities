@@ -6,7 +6,12 @@ import { BYTE_UNITS, BYTES_IN_KB } from "./_shared.js";
 export type ByteUnit = (typeof BYTE_UNITS)[number];
 
 export interface FormatBytesOptions {
+  /**
+   * Sets the decimal mark. Defaults to "en-US"; an invalid one falls back to the
+   * runtime's.
+   */
   locale?: string;
+  /** Renames units, such as `{ KB: "KiB" }`; the rest keep B, KB, MB, GB, TB and PB. */
   unitLabels?: Partial<Record<ByteUnit, string>> | null;
 }
 

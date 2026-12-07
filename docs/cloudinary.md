@@ -99,13 +99,13 @@ buildCloudinaryUrl(options: BuildCloudinaryUrlOptions | null | undefined): strin
 
 Its options, `BuildCloudinaryUrlOptions`:
 
-| Option      | Type                             |
-| ----------- | -------------------------------- |
-| `cloudName` | `string`                         |
-| `publicId`  | `string`                         |
-| `transform` | `string` (optional)              |
-| `assetType` | `CloudinaryAssetType` (optional) |
-| `version`   | `string \| number` (optional)    |
+| Option      | Type                             | Description                                                                                             |
+| ----------- | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `cloudName` | `string`                         | Letters, digits, "-" and "_", up to 128 characters; anything else gives "".                             |
+| `publicId`  | `string`                         | Folders included, such as "blog-covers/post-42"; spaces, ?, # and \ are encoded.                        |
+| `transform` | `string` (optional)              | A chain such as "c_limit,w_800/f_auto/q_auto"; omit it for the original.                                |
+| `assetType` | `CloudinaryAssetType` (optional) | Defaults to "image".                                                                                    |
+| `version`   | `string \| number` (optional)    | Digits only, written as `v<digits>`; anything else gives "". Without it, an id with a folder gets `v1`. |
 
 Example:
 
@@ -128,13 +128,13 @@ buildCloudinaryUrlVariants<TVariants extends Readonly<Record<string, string>>>(o
 
 Its options, `BuildCloudinaryUrlVariantsOptions`:
 
-| Option      | Type                             |
-| ----------- | -------------------------------- |
-| `variants`  | `TVariants \| null \| undefined` |
-| `cloudName` | `string`                         |
-| `publicId`  | `string`                         |
-| `assetType` | `CloudinaryAssetType` (optional) |
-| `version`   | `string \| number` (optional)    |
+| Option      | Type                             | Description                                                                                             |
+| ----------- | -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `variants`  | `TVariants \| null \| undefined` | Transforms by name, such as `{ thumb: "c_fill,w_96" }`; you get one URL per name.                       |
+| `cloudName` | `string`                         | Letters, digits, "-" and "_", up to 128 characters; anything else gives "".                             |
+| `publicId`  | `string`                         | Folders included, such as "blog-covers/post-42"; spaces, ?, # and \ are encoded.                        |
+| `assetType` | `CloudinaryAssetType` (optional) | Defaults to "image".                                                                                    |
+| `version`   | `string \| number` (optional)    | Digits only, written as `v<digits>`; anything else gives "". Without it, an id with a folder gets `v1`. |
 
 Example:
 

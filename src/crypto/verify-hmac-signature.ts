@@ -5,9 +5,13 @@ import { isTimingSafeEqual } from "./is-timing-safe-equal.js";
 import type { SignatureEncoding } from "./signature-encoding.js";
 
 export interface VerifyHmacSignatureOptions {
+  /** No scheme prefix such as "sha256="; hex is case-insensitive. Empty is false. */
   signature: string | null | undefined;
+  /** A string is read as UTF-8; pass bytes for a decoded key. Empty is false. */
   secret: HmacSecret | null | undefined;
+  /** Defaults to "SHA-256". */
   algorithm?: HmacAlgorithm;
+  /** How `signature` is written. Defaults to "hex". */
   encoding?: SignatureEncoding;
 }
 

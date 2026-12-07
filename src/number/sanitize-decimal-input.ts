@@ -1,6 +1,10 @@
 import { readLocaleNumberSeparators } from "./_shared.js";
 
 export interface SanitizeDecimalInputOptions {
+  /**
+   * Sets the decimal mark the output keeps. Defaults to "en-US"; an invalid one falls
+   * back to the runtime's.
+   */
   locale?: string;
 }
 

@@ -24,10 +24,10 @@ getClientIpFromHeaders(headers: HeadersLike | null | undefined, options?: GetCli
 
 Its options, `GetClientIpFromHeadersOptions`:
 
-| Option              | Type                |
-| ------------------- | ------------------- |
-| `trustedProxyCount` | `number` (optional) |
-| `header`            | `string` (optional) |
+| Option              | Type                | Description                                                                                                                                            |
+| ------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `trustedProxyCount` | `number` (optional) | How many proxies you run; the client is that many entries from the right. Defaults to 1; a value that isn't a whole number of at least 1 gives `null`. |
+| `header`            | `string` (optional) | A single-value header your platform sets, such as "cf-connecting-ip". Defaults to "x-forwarded-for", read from the right past your proxies.            |
 
 Example:
 
@@ -41,9 +41,9 @@ getClientIpFromHeaders(new Headers({ "x-forwarded-for": "203.0.113.7, 198.51.100
 
 ### `FetchHeaders`
 
-```ts
-type FetchHeaders = { get(name: string): string | null };
-```
+| Property | Type                               | Description                                                                      |
+| -------- | ---------------------------------- | -------------------------------------------------------------------------------- |
+| `get`    | `(name: string) => string \| null` | A header by case-insensitive name, or `null` when unset, like fetch's `Headers`. |
 
 ### `HeadersLike`
 

@@ -2,6 +2,7 @@ import { readTimeStringComponents } from "./_shared.js";
 import { formatTimeComponentsTo12Hour } from "./format-time-components-to-12-hour.js";
 
 export interface FormatTimeTo12HourOptions {
+  /** Defaults to "en-US"; an invalid one falls back to the runtime's. */
   locale?: string;
 }
 

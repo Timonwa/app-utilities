@@ -5,7 +5,9 @@ import {
 } from "./_shared.js";
 
 export interface FormatMillisToDurationOptions {
+  /** Defaults to "en"; an invalid one falls back to the runtime's. */
   locale?: string;
+  /** Defaults to "long"; "short" and "narrow" abbreviate the units ("1 hr", "1h"). */
   style?: DurationStyle;
 }
 

@@ -1,7 +1,9 @@
 import { readTimeStringSeconds } from "./_shared.js";
 
 export interface IsTimeInRangeOptions {
+  /** HH:MM or HH:MM:SS, inclusive. Later than `end`, the range crosses midnight. */
   start: string | null | undefined;
+  /** HH:MM or HH:MM:SS, inclusive. An invalid or `null` bound makes the check `false`. */
   end: string | null | undefined;
 }
 

@@ -1,6 +1,7 @@
 import { isDateToday } from "./is-date-today.js";
 
 export interface IsMillisTodayOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. */
   timeZone?: string;
 }
 

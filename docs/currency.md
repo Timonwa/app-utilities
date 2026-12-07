@@ -69,10 +69,10 @@ formatCompactCurrencyAmount(amount: number | null | undefined, currency: string 
 
 Its options, `FormatCompactCurrencyAmountOptions`:
 
-| Option           | Type                           |
-| ---------------- | ------------------------------ |
-| `locale`         | `string` (optional)            |
-| `compactDisplay` | `"short" \| "long"` (optional) |
+| Option           | Type                           | Description                                                                      |
+| ---------------- | ------------------------------ | -------------------------------------------------------------------------------- |
+| `locale`         | `string` (optional)            | Defaults to the runtime's; an invalid one falls back to it.                      |
+| `compactDisplay` | `"short" \| "long"` (optional) | "long" names scale and currency ("1.5 million US dollars"). Defaults to "short". |
 
 Example:
 
@@ -90,10 +90,10 @@ formatCurrencyAmountWithoutSymbol(amount: number | null | undefined, options?: F
 
 Its options, `FormatCurrencyAmountWithoutSymbolOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `currency` | `string` (optional) |
+| Option     | Type                | Description                                                                      |
+| ---------- | ------------------- | -------------------------------------------------------------------------------- |
+| `locale`   | `string` (optional) | Defaults to the runtime's; an invalid one falls back to it.                      |
+| `currency` | `string` (optional) | An ISO 4217 code such as "JPY" that sets the decimals; unset or unknown gives 2. |
 
 Example:
 
@@ -111,9 +111,9 @@ formatCurrencyFromMinorUnit(minorUnitAmount: number | bigint | null | undefined,
 
 Its options, `FormatCurrencyFromMinorUnitOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                 |
+| -------- | ------------------- | ----------------------------------------------------------- |
+| `locale` | `string` (optional) | Defaults to the runtime's; an invalid one falls back to it. |
 
 Example:
 
@@ -131,10 +131,10 @@ formatCurrencyMapFromMinorUnits(values: Record<string, number> | null | undefine
 
 Its options, `FormatCurrencyMapFromMinorUnitsOptions`:
 
-| Option     | Type                 |
-| ---------- | -------------------- |
-| `locale`   | `string` (optional)  |
-| `hideZero` | `boolean` (optional) |
+| Option     | Type                 | Description                                                    |
+| ---------- | -------------------- | -------------------------------------------------------------- |
+| `locale`   | `string` (optional)  | Defaults to the runtime's; an invalid one falls back to it.    |
+| `hideZero` | `boolean` (optional) | Drops zero totals but keeps negative ones. Defaults to `true`. |
 
 Example:
 
@@ -273,7 +273,7 @@ isValidCurrencyString("free"); // false
 
 ### `parseCurrencyString`
 
-Parses a currency string such as `"$1,234.50"` or `"(₦1,234)"` into a number, or `null` when it isn't one — it never guesses. Symbols, codes and spaces only at the edges; a sign or accounting parentheses make it negative. With both `.` and `,` the last is the decimal point (`"1.234,56"`); with one kind it is `.` unless `decimalSeparator` says otherwise, and thousands groups must be exactly 3 digits, so `"1,5"` is `null`.
+Parses a currency string such as `"$1,234.50"` or `"(₦1,234)"` into a number, or `null` when it isn't one — it never guesses. Symbols, codes and spaces only at the edges; a sign or accounting parentheses make it negative. `decimalSeparator` fixes the decimal point; without it, the last of `.` and `,` is the decimal point when both appear (`"1.234,56"`) and `.` when only one kind does. Thousands groups must be exactly 3 digits, so `"1,5"` is `null`.
 
 ```ts
 parseCurrencyString(value: string | null | undefined, options?: ParseCurrencyStringOptions | null): number | null
@@ -281,9 +281,9 @@ parseCurrencyString(value: string | null | undefined, options?: ParseCurrencyStr
 
 Its options, `ParseCurrencyStringOptions`:
 
-| Option             | Type                    |
-| ------------------ | ----------------------- |
-| `decimalSeparator` | `"." \| ","` (optional) |
+| Option             | Type                    | Description                                                                                                                          |
+| ------------------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `decimalSeparator` | `"." \| ","` (optional) | Forces the decimal mark, so the other one must form 3-digit groups. Unset, it is the last of "." and "," when both appear, else ".". |
 
 Examples:
 

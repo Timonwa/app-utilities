@@ -203,14 +203,36 @@ function signatureText(node, name) {
   return `${name}${typeParameters}(${parameters})${returnType}`;
 }
 
+/** Where to read about a platform type a public interface extends. */
+const PLATFORM_TYPE_DOCS = {
+  "Intl.DateTimeFormatOptions":
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#options",
+  "Intl.NumberFormatOptions":
+    "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#options",
+};
+
+// A member with no declaration (from a mapped type) still belongs to this interface.
+const isDeclaredInSource = (property) =>
+  !property.declarations?.length ||
+  property.declarations.some((node) => node.getSourceFile().fileName.startsWith(SRC));
+
 function readInterface(checker, symbol, declaration) {
   const type = checker.getDeclaredTypeOfSymbol(symbol);
-  const properties = checker.getPropertiesOfType(type).map((property) => {
+  // Members a platform type contributes (every Intl.DateTimeFormatOptions field) are named
+  // once as "also accepts", not listed undocumented row by row.
+  const platformBases = (declaration.heritageClauses ?? [])
+    .flatMap((clause) => clause.types)
+    .map((base) => collapse(base.expression.getText()))
+    .filter((name) => Object.hasOwn(PLATFORM_TYPE_DOCS, name));
+  const properties = checker.getPropertiesOfType(type).filter(isDeclaredInSource).map((property) => {
     const node = property.valueDeclaration ?? property.declarations?.[0];
+    // A method member reads as its call signature, not as its return type.
     const typeText =
-      node && "type" in node && node.type
-        ? collapse(node.type.getText())
-        : checker.typeToString(checker.getTypeOfSymbol(property));
+      node && ts.isMethodSignature(node)
+        ? `(${node.parameters.map((parameter) => collapse(parameter.getText())).join(", ")}) => ${node.type ? collapse(node.type.getText()) : "void"}`
+        : node && "type" in node && node.type
+          ? collapse(node.type.getText())
+          : checker.typeToString(checker.getTypeOfSymbol(property));
     return {
       name: property.getName(),
       type: typeText,
@@ -218,7 +240,13 @@ function readInterface(checker, symbol, declaration) {
       doc: collapse(ts.displayPartsToString(property.getDocumentationComment(checker))),
     };
   });
-  return { properties, doc: readDocs(checker, declaration) };
+  return { properties, platformBases, doc: readDocs(checker, declaration) };
+}
+
+function renderPlatformBases(bases) {
+  return bases
+    .map((name) => `It also accepts every option of [\`${name}\`](${PLATFORM_TYPE_DOCS[name]}), passed to Intl.\n\n`)
+    .join("");
 }
 
 function readModule(program, checker, module) {
@@ -300,6 +328,7 @@ function renderType(type) {
   } else if (type.properties.length > 0) {
     out += renderOptionsTable(type.properties, "Property");
     out += "\n";
+    out += renderPlatformBases(type.platformBases);
   }
   return out;
 }
@@ -328,6 +357,7 @@ function renderModulePage(module, data) {
     const options = typesByName.get(optionsName);
     if (options?.kind === "interface" && options.properties.length > 0) {
       out += `Its options, \`${optionsName}\`:\n\n${renderOptionsTable(options.properties)}\n`;
+      out += renderPlatformBases(options.platformBases);
       shownTypes.add(optionsName);
     }
     if (fn.examples.length > 0) {

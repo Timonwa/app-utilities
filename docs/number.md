@@ -39,9 +39,9 @@ calculateNumberPercentage(value: number, total: number, options?: CalculateNumbe
 
 Its options, `CalculateNumberPercentageOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `decimals` | `number` (optional) |
+| Option     | Type                | Description                                                    |
+| ---------- | ------------------- | -------------------------------------------------------------- |
+| `decimals` | `number` (optional) | Decimal places. Defaults to 2; a non-finite count gives `NaN`. |
 
 Example:
 
@@ -59,10 +59,10 @@ clampNumber(value: number, options?: ClampNumberOptions | null): number
 
 Its options, `ClampNumberOptions`:
 
-| Option | Type                        |
-| ------ | --------------------------- |
-| `min`  | `number \| null` (optional) |
-| `max`  | `number \| null` (optional) |
+| Option | Type                        | Description                                                                     |
+| ------ | --------------------------- | ------------------------------------------------------------------------------- |
+| `min`  | `number \| null` (optional) | Inclusive; `null` or unset leaves this side open. Swapped with a smaller `max`. |
+| `max`  | `number \| null` (optional) | Inclusive; `null` or unset leaves this side open. Swapped with a larger `min`.  |
 
 Example:
 
@@ -80,10 +80,10 @@ formatCompactNumber(value: number | null | undefined, options?: FormatCompactNum
 
 Its options, `FormatCompactNumberOptions`:
 
-| Option           | Type                           |
-| ---------------- | ------------------------------ |
-| `locale`         | `string` (optional)            |
-| `compactDisplay` | `"short" \| "long"` (optional) |
+| Option           | Type                           | Description                                                       |
+| ---------------- | ------------------------------ | ----------------------------------------------------------------- |
+| `locale`         | `string` (optional)            | Defaults to the runtime's; an invalid one falls back to it.       |
+| `compactDisplay` | `"short" \| "long"` (optional) | "long" spells the scale out ("1.5 million"). Defaults to "short". |
 
 Example:
 
@@ -101,9 +101,9 @@ formatDecimalInputWithGrouping(raw: string | number | null | undefined, options?
 
 Its options, `FormatDecimalInputWithGroupingOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                                                            |
+| -------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | Sets the group and decimal marks and the group sizes. Defaults to "en-US"; an invalid one falls back to the runtime's. |
 
 Example:
 
@@ -121,10 +121,10 @@ formatNumberAsOrdinal(value: number | null | undefined, options?: FormatNumberAs
 
 Its options, `FormatNumberAsOrdinalOptions`:
 
-| Option     | Type                                                          |
-| ---------- | ------------------------------------------------------------- |
-| `locale`   | `string` (optional)                                           |
-| `suffixes` | `Partial<Record<OrdinalCategory, string>> \| null` (optional) |
+| Option     | Type                                                          | Description                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `locale`   | `string` (optional)                                           | Picks the ordinal category and the digits. Defaults to "en-US"; an invalid one falls back to the runtime's.                                                   |
+| `suffixes` | `Partial<Record<OrdinalCategory, string>> \| null` (optional) | Suffix per ordinal category; a missing one uses `other`. Defaults to "st", "nd", "rd" and "th" for an English locale, else none, which gives the bare number. |
 
 Example:
 
@@ -142,9 +142,9 @@ formatNumberAsPercent(value: number | null | undefined, decimals: number = 1, op
 
 Its options, `FormatNumberAsPercentOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                      |
+| -------- | ------------------- | ---------------------------------------------------------------- |
+| `locale` | `string` (optional) | Defaults to "en-US"; an invalid one falls back to the runtime's. |
 
 Example:
 
@@ -162,9 +162,9 @@ formatNumberToDecimal(value: number | null | undefined, decimals: number, option
 
 Its options, `FormatNumberToDecimalOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                      |
+| -------- | ------------------- | ---------------------------------------------------------------- |
+| `locale` | `string` (optional) | Defaults to "en-US"; an invalid one falls back to the runtime's. |
 
 Example:
 
@@ -182,9 +182,9 @@ formatNumberWithGrouping(value: number | null | undefined, decimals: number = 0,
 
 Its options, `FormatNumberWithGroupingOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                      |
+| -------- | ------------------- | ---------------------------------------------------------------- |
+| `locale` | `string` (optional) | Defaults to "en-US"; an invalid one falls back to the runtime's. |
 
 Example:
 
@@ -202,30 +202,11 @@ formatNumberWithLocale(value: number | null | undefined, options?: FormatNumberW
 
 Its options, `FormatNumberWithLocaleOptions`:
 
-| Option                     | Type                                                                                                                                         |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `locale`                   | `string` (optional)                                                                                                                          |
-| `localeMatcher`            | `"lookup" \| "best fit" \| undefined` (optional)                                                                                             |
-| `style`                    | `NumberFormatOptionsStyle \| undefined` (optional)                                                                                           |
-| `currency`                 | `string \| undefined` (optional)                                                                                                             |
-| `currencyDisplay`          | `NumberFormatOptionsCurrencyDisplay \| undefined` (optional)                                                                                 |
-| `useGrouping`              | `NumberFormatOptionsUseGrouping \| undefined` (optional)                                                                                     |
-| `minimumIntegerDigits`     | `number \| undefined` (optional)                                                                                                             |
-| `minimumFractionDigits`    | `number \| undefined` (optional)                                                                                                             |
-| `maximumFractionDigits`    | `number \| undefined` (optional)                                                                                                             |
-| `minimumSignificantDigits` | `number \| undefined` (optional)                                                                                                             |
-| `maximumSignificantDigits` | `number \| undefined` (optional)                                                                                                             |
-| `numberingSystem`          | `string \| undefined` (optional)                                                                                                             |
-| `compactDisplay`           | `"short" \| "long" \| undefined` (optional)                                                                                                  |
-| `notation`                 | `"standard" \| "scientific" \| "engineering" \| "compact" \| undefined` (optional)                                                           |
-| `signDisplay`              | `NumberFormatOptionsSignDisplay \| undefined` (optional)                                                                                     |
-| `unit`                     | `string \| undefined` (optional)                                                                                                             |
-| `unitDisplay`              | `"short" \| "long" \| "narrow" \| undefined` (optional)                                                                                      |
-| `currencySign`             | `"standard" \| "accounting" \| undefined` (optional)                                                                                         |
-| `roundingPriority`         | `"auto" \| "morePrecision" \| "lessPrecision" \| undefined` (optional)                                                                       |
-| `roundingIncrement`        | `1 \| 2 \| 5 \| 10 \| 20 \| 25 \| 50 \| 100 \| 200 \| 250 \| 500 \| 1000 \| 2000 \| 2500 \| 5000 \| undefined` (optional)                    |
-| `roundingMode`             | `"ceil" \| "floor" \| "expand" \| "trunc" \| "halfCeil" \| "halfFloor" \| "halfExpand" \| "halfTrunc" \| "halfEven" \| undefined` (optional) |
-| `trailingZeroDisplay`      | `"auto" \| "stripIfInteger" \| undefined` (optional)                                                                                         |
+| Option   | Type                | Description                                                 |
+| -------- | ------------------- | ----------------------------------------------------------- |
+| `locale` | `string` (optional) | Defaults to the runtime's; an invalid one falls back to it. |
+
+It also accepts every option of [`Intl.NumberFormatOptions`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#options), passed to Intl.
 
 Example:
 
@@ -272,10 +253,10 @@ isNumberInRange(value: number | null | undefined, options?: IsNumberInRangeOptio
 
 Its options, `IsNumberInRangeOptions`:
 
-| Option | Type                        |
-| ------ | --------------------------- |
-| `min`  | `number \| null` (optional) |
-| `max`  | `number \| null` (optional) |
+| Option | Type                        | Description                                                                     |
+| ------ | --------------------------- | ------------------------------------------------------------------------------- |
+| `min`  | `number \| null` (optional) | Inclusive; `null` or unset leaves this side open. Swapped with a smaller `max`. |
+| `max`  | `number \| null` (optional) | Inclusive; `null` or unset leaves this side open. Swapped with a larger `min`.  |
 
 Example:
 
@@ -350,12 +331,12 @@ mapNumberToRange(value: number | null | undefined, options: MapNumberToRangeOpti
 
 Its options, `MapNumberToRangeOptions`:
 
-| Option    | Type     |
-| --------- | -------- |
-| `fromMin` | `number` |
-| `fromMax` | `number` |
-| `toMin`   | `number` |
-| `toMax`   | `number` |
+| Option    | Type     | Description                                                                 |
+| --------- | -------- | --------------------------------------------------------------------------- |
+| `fromMin` | `number` | The input that maps to `toMin`. Values outside the input range extrapolate. |
+| `fromMax` | `number` | The input that maps to `toMax`. Equal to `fromMin`, every result is `NaN`.  |
+| `toMin`   | `number` | The output for `fromMin`. Above `toMax`, the mapping runs in reverse.       |
+| `toMax`   | `number` | The output for `fromMax`.                                                   |
 
 Example:
 
@@ -415,9 +396,9 @@ sanitizeDecimalInput(input: string | null | undefined, options?: SanitizeDecimal
 
 Its options, `SanitizeDecimalInputOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                                              |
+| -------- | ------------------- | -------------------------------------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | Sets the decimal mark the output keeps. Defaults to "en-US"; an invalid one falls back to the runtime's. |
 
 Example:
 

@@ -1,7 +1,9 @@
 import { getZonedDateParts, padNumber } from "./_shared.js";
 
 export interface FormatDateToDateTimeLocalOptions {
+  /** An IANA zone such as "Africa/Lagos"; the value is wall-clock time there. */
   timeZone: string;
+  /** Appends ":ss" to the value. Defaults to `false`. */
   includeSeconds?: boolean;
 }
 

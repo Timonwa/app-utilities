@@ -4,7 +4,9 @@ export type QueryParams = Readonly<
 >;
 
 export interface BuildQueryStringOptions {
+  /** Adds "?" before a non-empty result. Defaults to false. */
   prefix?: boolean;
+  /** Drops "" values too; null, undefined, NaN and invalid dates are always dropped. */
   omitEmptyStrings?: boolean;
 }
 

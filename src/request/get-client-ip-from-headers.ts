@@ -1,11 +1,18 @@
-export type FetchHeaders = { get(name: string): string | null };
+export interface FetchHeaders {
+  /** A header by case-insensitive name, or `null` when unset, like fetch's `Headers`. */
+  get(name: string): string | null;
+}
 export type NodeHeaders = Readonly<
   Record<string, string | readonly string[] | undefined>
 >;
 export type HeadersLike = FetchHeaders | NodeHeaders;
 
 export interface GetClientIpFromHeadersOptions {
+  /** How many proxies you run; the client is that many entries from the right.
+   *  Defaults to 1; a value that isn't a whole number of at least 1 gives `null`. */
   trustedProxyCount?: number;
+  /** A single-value header your platform sets, such as "cf-connecting-ip".
+   *  Defaults to "x-forwarded-for", read from the right past your proxies. */
   header?: string;
 }
 

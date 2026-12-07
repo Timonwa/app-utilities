@@ -1,6 +1,7 @@
 import { getFirstGrapheme, toUpperCaseForLocale } from "./_shared.js";
 
 export interface GetInitialsFromNameOptions {
+  /** Casing rules, such as "tr"; none or an invalid one gives locale-free casing. */
   locale?: string;
 }
 

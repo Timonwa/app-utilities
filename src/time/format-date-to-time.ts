@@ -2,6 +2,7 @@ import { getZonedDateParts, isTimeZoneGiven, readValidDate } from "../date/_shar
 import { padTimeSegment } from "./_shared.js";
 
 export interface FormatDateToTimeOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's; unknown gives "". */
   timeZone?: string;
 }
 

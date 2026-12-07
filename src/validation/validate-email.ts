@@ -2,11 +2,14 @@ import { invalid, valid } from "./_shared.js";
 import type { ValidationResult } from "./validation-result.js";
 
 export interface ValidateEmailMessages {
+  /** Returned when the value is missing, empty or whitespace only. */
   required: string;
+  /** Returned when the value isn't like `name@domain.tld` or is over 254 characters. */
   invalidFormat: string;
 }
 
 export interface ValidateEmailOptions {
+  /** Replaces any of `DEFAULT_EMAIL_MESSAGES`; the rest keep the English copy. */
   messages?: Partial<ValidateEmailMessages>;
 }
 

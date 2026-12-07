@@ -2,6 +2,7 @@ import { createRegionDisplayNames, readRegionDisplayName } from "./_shared.js";
 import { getCountryByCode } from "./get-country-by-code.js";
 
 export interface GetCountryDisplayNameOptions {
+  /** Defaults to the runtime's; English if invalid or without Intl.DisplayNames. */
   locale?: string;
 }
 

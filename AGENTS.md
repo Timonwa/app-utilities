@@ -57,7 +57,7 @@ scripts/generate-docs.mjs   builds docs/ through the TypeScript compiler; holds 
 
 - More than two parameters means an options object: `fn(value, options)` or `fn(value, required, options)`.
 - `null` and `undefined` are accepted everywhere, including a `null` options argument, and read as empty. Inputs are never mutated.
-- Output a person reads takes a `locale`; anything calendar-dependent takes a `timeZone`. English-only output keeps English as its default; Intl formatters default to the runtime's locale. An invalid locale falls back to the runtime's.
+- Output a person reads takes a `locale`; anything calendar-dependent takes a `timeZone`. English-only output keeps English as its default; Intl formatters default to the runtime's locale. An invalid locale falls back to the runtime's, except where the function documents another fallback (the casing helpers use locale-independent casing; `getCountryDisplayName` uses the English name).
 - Feature-detect Intl APIs inside the function, never at module load (`sideEffects: false`), and fall back to English where one is missing: React Native's Hermes has no `PluralRules`, `RelativeTimeFormat`, `DurationFormat`, `Segmenter` or `DisplayNames`.
 - Return semantic values (`"critical"`, `{ from, to }`), never class names, components or UI copy.
 - Regexes on user input are linear: anchored, bounded, no nested or overlapping repeats. Trim a run of one character with a loop, not `/x+$/`.

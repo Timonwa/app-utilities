@@ -2,7 +2,9 @@ import { formatDateToIsoDate } from "../date/index.js";
 import { DEFAULT_FIRESTORE_FALLBACK, formatParsedFirestoreTimestamp } from "./_shared.js";
 
 export interface FormatFirestoreTimestampToIsoDateOptions {
+  /** Returned for input that doesn't parse or an unknown zone. Defaults to "—". */
   fallback?: string;
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's. */
   timeZone?: string;
 }
 

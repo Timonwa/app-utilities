@@ -1,6 +1,7 @@
 import { addYearsToMillis } from "./add-years-to-millis.js";
 
 export interface SubtractYearsFromMillisOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. */
   timeZone?: string;
 }
 

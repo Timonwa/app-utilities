@@ -3,9 +3,13 @@
  * country a form preselects, and country-to-currency or time-zone maps, are app config.
  */
 export interface Country {
+  /** The English name; `getCountryDisplayName` gives it in other languages. */
   readonly name: string;
+  /** The flag emoji, a pair of regional indicator symbols. */
   readonly flag: string;
+  /** ISO 3166-1 alpha-2, uppercase, such as "NG"; Kosovo has the user-assigned "XK". */
   readonly code: string;
+  /** "+" then digits, such as "+234"; NANP territories add the area code ("+1684"). */
   readonly dialCode: string;
 }
 

@@ -2,7 +2,9 @@ import { createNumberFormat } from "../number/_shared.js";
 import { isNumber } from "../number/is-number.js";
 
 export interface FormatCompactCurrencyAmountOptions {
+  /** Defaults to the runtime's; an invalid one falls back to it. */
   locale?: string;
+  /** "long" names scale and currency ("1.5 million US dollars"). Defaults to "short". */
   compactDisplay?: "short" | "long";
 }
 

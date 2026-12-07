@@ -1,8 +1,11 @@
 import { isWholeNumberInRange } from "./_shared.js";
 
 export interface ConvertTimeTo24HourOptions {
+  /** A whole number from 1 to 12; anything else gives `null`. */
   hours: number;
+  /** A whole number from 0 to 59; anything else gives `null`. */
   minutes: number;
+  /** Read in any case. 12 AM becomes hour 0 and 12 PM hour 12. */
   period: "AM" | "PM" | "am" | "pm";
 }
 

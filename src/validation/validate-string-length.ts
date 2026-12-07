@@ -13,14 +13,22 @@ import type { ValidationResult } from "./validation-result.js";
 type StringLengthDetails = { fieldName: string; minLength: number; maxLength: number };
 
 export interface ValidateStringLengthMessages {
+  /** Returned when the text is shorter than `minLength`; receives `{ fieldName,
+   *  minLength, maxLength }`, an unset `maxLength` as `Infinity`. */
   tooShort: ValidationMessage<StringLengthDetails>;
+  /** Returned when the text is longer than `maxLength`; receives `{ fieldName,
+   *  minLength, maxLength }`, an unset `maxLength` as `Infinity`. */
   tooLong: ValidationMessage<StringLengthDetails>;
 }
 
 export interface ValidateStringLengthOptions {
+  /** Inclusive, user-perceived characters; defaults to `0`, `NaN` fails every value. */
   minLength?: number;
+  /** Inclusive, user-perceived characters; unset is no limit, `NaN` fails every value. */
   maxLength?: number;
+  /** Names the field in messages; message functions get `""` when unset or blank. */
   fieldName?: string;
+  /** Replaces any of `DEFAULT_STRING_LENGTH_MESSAGES`; the rest keep the English copy. */
   messages?: Partial<ValidateStringLengthMessages>;
 }
 

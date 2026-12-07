@@ -1,7 +1,11 @@
 export interface MapNumberToRangeOptions {
+  /** The input that maps to `toMin`. Values outside the input range extrapolate. */
   fromMin: number;
+  /** The input that maps to `toMax`. Equal to `fromMin`, every result is `NaN`. */
   fromMax: number;
+  /** The output for `fromMin`. Above `toMax`, the mapping runs in reverse. */
   toMin: number;
+  /** The output for `fromMax`. */
   toMax: number;
 }
 

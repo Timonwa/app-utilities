@@ -1,4 +1,5 @@
 export interface CountWordsInStringOptions {
+  /** Tunes Intl.Segmenter for scripts such as Chinese. Defaults to the runtime's. */
   locale?: string;
 }
 

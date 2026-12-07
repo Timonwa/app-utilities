@@ -5,6 +5,10 @@ import {
 } from "./_shared.js";
 
 export interface FormatDecimalInputWithGroupingOptions {
+  /**
+   * Sets the group and decimal marks and the group sizes. Defaults to "en-US"; an
+   * invalid one falls back to the runtime's.
+   */
   locale?: string;
 }
 

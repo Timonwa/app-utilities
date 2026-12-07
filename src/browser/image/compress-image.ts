@@ -1,7 +1,12 @@
 export interface CompressImageOptions {
+  /** Pixels; shrinks to fit, keeping the aspect ratio. Ignored unless positive. */
   maxWidth?: number;
+  /** Pixels; shrinks to fit, keeping the aspect ratio. Ignored unless positive. */
   maxHeight?: number;
+  /** From 0 to 1, for lossy types such as JPEG and WebP. Defaults to 0.8. */
   quality?: number;
+  /** A MIME type such as "image/webp"; PNG if the browser can't encode it. Without it,
+   *  PNG and WebP keep their type, GIF and SVG are left alone, the rest become JPEG. */
   type?: string;
 }
 

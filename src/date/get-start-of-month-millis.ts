@@ -1,6 +1,7 @@
 import { getStartOfMonthInTimeZone, isTimeZoneGiven, readMillis } from "./_shared.js";
 
 export interface GetStartOfMonthMillisOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. */
   timeZone?: string;
 }
 

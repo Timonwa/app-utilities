@@ -3,8 +3,11 @@
 export type UsageLevel = "low" | "medium" | "high" | "critical";
 
 export interface GetUsageLevelOptions {
+  /** Percentage, inclusive, from which the level is "medium". Defaults to 50. */
   medium?: number;
+  /** Percentage, inclusive, from which the level is "high". Defaults to 70. */
   high?: number;
+  /** Percentage, inclusive, from which the level is "critical". Defaults to 90. */
   critical?: number;
 }
 

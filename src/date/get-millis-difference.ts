@@ -6,6 +6,7 @@ import {
 } from "./millis-constants.js";
 
 export interface GetMillisDifferenceOptions {
+  /** Defaults to "milliseconds". Floors to whole units; a day is exactly 24 hours. */
   unit?: "milliseconds" | "seconds" | "minutes" | "hours" | "days";
 }
 

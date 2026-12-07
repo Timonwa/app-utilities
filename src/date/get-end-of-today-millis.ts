@@ -1,6 +1,7 @@
 import { getEndOfDayMillis } from "./get-end-of-day-millis.js";
 
 export interface GetEndOfTodayMillisOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. */
   timeZone?: string;
 }
 

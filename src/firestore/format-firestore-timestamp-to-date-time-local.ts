@@ -2,6 +2,7 @@ import { formatDateToDateTimeLocal } from "../date/index.js";
 import { parseFirestoreTimestampToDate } from "./parse-firestore-timestamp-to-date.js";
 
 export interface FormatFirestoreTimestampToDateTimeLocalOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's; unknown gives "". */
   timeZone?: string;
 }
 

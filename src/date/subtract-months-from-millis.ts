@@ -1,6 +1,7 @@
 import { addMonthsToMillis } from "./add-months-to-millis.js";
 
 export interface SubtractMonthsFromMillisOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. */
   timeZone?: string;
 }
 

@@ -1,6 +1,7 @@
 import { getZonedDateParts, isTimeZoneGiven, readValidDate } from "./_shared.js";
 
 export interface IsDateTodayOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. */
   timeZone?: string;
 }
 

@@ -28,17 +28,17 @@ retryWithBackoff<T>(task: (attempt: number) => Promise<T> | T, options?: RetryWi
 
 Its options, `RetryWithBackoffOptions`:
 
-| Option                | Type                                                                        |
-| --------------------- | --------------------------------------------------------------------------- |
-| `attempts`            | `number` (optional)                                                         |
-| `baseDelayMillis`     | `number` (optional)                                                         |
-| `maxDelayMillis`      | `number` (optional)                                                         |
-| `jitter`              | `boolean` (optional)                                                        |
-| `shouldRetry`         | `(error: unknown, attempt: number) => boolean` (optional)                   |
-| `getRetryDelayMillis` | `(error: unknown, attempt: number) => number \| undefined` (optional)       |
-| `maxRetryAfterMillis` | `number` (optional)                                                         |
-| `onRetry`             | `(error: unknown, attempt: number, delayMillis: number) => void` (optional) |
-| `signal`              | `AbortSignal` (optional)                                                    |
+| Option                | Type                                                                        | Description                                                                       |
+| --------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `attempts`            | `number` (optional)                                                         | Total runs, the first included; floored to at least 1. Defaults to 3.             |
+| `baseDelayMillis`     | `number` (optional)                                                         | Ceiling of the first wait, doubled on each retry. Defaults to 500.                |
+| `maxDelayMillis`      | `number` (optional)                                                         | Cap on the backoff ceiling; hinted delays aren't capped by it. Defaults to 30000. |
+| `jitter`              | `boolean` (optional)                                                        | Waits a random time below the ceiling rather than the ceiling. Defaults to true.  |
+| `shouldRetry`         | `(error: unknown, attempt: number) => boolean` (optional)                   | Return false to rethrow at once; `attempt` is the 1-based run that failed.        |
+| `getRetryDelayMillis` | `(error: unknown, attempt: number) => number \| undefined` (optional)       | Replaces backoff, as for Retry-After; a negative or non-finite value is ignored.  |
+| `maxRetryAfterMillis` | `number` (optional)                                                         | A hinted delay above this rethrows at once instead of waiting. Defaults to 60000. |
+| `onRetry`             | `(error: unknown, attempt: number, delayMillis: number) => void` (optional) | Runs before each wait with the failed attempt and the chosen delay.               |
+| `signal`              | `AbortSignal` (optional)                                                    | Aborting rejects with its reason between runs or mid-wait, not during a run.      |
 
 Example:
 
@@ -59,9 +59,9 @@ waitForMillis(milliseconds: number, options?: WaitForMillisOptions | null): Prom
 
 Its options, `WaitForMillisOptions`:
 
-| Option   | Type                     |
-| -------- | ------------------------ |
-| `signal` | `AbortSignal` (optional) |
+| Option   | Type                     | Description                                                     |
+| -------- | ------------------------ | --------------------------------------------------------------- |
+| `signal` | `AbortSignal` (optional) | Aborting clears the timer and rejects with the signal's reason. |
 
 Example:
 

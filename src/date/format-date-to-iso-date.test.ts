@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDateToIsoDate } from "./index.js";
+import { formatDateToIsoDate, getTodayIsoDate } from "./index.js";
 
 describe("formatDateToIsoDate", () => {
   // toISOString() converts to UTC first — near midnight that is a different day.
@@ -45,5 +45,12 @@ describe("formatDateToIsoDate", () => {
 
   it("keeps the local behaviour when the option is absent", () => {
     expect(formatDateToIsoDate(new Date(2024, 0, 15), {})).toBe("2024-01-15");
+  });
+
+  // Every other date helper reads a null zone as "not given"; this one used to return "".
+  it("reads a null time zone as not given, like the other date helpers", () => {
+    const timeZone = null as unknown as string;
+    expect(formatDateToIsoDate(new Date(2024, 0, 15), { timeZone })).toBe("2024-01-15");
+    expect(getTodayIsoDate({ timeZone })).toBe(getTodayIsoDate());
   });
 });

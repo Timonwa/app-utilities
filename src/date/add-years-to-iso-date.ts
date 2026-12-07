@@ -5,6 +5,8 @@ import {
 } from "./_shared.js";
 
 export interface AddYearsToIsoDateOptions {
+  /** An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone.
+   *  A string with no offset is read as wall time there. */
   timeZone?: string;
 }
 

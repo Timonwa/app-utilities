@@ -53,11 +53,11 @@ generateReadableCode(options: GenerateReadableCodeOptions = {}): string
 
 Its options, `GenerateReadableCodeOptions`:
 
-| Option      | Type                |
-| ----------- | ------------------- |
-| `length`    | `number` (optional) |
-| `groupSize` | `number` (optional) |
-| `separator` | `string` (optional) |
+| Option      | Type                | Description                                                                       |
+| ----------- | ------------------- | --------------------------------------------------------------------------------- |
+| `length`    | `number` (optional) | Excludes separators; floored, and "" if negative or non-finite. Defaults to 8.    |
+| `groupSize` | `number` (optional) | Characters per group. Defaults to 4; 0, or at least `length`, turns grouping off. |
+| `separator` | `string` (optional) | Placed between groups. Defaults to "-".                                           |
 
 Example:
 

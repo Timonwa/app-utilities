@@ -41,9 +41,9 @@ addDaysToIsoDate(isoString: string | null | undefined, days: number, options?: A
 
 Its options, `AddDaysToIsoDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. A string with no offset is read as wall time there. |
 
 Example:
 
@@ -61,9 +61,9 @@ addDaysToMillis(millis: number | null | undefined, days: number, options?: AddDa
 
 Its options, `AddDaysToMillisOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                     |
+| ---------- | ------------------- | ------------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | Counts calendar days in this IANA zone; without one, a day is exactly 24 hours. |
 
 Example:
 
@@ -179,9 +179,9 @@ addMonthsToIsoDate(isoString: string | null | undefined, months: number, options
 
 Its options, `AddMonthsToIsoDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. A string with no offset is read as wall time there. |
 
 Example:
 
@@ -199,9 +199,9 @@ addMonthsToMillis(millis: number | null | undefined, months: number, options?: A
 
 Its options, `AddMonthsToMillisOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -233,9 +233,9 @@ addYearsToIsoDate(isoString: string | null | undefined, years: number, options?:
 
 Its options, `AddYearsToIsoDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. A string with no offset is read as wall time there. |
 
 Example:
 
@@ -253,9 +253,9 @@ addYearsToMillis(millis: number | null | undefined, years: number, options?: Add
 
 Its options, `AddYearsToMillisOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -385,11 +385,11 @@ createDateFromComponents(components: CreateDateFromComponentsOptions): Date
 
 Its options, `CreateDateFromComponentsOptions`:
 
-| Option  | Type     |
-| ------- | -------- |
-| `year`  | `number` |
-| `month` | `number` |
-| `day`   | `number` |
+| Option  | Type     | Description                                                                    |
+| ------- | -------- | ------------------------------------------------------------------------------ |
+| `year`  | `number` | Taken as given, so 99 is the year 99, not 1999.                                |
+| `month` | `number` | 1 is January. Values outside 1–12 roll over into other years, as in `Date`.    |
+| `day`   | `number` | Day of the month. Out of range rolls over: 0 is the previous month's last day. |
 
 Example:
 
@@ -435,10 +435,10 @@ formatDateToDateTimeLocal(date: Date | null | undefined, options: FormatDateToDa
 
 Its options, `FormatDateToDateTimeLocalOptions`:
 
-| Option           | Type                 |
-| ---------------- | -------------------- |
-| `timeZone`       | `string`             |
-| `includeSeconds` | `boolean` (optional) |
+| Option           | Type                 | Description                                                              |
+| ---------------- | -------------------- | ------------------------------------------------------------------------ |
+| `timeZone`       | `string`             | An IANA zone such as "Africa/Lagos"; the value is wall-clock time there. |
+| `includeSeconds` | `boolean` (optional) | Appends ":ss" to the value. Defaults to `false`.                         |
 
 Example:
 
@@ -456,9 +456,9 @@ formatDateToIsoDate(date: Date | null | undefined, options?: FormatDateToIsoDate
 
 Its options, `FormatDateToIsoDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -468,7 +468,7 @@ formatDateToIsoDate(new Date("2026-03-08T23:30:00Z"), { timeZone: "Africa/Lagos"
 
 ### `formatDateToReadableDate`
 
-A localized long date — "January 15, 2024" in en-US. `locale` defaults to the runtime's, and the day is the runtime's local one unless `timeZone` is set. Other Intl options adjust it; a `dateStyle` or `timeStyle` replaces the long-date defaults. `""` for an invalid date, `null`, an invalid locale or options Intl rejects.
+A localized long date — "January 15, 2024" in en-US. `locale` defaults to the runtime's, and the day is the runtime's local one unless `timeZone` is set. Other Intl options adjust it; a `dateStyle` or `timeStyle` replaces the long-date defaults. `""` for an invalid date, `null` or options Intl rejects.
 
 ```ts
 formatDateToReadableDate(date: Date | null | undefined, options?: FormatDateToReadableDateOptions): string
@@ -476,29 +476,11 @@ formatDateToReadableDate(date: Date | null | undefined, options?: FormatDateToRe
 
 Its options, `FormatDateToReadableDateOptions`:
 
-| Option                   | Type                                                                                                            |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `locale`                 | `string` (optional)                                                                                             |
-| `localeMatcher`          | `"best fit" \| "lookup" \| undefined` (optional)                                                                |
-| `weekday`                | `"long" \| "short" \| "narrow" \| undefined` (optional)                                                         |
-| `era`                    | `"long" \| "short" \| "narrow" \| undefined` (optional)                                                         |
-| `year`                   | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `month`                  | `"numeric" \| "2-digit" \| "long" \| "short" \| "narrow" \| undefined` (optional)                               |
-| `day`                    | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `hour`                   | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `minute`                 | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `second`                 | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `timeZoneName`           | `"short" \| "long" \| "shortOffset" \| "longOffset" \| "shortGeneric" \| "longGeneric" \| undefined` (optional) |
-| `formatMatcher`          | `"best fit" \| "basic" \| undefined` (optional)                                                                 |
-| `hour12`                 | `boolean \| undefined` (optional)                                                                               |
-| `timeZone`               | `string \| undefined` (optional)                                                                                |
-| `calendar`               | `string \| undefined` (optional)                                                                                |
-| `dayPeriod`              | `"narrow" \| "short" \| "long" \| undefined` (optional)                                                         |
-| `numberingSystem`        | `string \| undefined` (optional)                                                                                |
-| `dateStyle`              | `"full" \| "long" \| "medium" \| "short" \| undefined` (optional)                                               |
-| `timeStyle`              | `"full" \| "long" \| "medium" \| "short" \| undefined` (optional)                                               |
-| `hourCycle`              | `"h11" \| "h12" \| "h23" \| "h24" \| undefined` (optional)                                                      |
-| `fractionalSecondDigits` | `1 \| 2 \| 3 \| undefined` (optional)                                                                           |
+| Option   | Type                | Description                                                                   |
+| -------- | ------------------- | ----------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one. |
+
+It also accepts every option of [`Intl.DateTimeFormatOptions`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#options), passed to Intl.
 
 Example:
 
@@ -508,7 +490,7 @@ formatDateToReadableDate(new Date(2024, 0, 15), { locale: "en-US" }); // "Januar
 
 ### `formatDateToReadableDateTime`
 
-A localized long date with the time — "January 15, 2024 at 3:30 PM" in en-US. `locale` defaults to the runtime's, and the time zone is the runtime's local one unless you pass `timeZone`. `""` for an invalid date, `null`, an invalid locale or an unknown zone.
+A localized long date with the time — "January 15, 2024 at 3:30 PM" in en-US. `locale` defaults to the runtime's, and the time zone is the runtime's local one unless you pass `timeZone`. `""` for an invalid date, `null` or an unknown zone.
 
 ```ts
 formatDateToReadableDateTime(date: Date | null | undefined, options?: FormatDateToReadableDateTimeOptions): string
@@ -516,10 +498,10 @@ formatDateToReadableDateTime(date: Date | null | undefined, options?: FormatDate
 
 Its options, `FormatDateToReadableDateTimeOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------- |
+| `locale`   | `string` (optional) | A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one. |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone.     |
 
 Example:
 
@@ -537,9 +519,9 @@ formatDateToRelative(date: Date | null | undefined, options?: FormatDateToRelati
 
 Its options, `FormatDateToRelativeOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                   |
+| -------- | ------------------- | ----------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one. |
 
 Example:
 
@@ -557,9 +539,9 @@ formatDateToRelativeShort(date: Date | null | undefined, options?: FormatDateToR
 
 Its options, `FormatDateToRelativeShortOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                      |
+| -------- | ------------------- | -------------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | A BCP 47 tag such as "fr". Defaults to "en"; an invalid one gives the runtime's. |
 
 Example:
 
@@ -569,7 +551,7 @@ formatDateToRelativeShort(new Date(Date.now() - 300_000)); // "5m ago"
 
 ### `formatDateToShortDate`
 
-A localized numeric date — "1/15/24" in en-US, "15/01/24" in en-GB. Locale-aware on purpose: a hardcoded MM/DD/YYYY shows US ordering to everyone. `locale` defaults to the runtime's, and the day is the runtime's local one unless you pass `timeZone`. `""` for an invalid date, `null`, an invalid locale or an unknown zone.
+A localized numeric date — "1/15/24" in en-US, "15/01/24" in en-GB. Locale-aware on purpose: a hardcoded MM/DD/YYYY shows US ordering to everyone. `locale` defaults to the runtime's, and the day is the runtime's local one unless you pass `timeZone`. `""` for an invalid date, `null` or an unknown zone.
 
 ```ts
 formatDateToShortDate(date: Date | null | undefined, options?: FormatDateToShortDateOptions): string
@@ -577,10 +559,10 @@ formatDateToShortDate(date: Date | null | undefined, options?: FormatDateToShort
 
 Its options, `FormatDateToShortDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------- |
+| `locale`   | `string` (optional) | A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one. |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone.     |
 
 Example:
 
@@ -598,10 +580,10 @@ formatIsoToOrdinalDate(isoString: string | null | undefined, options?: FormatIso
 
 Its options, `FormatIsoToOrdinalDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                                                                          |
+| ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `locale`   | `string` (optional) | Omitted or English gives "22nd Jun, 2023"; another BCP 47 tag uses Intl's format. An invalid one falls back to the runtime's locale. |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. A string with no offset is read as wall time there.        |
 
 Example:
 
@@ -611,7 +593,7 @@ formatIsoToOrdinalDate("2023-06-22"); // "22nd Jun, 2023"
 
 ### `formatIsoToReadableDate`
 
-An ISO string as a localized long date — "January 15, 2024" in en-US. `locale` defaults to the runtime's. A bare YYYY-MM-DD is that calendar day, in the runtime's zone or in `timeZone`, which also reads a string with no offset. Other Intl options adjust it; a `dateStyle` or `timeStyle` replaces the defaults. `""` for a string that isn't ISO, `null`, an invalid locale or options Intl rejects.
+An ISO string as a localized long date — "January 15, 2024" in en-US. `locale` defaults to the runtime's. A bare YYYY-MM-DD is that calendar day, in the runtime's zone or in `timeZone`, which also reads a string with no offset. Other Intl options adjust it; a `dateStyle` or `timeStyle` replaces the defaults. `""` for a string that isn't ISO, `null` or options Intl rejects.
 
 ```ts
 formatIsoToReadableDate(isoString: string | null | undefined, options?: FormatIsoToReadableDateOptions): string
@@ -619,29 +601,11 @@ formatIsoToReadableDate(isoString: string | null | undefined, options?: FormatIs
 
 Its options, `FormatIsoToReadableDateOptions`:
 
-| Option                   | Type                                                                                                            |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `locale`                 | `string` (optional)                                                                                             |
-| `localeMatcher`          | `"best fit" \| "lookup" \| undefined` (optional)                                                                |
-| `weekday`                | `"long" \| "short" \| "narrow" \| undefined` (optional)                                                         |
-| `era`                    | `"long" \| "short" \| "narrow" \| undefined` (optional)                                                         |
-| `year`                   | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `month`                  | `"numeric" \| "2-digit" \| "long" \| "short" \| "narrow" \| undefined` (optional)                               |
-| `day`                    | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `hour`                   | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `minute`                 | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `second`                 | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `timeZoneName`           | `"short" \| "long" \| "shortOffset" \| "longOffset" \| "shortGeneric" \| "longGeneric" \| undefined` (optional) |
-| `formatMatcher`          | `"best fit" \| "basic" \| undefined` (optional)                                                                 |
-| `hour12`                 | `boolean \| undefined` (optional)                                                                               |
-| `timeZone`               | `string \| undefined` (optional)                                                                                |
-| `calendar`               | `string \| undefined` (optional)                                                                                |
-| `dayPeriod`              | `"narrow" \| "short" \| "long" \| undefined` (optional)                                                         |
-| `numberingSystem`        | `string \| undefined` (optional)                                                                                |
-| `dateStyle`              | `"full" \| "long" \| "medium" \| "short" \| undefined` (optional)                                               |
-| `timeStyle`              | `"full" \| "long" \| "medium" \| "short" \| undefined` (optional)                                               |
-| `hourCycle`              | `"h11" \| "h12" \| "h23" \| "h24" \| undefined` (optional)                                                      |
-| `fractionalSecondDigits` | `1 \| 2 \| 3 \| undefined` (optional)                                                                           |
+| Option   | Type                | Description                                                                   |
+| -------- | ------------------- | ----------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one. |
+
+It also accepts every option of [`Intl.DateTimeFormatOptions`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#options), passed to Intl.
 
 Example:
 
@@ -651,7 +615,7 @@ formatIsoToReadableDate("2024-01-15", { locale: "en-US" }); // "January 15, 2024
 
 ### `formatIsoToReadableDateTime`
 
-An ISO string as a localized date and time — "January 15, 2024 at 10:30 AM" in en-US. `locale` defaults to the runtime's. Shown in the runtime's local time zone, or in `timeZone` when given; a string with no offset is wall time in that same zone. `""` for a string that isn't ISO, `null`, an invalid locale or an unknown zone.
+An ISO string as a localized date and time — "January 15, 2024 at 10:30 AM" in en-US. `locale` defaults to the runtime's. Shown in the runtime's local time zone, or in `timeZone` when given; a string with no offset is wall time in that same zone. `""` for a string that isn't ISO, `null` or an unknown zone.
 
 ```ts
 formatIsoToReadableDateTime(isoString: string | null | undefined, options?: FormatIsoToReadableDateTimeOptions): string
@@ -659,10 +623,10 @@ formatIsoToReadableDateTime(isoString: string | null | undefined, options?: Form
 
 Its options, `FormatIsoToReadableDateTimeOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `locale`   | `string` (optional) | A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one.                                                 |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. A string with no offset is read as wall time there. |
 
 Example:
 
@@ -680,9 +644,9 @@ formatIsoToRelative(isoString: string | null | undefined, options?: FormatIsoToR
 
 Its options, `FormatIsoToRelativeOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                   |
+| -------- | ------------------- | ----------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one. |
 
 Example:
 
@@ -700,9 +664,9 @@ formatIsoToRelativeShort(isoString: string | null | undefined, options?: FormatI
 
 Its options, `FormatIsoToRelativeShortOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                      |
+| -------- | ------------------- | -------------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | A BCP 47 tag such as "fr". Defaults to "en"; an invalid one gives the runtime's. |
 
 Example:
 
@@ -712,7 +676,7 @@ formatIsoToRelativeShort(new Date(Date.now() - 300_000).toISOString()); // "5m a
 
 ### `formatIsoToShortDate`
 
-An ISO string as a localized numeric date — "1/15/24" in en-US. `locale` defaults to the runtime's. A bare YYYY-MM-DD is that calendar day; the day is the runtime's local one, or `timeZone`'s when given, which also reads a string with no offset. `""` for a string that isn't ISO, `null`, an invalid locale or an unknown zone.
+An ISO string as a localized numeric date — "1/15/24" in en-US. `locale` defaults to the runtime's. A bare YYYY-MM-DD is that calendar day; the day is the runtime's local one, or `timeZone`'s when given, which also reads a string with no offset. `""` for a string that isn't ISO, `null` or an unknown zone.
 
 ```ts
 formatIsoToShortDate(isoString: string | null | undefined, options?: FormatIsoToShortDateOptions): string
@@ -720,10 +684,10 @@ formatIsoToShortDate(isoString: string | null | undefined, options?: FormatIsoTo
 
 Its options, `FormatIsoToShortDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `locale`   | `string` (optional) | A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one.                                                 |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. A string with no offset is read as wall time there. |
 
 Example:
 
@@ -741,9 +705,9 @@ formatMillisToIsoDate(millis: number | null | undefined, options?: FormatMillisT
 
 Its options, `FormatMillisToIsoDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -753,7 +717,7 @@ formatMillisToIsoDate(Date.UTC(2026, 2, 8, 23, 30), { timeZone: "Africa/Lagos" }
 
 ### `formatMillisToReadableDate`
 
-A millis timestamp as a localized long date — "January 15, 2024" in en-US. `locale` defaults to the runtime's, and the day is the runtime's local one unless `timeZone` is set. Other Intl options adjust it; a `dateStyle` or `timeStyle` replaces the defaults. `""` for `null`, `NaN`, out-of-range millis, an invalid locale or options Intl rejects.
+A millis timestamp as a localized long date — "January 15, 2024" in en-US. `locale` defaults to the runtime's, and the day is the runtime's local one unless `timeZone` is set. Other Intl options adjust it; a `dateStyle` or `timeStyle` replaces the defaults. `""` for `null`, `NaN`, out-of-range millis or options Intl rejects.
 
 ```ts
 formatMillisToReadableDate(millis: number | null | undefined, options?: FormatMillisToReadableDateOptions): string
@@ -761,29 +725,11 @@ formatMillisToReadableDate(millis: number | null | undefined, options?: FormatMi
 
 Its options, `FormatMillisToReadableDateOptions`:
 
-| Option                   | Type                                                                                                            |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `locale`                 | `string` (optional)                                                                                             |
-| `localeMatcher`          | `"best fit" \| "lookup" \| undefined` (optional)                                                                |
-| `weekday`                | `"long" \| "short" \| "narrow" \| undefined` (optional)                                                         |
-| `era`                    | `"long" \| "short" \| "narrow" \| undefined` (optional)                                                         |
-| `year`                   | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `month`                  | `"numeric" \| "2-digit" \| "long" \| "short" \| "narrow" \| undefined` (optional)                               |
-| `day`                    | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `hour`                   | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `minute`                 | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `second`                 | `"numeric" \| "2-digit" \| undefined` (optional)                                                                |
-| `timeZoneName`           | `"short" \| "long" \| "shortOffset" \| "longOffset" \| "shortGeneric" \| "longGeneric" \| undefined` (optional) |
-| `formatMatcher`          | `"best fit" \| "basic" \| undefined` (optional)                                                                 |
-| `hour12`                 | `boolean \| undefined` (optional)                                                                               |
-| `timeZone`               | `string \| undefined` (optional)                                                                                |
-| `calendar`               | `string \| undefined` (optional)                                                                                |
-| `dayPeriod`              | `"narrow" \| "short" \| "long" \| undefined` (optional)                                                         |
-| `numberingSystem`        | `string \| undefined` (optional)                                                                                |
-| `dateStyle`              | `"full" \| "long" \| "medium" \| "short" \| undefined` (optional)                                               |
-| `timeStyle`              | `"full" \| "long" \| "medium" \| "short" \| undefined` (optional)                                               |
-| `hourCycle`              | `"h11" \| "h12" \| "h23" \| "h24" \| undefined` (optional)                                                      |
-| `fractionalSecondDigits` | `1 \| 2 \| 3 \| undefined` (optional)                                                                           |
+| Option   | Type                | Description                                                                   |
+| -------- | ------------------- | ----------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one. |
+
+It also accepts every option of [`Intl.DateTimeFormatOptions`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat/DateTimeFormat#options), passed to Intl.
 
 Example:
 
@@ -793,7 +739,7 @@ formatMillisToReadableDate(1705320000000, { locale: "en-US", timeZone: "UTC" });
 
 ### `formatMillisToReadableDateTime`
 
-A millis timestamp as a localized date and time — "January 15, 2024 at 3:30 PM" in en-US. `locale` defaults to the runtime's. Shown in the runtime's local time zone, or in `timeZone` when given. `""` for `null`, `NaN`, millis beyond a Date's range, an invalid locale or an unknown zone.
+A millis timestamp as a localized date and time — "January 15, 2024 at 3:30 PM" in en-US. `locale` defaults to the runtime's. Shown in the runtime's local time zone, or in `timeZone` when given. `""` for `null`, `NaN`, millis beyond a Date's range or an unknown zone.
 
 ```ts
 formatMillisToReadableDateTime(millis: number | null | undefined, options?: FormatMillisToReadableDateTimeOptions): string
@@ -801,10 +747,10 @@ formatMillisToReadableDateTime(millis: number | null | undefined, options?: Form
 
 Its options, `FormatMillisToReadableDateTimeOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------- |
+| `locale`   | `string` (optional) | A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one. |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone.     |
 
 Example:
 
@@ -822,9 +768,9 @@ formatMillisToRelative(millis: number | null | undefined, options?: FormatMillis
 
 Its options, `FormatMillisToRelativeOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                   |
+| -------- | ------------------- | ----------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one. |
 
 Example:
 
@@ -842,9 +788,9 @@ formatMillisToRelativeShort(millis: number | null | undefined, options?: FormatM
 
 Its options, `FormatMillisToRelativeShortOptions`:
 
-| Option   | Type                |
-| -------- | ------------------- |
-| `locale` | `string` (optional) |
+| Option   | Type                | Description                                                                      |
+| -------- | ------------------- | -------------------------------------------------------------------------------- |
+| `locale` | `string` (optional) | A BCP 47 tag such as "fr". Defaults to "en"; an invalid one gives the runtime's. |
 
 Example:
 
@@ -854,7 +800,7 @@ formatMillisToRelativeShort(Date.now() - 300_000); // "5m ago"
 
 ### `formatMillisToShortDate`
 
-A millis timestamp as a localized numeric date — "1/15/24" in en-US. `locale` defaults to the runtime's, and the day is the runtime's local one unless you pass `timeZone`. `""` for `null`, `NaN`, millis beyond a Date's range, an invalid locale or an unknown zone.
+A millis timestamp as a localized numeric date — "1/15/24" in en-US. `locale` defaults to the runtime's, and the day is the runtime's local one unless you pass `timeZone`. `""` for `null`, `NaN`, millis beyond a Date's range or an unknown zone.
 
 ```ts
 formatMillisToShortDate(millis: number | null | undefined, options?: FormatMillisToShortDateOptions): string
@@ -862,10 +808,10 @@ formatMillisToShortDate(millis: number | null | undefined, options?: FormatMilli
 
 Its options, `FormatMillisToShortDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `locale`   | `string` (optional) |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------- |
+| `locale`   | `string` (optional) | A BCP 47 tag such as "fr". Defaults to the runtime's, as does an invalid one. |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone.     |
 
 Example:
 
@@ -983,9 +929,9 @@ getEndOfDayMillis(millis: number | null | undefined, options?: GetEndOfDayMillis
 
 Its options, `GetEndOfDayMillisOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -1017,9 +963,9 @@ getEndOfMonthMillis(millis: number | null | undefined, options?: GetEndOfMonthMi
 
 Its options, `GetEndOfMonthMillisOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -1037,9 +983,9 @@ getEndOfTodayMillis(options?: GetEndOfTodayMillisOptions): number
 
 Its options, `GetEndOfTodayMillisOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -1057,9 +1003,9 @@ getMillisDifference(startMillis: number | null | undefined, endMillis: number | 
 
 Its options, `GetMillisDifferenceOptions`:
 
-| Option | Type                                                                       |
-| ------ | -------------------------------------------------------------------------- |
-| `unit` | `"milliseconds" \| "seconds" \| "minutes" \| "hours" \| "days"` (optional) |
+| Option | Type                                                                       | Description                                                                   |
+| ------ | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `unit` | `"milliseconds" \| "seconds" \| "minutes" \| "hours" \| "days"` (optional) | Defaults to "milliseconds". Floors to whole units; a day is exactly 24 hours. |
 
 Example:
 
@@ -1107,9 +1053,9 @@ getStartOfDayMillis(millis: number | null | undefined, options?: GetStartOfDayMi
 
 Its options, `GetStartOfDayMillisOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -1141,9 +1087,9 @@ getStartOfMonthMillis(millis: number | null | undefined, options?: GetStartOfMon
 
 Its options, `GetStartOfMonthMillisOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -1161,9 +1107,9 @@ getStartOfTodayMillis(options?: GetStartOfTodayMillisOptions): number
 
 Its options, `GetStartOfTodayMillisOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -1195,9 +1141,9 @@ getTodayIsoDate(options?: GetTodayIsoDateOptions): string
 
 Its options, `GetTodayIsoDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -1243,9 +1189,9 @@ isDateToday(date: Date | null | undefined, options?: IsDateTodayOptions): boolea
 
 Its options, `IsDateTodayOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -1319,9 +1265,9 @@ isIsoDateToday(isoString: string | null | undefined, options?: IsIsoDateTodayOpt
 
 Its options, `IsIsoDateTodayOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. A string with no offset is read as wall time there. |
 
 Example:
 
@@ -1367,9 +1313,9 @@ isMillisToday(millis: number | null | undefined, options?: IsMillisTodayOptions)
 
 Its options, `IsMillisTodayOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -1443,10 +1389,10 @@ parseDateTimeLocal(value: string | null | undefined, options: ParseDateTimeLocal
 
 Its options, `ParseDateTimeLocalOptions`:
 
-| Option      | Type                                          |
-| ----------- | --------------------------------------------- |
-| `timeZone`  | `string`                                      |
-| `ambiguous` | `"earlier" \| "later" \| "reject"` (optional) |
+| Option      | Type                                          | Description                                                                    |
+| ----------- | --------------------------------------------- | ------------------------------------------------------------------------------ |
+| `timeZone`  | `string`                                      | An IANA zone such as "Africa/Lagos"; the value is wall-clock time there.       |
+| `ambiguous` | `"earlier" \| "later" \| "reject"` (optional) | Picks the instant for a time DST repeats; the default "reject" returns `null`. |
 
 Example:
 
@@ -1478,9 +1424,9 @@ subtractDaysFromIsoDate(isoString: string | null | undefined, days: number, opti
 
 Its options, `SubtractDaysFromIsoDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. A string with no offset is read as wall time there. |
 
 Example:
 
@@ -1498,9 +1444,9 @@ subtractDaysFromMillis(millis: number | null | undefined, days: number, options?
 
 Its options, `SubtractDaysFromMillisOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                     |
+| ---------- | ------------------- | ------------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | Counts calendar days in this IANA zone; without one, a day is exactly 24 hours. |
 
 Example:
 
@@ -1616,9 +1562,9 @@ subtractMonthsFromIsoDate(isoString: string | null | undefined, months: number, 
 
 Its options, `SubtractMonthsFromIsoDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. A string with no offset is read as wall time there. |
 
 Example:
 
@@ -1636,9 +1582,9 @@ subtractMonthsFromMillis(millis: number | null | undefined, months: number, opti
 
 Its options, `SubtractMonthsFromMillisOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 
@@ -1670,9 +1616,9 @@ subtractYearsFromIsoDate(isoString: string | null | undefined, years: number, op
 
 Its options, `SubtractYearsFromIsoDateOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                                                                                   |
+| ---------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. A string with no offset is read as wall time there. |
 
 Example:
 
@@ -1690,9 +1636,9 @@ subtractYearsFromMillis(millis: number | null | undefined, years: number, option
 
 Its options, `SubtractYearsFromMillisOptions`:
 
-| Option     | Type                |
-| ---------- | ------------------- |
-| `timeZone` | `string` (optional) |
+| Option     | Type                | Description                                                               |
+| ---------- | ------------------- | ------------------------------------------------------------------------- |
+| `timeZone` | `string` (optional) | An IANA zone such as "Africa/Lagos". Defaults to the runtime's time zone. |
 
 Example:
 

@@ -1,10 +1,15 @@
 import { joinUrlPath } from "./join-url-path.js";
 
 export interface GetOgImageUrlOptions {
+  /** The image endpoint, joined to `siteUrl`. Defaults to "/api/og". */
   path?: string;
+  /** An origin such as "https://example.com"; a trailing slash is fine. */
   siteUrl: string;
+  /** Sent as the `title` query param; left out when empty. */
   title?: string;
+  /** Sent as the `subtitle` query param; left out when empty. */
   subtitle?: string;
+  /** Returned as it is in place of the generated URL when set. */
   coverImage?: string | null;
 }
 

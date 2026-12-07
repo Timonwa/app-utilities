@@ -1,4 +1,8 @@
 export interface ParseCurrencyStringOptions {
+  /**
+   * Forces the decimal mark, so the other one must form 3-digit groups. Unset, it is
+   * the last of "." and "," when both appear, else ".".
+   */
   decimalSeparator?: "." | ",";
 }
 
@@ -25,9 +29,10 @@ interface CurrencyAffix {
 /**
  * Parses a currency string such as `"$1,234.50"` or `"(₦1,234)"` into a number, or `null`
  * when it isn't one — it never guesses. Symbols, codes and spaces only at the edges; a
- * sign or accounting parentheses make it negative. With both `.` and `,` the last is the
- * decimal point (`"1.234,56"`); with one kind it is `.` unless `decimalSeparator` says
- * otherwise, and thousands groups must be exactly 3 digits, so `"1,5"` is `null`.
+ * sign or accounting parentheses make it negative. `decimalSeparator` fixes the decimal
+ * point; without it, the last of `.` and `,` is the decimal point when both appear
+ * (`"1.234,56"`) and `.` when only one kind does. Thousands groups must be exactly 3
+ * digits, so `"1,5"` is `null`.
  *
  * @example parseCurrencyString("₦1,234.50") // 1234.5
  * @example parseCurrencyString("1.234,50") // 1234.5

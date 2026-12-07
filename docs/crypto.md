@@ -25,11 +25,11 @@ createHmacSignature(message: string | Uint8Array | null | undefined, options: Cr
 
 Its options, `CreateHmacSignatureOptions`:
 
-| Option      | Type                              |
-| ----------- | --------------------------------- |
-| `secret`    | `HmacSecret \| null \| undefined` |
-| `algorithm` | `HmacAlgorithm` (optional)        |
-| `encoding`  | `SignatureEncoding` (optional)    |
+| Option      | Type                              | Description                                                                       |
+| ----------- | --------------------------------- | --------------------------------------------------------------------------------- |
+| `secret`    | `HmacSecret \| null \| undefined` | A string is read as UTF-8; pass bytes for a decoded key. Empty or missing throws. |
+| `algorithm` | `HmacAlgorithm` (optional)        | Defaults to "SHA-256".                                                            |
+| `encoding`  | `SignatureEncoding` (optional)    | Defaults to "hex", in lowercase.                                                  |
 
 Example:
 
@@ -75,12 +75,12 @@ verifyHmacSignature(message: string | Uint8Array | null | undefined, options: Ve
 
 Its options, `VerifyHmacSignatureOptions`:
 
-| Option      | Type                              |
-| ----------- | --------------------------------- |
-| `signature` | `string \| null \| undefined`     |
-| `secret`    | `HmacSecret \| null \| undefined` |
-| `algorithm` | `HmacAlgorithm` (optional)        |
-| `encoding`  | `SignatureEncoding` (optional)    |
+| Option      | Type                              | Description                                                                  |
+| ----------- | --------------------------------- | ---------------------------------------------------------------------------- |
+| `signature` | `string \| null \| undefined`     | No scheme prefix such as "sha256="; hex is case-insensitive. Empty is false. |
+| `secret`    | `HmacSecret \| null \| undefined` | A string is read as UTF-8; pass bytes for a decoded key. Empty is false.     |
+| `algorithm` | `HmacAlgorithm` (optional)        | Defaults to "SHA-256".                                                       |
+| `encoding`  | `SignatureEncoding` (optional)    | How `signature` is written. Defaults to "hex".                               |
 
 Example:
 

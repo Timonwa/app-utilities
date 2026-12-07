@@ -2,7 +2,9 @@ import { formatCurrencyFromMinorUnit } from "./format-currency-from-minor-unit.j
 import { getCurrencyFractionDigits } from "./get-currency-fraction-digits.js";
 
 export interface FormatCurrencyMapFromMinorUnitsOptions {
+  /** Defaults to the runtime's; an invalid one falls back to it. */
   locale?: string;
+  /** Drops zero totals but keeps negative ones. Defaults to `true`. */
   hideZero?: boolean;
 }
 
