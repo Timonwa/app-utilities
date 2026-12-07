@@ -16,3 +16,15 @@ export function formatParsedFirestoreTimestamp(
     return "";
   }
 }
+
+/** The `{ seconds, nanoseconds }` wire shape for finite millis. */
+export function toSerializedTimestamp(millis: number): {
+  seconds: number;
+  nanoseconds: number;
+} {
+  const seconds = Math.floor(millis / 1000);
+  const nanoseconds = Math.round((millis - seconds * 1000) * 1_000_000);
+  // Rounding a fraction just under the next second gives 1e9, which no Timestamp accepts.
+  if (nanoseconds === 1_000_000_000) return { seconds: seconds + 1, nanoseconds: 0 };
+  return { seconds, nanoseconds };
+}

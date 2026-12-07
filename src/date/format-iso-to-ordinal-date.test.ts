@@ -50,4 +50,52 @@ describe("formatIsoToOrdinalDate", () => {
       formatIsoToOrdinalDate("2023-06-22T10:00:00Z", { timeZone: "Mars/Olympus" }),
     ).toBe("");
   });
+  it("keeps the English ordinal for an English locale", () => {
+    expect(formatIsoToOrdinalDate("2023-06-22", { locale: "en" })).toBe("22nd Jun, 2023");
+    expect(formatIsoToOrdinalDate("2023-06-22", { locale: "en-GB" })).toBe(
+      "22nd Jun, 2023",
+    );
+    expect(formatIsoToOrdinalDate("2023-06-22", null)).toBe("22nd Jun, 2023");
+  });
+
+  // Used to print "22nd Jun, 2023" whatever the locale.
+  it("uses Intl's day, short month and year for any other locale", () => {
+    const intl = (locale: string) =>
+      new Intl.DateTimeFormat(locale, {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }).format(new Date(2023, 5, 22));
+    expect(formatIsoToOrdinalDate("2023-06-22", { locale: "de" })).toBe(intl("de"));
+    expect(formatIsoToOrdinalDate("2023-06-22", { locale: "fr" })).toBe(intl("fr"));
+  });
+
+  it("formats a non-English locale on the timeZone's calendar", () => {
+    expect(
+      formatIsoToOrdinalDate("2023-06-22T23:30:00Z", {
+        locale: "de",
+        timeZone: "Africa/Lagos",
+      }),
+    ).toBe(
+      new Intl.DateTimeFormat("de", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(Date.UTC(2023, 5, 23))),
+    );
+    expect(
+      formatIsoToOrdinalDate("2023-06-22T10:00:00Z", {
+        locale: "de",
+        timeZone: "Mars/Olympus",
+      }),
+    ).toBe("");
+  });
+
+  it("treats an invalid locale as the runtime's", () => {
+    const runtimeLocale = new Intl.DateTimeFormat().resolvedOptions().locale;
+    expect(formatIsoToOrdinalDate("2023-06-22", { locale: "xx-invalid!!" })).toBe(
+      formatIsoToOrdinalDate("2023-06-22", { locale: runtimeLocale }),
+    );
+  });
 });

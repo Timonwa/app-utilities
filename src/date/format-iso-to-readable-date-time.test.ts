@@ -15,22 +15,22 @@ describe("formatIsoToReadableDateTime", () => {
   });
 
   it("matches its documented example in every time zone", () => {
-    expect(formatIsoToReadableDateTime("2024-01-15T10:30:00")).toBe(
+    expect(formatIsoToReadableDateTime("2024-01-15T10:30:00", { locale: "en-US" })).toBe(
       "January 15, 2024 at 10:30 AM",
     );
   });
 
   it("reads a bare YYYY-MM-DD as local midnight", () => {
-    expect(formatIsoToReadableDateTime("2024-01-15")).toBe(
+    expect(formatIsoToReadableDateTime("2024-01-15", { locale: "en-US" })).toBe(
       "January 15, 2024 at 12:00 AM",
     );
   });
 
-  it("returns an empty string for null, non-ISO strings or an invalid locale", () => {
+  it("returns an empty string for null, non-ISO strings; an invalid locale falls back to the runtime's", () => {
     expect(formatIsoToReadableDateTime(null)).toBe("");
     expect(formatIsoToReadableDateTime("Mon, 15 Jan 2024 10:30:00 GMT")).toBe("");
     expect(formatIsoToReadableDateTime("2024-01-15T10:30:00", { locale: "en_US" })).toBe(
-      "",
+      formatIsoToReadableDateTime("2024-01-15T10:30:00"),
     );
   });
 

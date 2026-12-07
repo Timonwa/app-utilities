@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubIntlWithout } from "../date/_test-helpers.js";
 import { MILLIS } from "./_test-helpers.js";
 import { formatFirestoreTimestampToRelative } from "./index.js";
 
@@ -34,10 +35,29 @@ describe("formatFirestoreTimestampToRelative", () => {
     expect(formatFirestoreTimestampToRelative("junk")).toBe("—");
   });
 
-  it("honours a custom fallback, also for an invalid locale", () => {
+  it("honours a custom fallback", () => {
     expect(formatFirestoreTimestampToRelative(null, { fallback: "n/a" })).toBe("n/a");
+  });
+
+  // An invalid locale used to give the fallback.
+  it("falls back to the runtime locale for an invalid one", () => {
     expect(
       formatFirestoreTimestampToRelative(MILLIS, { locale: "en_US", fallback: "n/a" }),
-    ).toBe("n/a");
+    ).toBe(formatFirestoreTimestampToRelative(MILLIS));
+  });
+
+  // Used to give the fallback on Hermes.
+  it("falls back to English without Intl.RelativeTimeFormat", () => {
+    stubIntlWithout("RelativeTimeFormat");
+    try {
+      expect(
+        formatFirestoreTimestampToRelative(
+          { seconds: Math.floor(Date.now() / 1000) - 7200 },
+          { locale: "de" },
+        ),
+      ).toBe("2 hours ago");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -6,6 +6,7 @@ describe("formatFirestoreTimestampToReadableDateTime", () => {
   it("includes the long date and the time", () => {
     const formatted = formatFirestoreTimestampToReadableDateTime(
       new Date(2024, 0, 15, 15, 30),
+      { locale: "en-US" },
     );
     expect(formatted).toContain("January 15, 2024");
     expect(formatted).toContain("3:30");

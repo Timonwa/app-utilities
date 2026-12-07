@@ -27,10 +27,10 @@ describe("formatMillisToShortDate", () => {
     }
   });
 
-  it("returns an empty string for an invalid locale", () => {
+  it("falls back to the runtime locale for an invalid one", () => {
     expect(
       formatMillisToShortDate(new Date(2024, 0, 15).getTime(), { locale: "en_US" }),
-    ).toBe("");
+    ).toBe(formatMillisToShortDate(new Date(2024, 0, 15).getTime()));
   });
 
   it("shows the day in a timeZone when one is given", () => {

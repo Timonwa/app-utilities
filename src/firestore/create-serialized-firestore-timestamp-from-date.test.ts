@@ -33,4 +33,13 @@ describe("createSerializedFirestoreTimestampFromDate", () => {
       convertFirestoreTimestampToMillis(createSerializedFirestoreTimestampFromDate(date)),
     ).toBe(date.getTime());
   });
+
+  // Used to throw for null and give NaNs for an Invalid Date.
+  it("returns null for null, undefined, an Invalid Date and non-Dates", () => {
+    expect(createSerializedFirestoreTimestampFromDate(null)).toBeNull();
+    expect(createSerializedFirestoreTimestampFromDate(undefined)).toBeNull();
+    expect(createSerializedFirestoreTimestampFromDate(new Date(Number.NaN))).toBeNull();
+    // @ts-expect-error -- a JavaScript caller can pass millis
+    expect(createSerializedFirestoreTimestampFromDate(MILLIS)).toBeNull();
+  });
 });

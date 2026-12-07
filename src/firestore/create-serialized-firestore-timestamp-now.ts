@@ -1,4 +1,4 @@
-import { createSerializedFirestoreTimestampFromMillis } from "./create-serialized-firestore-timestamp-from-millis.js";
+import { toSerializedTimestamp } from "./_shared.js";
 
 /**
  * The `{ seconds, nanoseconds }` wire shape for the current moment.
@@ -9,5 +9,5 @@ export function createSerializedFirestoreTimestampNow(): {
   seconds: number;
   nanoseconds: number;
 } {
-  return createSerializedFirestoreTimestampFromMillis(Date.now());
+  return toSerializedTimestamp(Date.now());
 }

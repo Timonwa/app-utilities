@@ -23,14 +23,14 @@ describe("formatDateToReadableDateTime", () => {
     ).toContain("janvier");
   });
 
-  it("returns an empty string for an invalid date, null or an invalid locale", () => {
+  it("returns an empty string for an invalid date, null; an invalid locale falls back to the runtime's", () => {
     expect(formatDateToReadableDateTime(new Date(Number.NaN), { locale: "en-US" })).toBe(
       "",
     );
     expect(formatDateToReadableDateTime(null, { locale: "en-US" })).toBe("");
     expect(formatDateToReadableDateTime(undefined, { locale: "en-US" })).toBe("");
     expect(formatDateToReadableDateTime(new Date(2024, 0, 15), { locale: "en_US" })).toBe(
-      "",
+      formatDateToReadableDateTime(new Date(2024, 0, 15)),
     );
   });
 

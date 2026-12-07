@@ -17,7 +17,9 @@ describe("formatIsoToReadableDate", () => {
   });
 
   it("shows a bare YYYY-MM-DD as that calendar day in every time zone", () => {
-    expect(formatIsoToReadableDate("2024-01-15")).toBe("January 15, 2024");
+    expect(formatIsoToReadableDate("2024-01-15", { locale: "en-US" })).toBe(
+      "January 15, 2024",
+    );
   });
 
   it("uses dateStyle instead of the long-date defaults rather than throwing", () => {
@@ -26,10 +28,12 @@ describe("formatIsoToReadableDate", () => {
     ).toBe("Monday, January 15, 2024");
   });
 
-  it("returns an empty string for null, non-ISO strings or an invalid locale", () => {
+  it("returns an empty string for null, non-ISO strings; an invalid locale falls back to the runtime's", () => {
     expect(formatIsoToReadableDate(null)).toBe("");
     expect(formatIsoToReadableDate("junk")).toBe("");
-    expect(formatIsoToReadableDate("2024-01-15", { locale: "en_US" })).toBe("");
+    expect(formatIsoToReadableDate("2024-01-15", { locale: "en_US" })).toBe(
+      formatIsoToReadableDate("2024-01-15"),
+    );
   });
 
   // The local-midnight instant used to be shown in the zone: Jan 14 in Los Angeles.

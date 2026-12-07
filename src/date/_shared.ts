@@ -34,6 +34,70 @@ export function getRelativeTimeAmount(seconds: number): {
   return { value: Math.round(duration), unit: "year" };
 }
 
+/** An Intl object for `locale`, or for the runtime's when that locale is invalid; `null`
+ *  when the constructor is missing (React Native's Hermes) or rejects the options too. */
+export function createWithLocaleFallback<T>(
+  create: (locale: string | undefined) => T,
+  locale: string | null | undefined,
+): T | null {
+  for (const attempt of [locale ?? undefined, undefined]) {
+    try {
+      return create(attempt);
+    } catch {}
+  }
+  return null;
+}
+
+/** A whole number with English thousands separators ("1,234"), without Intl. */
+export function groupThousands(value: number): string {
+  const digits = String(Math.abs(value));
+  let grouped = "";
+  for (let index = 0; index < digits.length; index++) {
+    if (index > 0 && (digits.length - index) % 3 === 0) grouped += ",";
+    grouped += digits[index];
+  }
+  return value < 0 ? `-${grouped}` : grouped;
+}
+
+const ENGLISH_NAMED_RELATIVE: Partial<
+  Record<Intl.RelativeTimeFormatUnit, readonly [past: string, future: string]>
+> = {
+  day: ["yesterday", "tomorrow"],
+  week: ["last week", "next week"],
+  month: ["last month", "next month"],
+  year: ["last year", "next year"],
+};
+
+const ENGLISH_NARROW_UNIT: Partial<Record<Intl.RelativeTimeFormatUnit, string>> = {
+  second: "s",
+  minute: "m",
+  hour: "h",
+  day: "d",
+  week: "w",
+  month: "mo",
+  year: "y",
+};
+
+/** What en `Intl.RelativeTimeFormat` prints for the units `getRelativeTimeAmount` returns —
+ *  `numeric: "auto"` for `"long"`, `style: "narrow", numeric: "always"` for `"narrow"` — for
+ *  engines that lack the API. */
+export function formatRelativeTimeInEnglish(
+  value: number,
+  unit: Intl.RelativeTimeFormatUnit,
+  style: "long" | "narrow",
+): string {
+  const amount = groupThousands(Math.abs(value));
+  if (style === "narrow") {
+    const narrow = `${amount}${ENGLISH_NARROW_UNIT[unit] ?? unit}`;
+    return value < 0 ? `${narrow} ago` : `in ${narrow}`;
+  }
+  if (value === 0) return "now";
+  const named = Math.abs(value) === 1 ? ENGLISH_NAMED_RELATIVE[unit] : undefined;
+  if (named) return value < 0 ? named[0] : named[1];
+  const words = `${amount} ${unit}${Math.abs(value) === 1 ? "" : "s"}`;
+  return value < 0 ? `${words} ago` : `in ${words}`;
+}
+
 export const padNumber = (value: number, length = 2): string =>
   String(value).padStart(length, "0");
 
@@ -72,8 +136,8 @@ export function toIsoStringOrEmpty(date: Date | null): string {
   return readValidDate(date)?.toISOString() ?? "";
 }
 
-/** `Intl.DateTimeFormat` output, or `""` for an invalid date, an invalid locale or
- *  clashing options — all of which make the constructor or `format` throw. */
+/** `Intl.DateTimeFormat` output in `locale`, or the runtime's when that one is invalid;
+ *  `""` for an invalid date or options Intl rejects (an unknown time zone, clashing styles). */
 export function formatDateWithIntl(
   date: Date | null,
   locale: string | null | undefined,
@@ -81,8 +145,12 @@ export function formatDateWithIntl(
 ): string {
   const validDate = readValidDate(date);
   if (!validDate) return "";
+  const formatter = createWithLocaleFallback(
+    (attempt) => new Intl.DateTimeFormat(attempt, options),
+    locale,
+  );
   try {
-    return new Intl.DateTimeFormat(locale ?? undefined, options).format(validDate);
+    return formatter?.format(validDate) ?? "";
   } catch {
     return "";
   }

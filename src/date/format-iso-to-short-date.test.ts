@@ -19,11 +19,13 @@ describe("formatIsoToShortDate", () => {
     expect(formatIsoToShortDate("2024-01-15", { locale: "en-US" })).toBe("1/15/24");
   });
 
-  it("returns an empty string for null, non-ISO strings or an invalid locale", () => {
+  it("returns an empty string for null, non-ISO strings; an invalid locale falls back to the runtime's", () => {
     expect(formatIsoToShortDate(null)).toBe("");
     expect(formatIsoToShortDate("Thu Jan 15 2024")).toBe("");
     expect(formatIsoToShortDate("2024-02-31")).toBe("");
-    expect(formatIsoToShortDate("2024-01-15", { locale: "en_US" })).toBe("");
+    expect(formatIsoToShortDate("2024-01-15", { locale: "en_US" })).toBe(
+      formatIsoToShortDate("2024-01-15"),
+    );
   });
 
   it("formats basic, week, ordinal and year-month forms as their local day", () => {

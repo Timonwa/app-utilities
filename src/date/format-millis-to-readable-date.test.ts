@@ -29,10 +29,10 @@ describe("formatMillisToReadableDate", () => {
     }
   });
 
-  it("returns an empty string for an invalid locale", () => {
+  it("falls back to the runtime locale for an invalid one", () => {
     expect(
       formatMillisToReadableDate(new Date(2024, 0, 15).getTime(), { locale: "en_US" }),
-    ).toBe("");
+    ).toBe(formatMillisToReadableDate(new Date(2024, 0, 15).getTime()));
   });
 
   it("uses dateStyle instead of the long-date defaults rather than throwing", () => {

@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { formatTimeTo12Hour } from "./index.js";
 
+const formatWithIntl = (locale: string, hours: number, minutes: number) =>
+  new Intl.DateTimeFormat(locale, {
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h12",
+    timeZone: "UTC",
+  })
+    .format(new Date(Date.UTC(2000, 0, 1, hours, minutes)))
+    .replaceAll("\u202f", " ");
+
 describe("formatTimeTo12Hour", () => {
   it("formats a 24-hour time and returns an empty string for junk", () => {
     expect(formatTimeTo12Hour("14:30")).toBe("2:30 PM");
@@ -44,5 +54,28 @@ describe("formatTimeTo12Hour", () => {
   it("accepts a one-digit hour and drops seconds", () => {
     expect(formatTimeTo12Hour("9:05")).toBe("9:05 AM");
     expect(formatTimeTo12Hour("23:59:59")).toBe("11:59 PM");
+  });
+
+  // Used to hard-code "AM" and "PM".
+  it("localizes the period through the locale option", () => {
+    expect(formatTimeTo12Hour("14:30", { locale: "ja" })).toBe(
+      formatWithIntl("ja", 14, 30),
+    );
+    expect(formatTimeTo12Hour("00:05", { locale: "ko" })).toBe(
+      formatWithIntl("ko", 0, 5),
+    );
+    expect(formatTimeTo12Hour("14:30", { locale: "en-US" })).toBe("2:30 PM");
+    expect(formatTimeTo12Hour("14:30", null)).toBe("2:30 PM");
+  });
+
+  it("falls back to the runtime locale for an invalid one", () => {
+    const runtimeLocale = new Intl.DateTimeFormat().resolvedOptions().locale;
+    expect(formatTimeTo12Hour("14:30", { locale: "xx-invalid!!" })).toBe(
+      formatTimeTo12Hour("14:30", { locale: runtimeLocale }),
+    );
+  });
+
+  it("still rejects impossible times with a locale", () => {
+    expect(formatTimeTo12Hour("24:00", { locale: "ja" })).toBe("");
   });
 });

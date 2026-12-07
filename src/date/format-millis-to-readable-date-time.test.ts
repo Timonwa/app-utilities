@@ -28,9 +28,11 @@ describe("formatMillisToReadableDateTime", () => {
   });
 
   it("matches its documented example", () => {
-    expect(formatMillisToReadableDateTime(new Date(2024, 0, 15, 15, 30).getTime())).toBe(
-      "January 15, 2024 at 3:30 PM",
-    );
+    expect(
+      formatMillisToReadableDateTime(new Date(2024, 0, 15, 15, 30).getTime(), {
+        locale: "en-US",
+      }),
+    ).toBe("January 15, 2024 at 3:30 PM");
   });
 
   it("shows the time in a timeZone when one is given", () => {

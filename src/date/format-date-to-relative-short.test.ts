@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubIntlWithout } from "./_test-helpers.js";
 import { formatDateToRelativeShort } from "./index.js";
 
 beforeEach(() => {
@@ -55,5 +56,78 @@ describe("formatDateToRelativeShort", () => {
     expect(formatDateToRelativeShort(new Date(Date.now() - 400))).toBe("now");
     expect(formatDateToRelativeShort(new Date(Date.now() + 400))).toBe("now");
     expect(formatDateToRelativeShort(new Date(Date.now() - 600))).toBe("1s ago");
+  });
+});
+
+describe("formatDateToRelativeShort with a locale", () => {
+  const ago = (millis: number) => new Date(Date.now() - millis);
+  const narrow = (locale: string, numeric: "auto" | "always") =>
+    new Intl.RelativeTimeFormat(locale, { style: "narrow", numeric });
+
+  it("keeps the exact English output by default", () => {
+    expect(formatDateToRelativeShort(ago(5000))).toBe("5s ago");
+    expect(formatDateToRelativeShort(ago(5 * 3_600_000), { locale: "en" })).toBe(
+      "5h ago",
+    );
+    expect(formatDateToRelativeShort(ago(5 * 7 * 86_400_000 - 1))).toBe("1mo ago");
+    expect(formatDateToRelativeShort(ago(14 * 86_400_000))).toBe("2w ago");
+  });
+
+  it("localizes through Intl's narrow style", () => {
+    expect(formatDateToRelativeShort(ago(300_000), { locale: "de" })).toBe(
+      narrow("de", "always").format(-5, "minute"),
+    );
+    expect(formatDateToRelativeShort(ago(-3 * 86_400_000), { locale: "fr" })).toBe(
+      narrow("fr", "always").format(3, "day"),
+    );
+    expect(formatDateToRelativeShort(ago(0), { locale: "de" })).toBe(
+      narrow("de", "auto").format(0, "second"),
+    );
+  });
+
+  // numeric: "auto" would give "yesterday" and "last week" here.
+  it("never uses named phrases for one unit", () => {
+    expect(formatDateToRelativeShort(ago(86_400_000))).toBe("1d ago");
+    expect(formatDateToRelativeShort(ago(-7 * 86_400_000))).toBe("in 1w");
+  });
+
+  it("falls back to the runtime locale for an invalid one and reads null options", () => {
+    const date = ago(300_000);
+    const runtimeLocale = new Intl.RelativeTimeFormat().resolvedOptions().locale;
+    expect(formatDateToRelativeShort(date, { locale: "xx-invalid!!" })).toBe(
+      formatDateToRelativeShort(date, { locale: runtimeLocale }),
+    );
+    expect(formatDateToRelativeShort(date, null)).toBe("5m ago");
+    expect(formatDateToRelativeShort(date, {})).toBe("5m ago");
+  });
+
+  describe("without Intl.RelativeTimeFormat (React Native's Hermes)", () => {
+    beforeEach(() => {
+      stubIntlWithout("RelativeTimeFormat");
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("falls back to the English strings for any locale", () => {
+      expect(formatDateToRelativeShort(ago(300_000), { locale: "de" })).toBe("5m ago");
+      expect(formatDateToRelativeShort(ago(-3 * 86_400_000))).toBe("in 3d");
+      expect(formatDateToRelativeShort(ago(0))).toBe("now");
+      expect(formatDateToRelativeShort(ago(60 * 86_400_000))).toBe("2mo ago");
+      expect(formatDateToRelativeShort(ago(3 * 366 * 86_400_000))).toBe("3y ago");
+    });
+
+    it("matches what Intl prints in English, thousands separators included", () => {
+      vi.unstubAllGlobals();
+      const offsets = [1000, 59_600, 7_200_000, 86_400_000, 14 * 86_400_000];
+      const huge = 1500 * 366 * 86_400_000;
+      const cases = [...offsets, ...offsets.map((offset) => -offset), huge, -huge];
+      const withIntl = cases.map((offset) => formatDateToRelativeShort(ago(offset)));
+      stubIntlWithout("RelativeTimeFormat");
+      expect(cases.map((offset) => formatDateToRelativeShort(ago(offset)))).toEqual(
+        withIntl,
+      );
+    });
   });
 });

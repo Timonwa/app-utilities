@@ -14,7 +14,9 @@ import {
 describe("formatFirestoreTimestampToReadableDate", () => {
   const wire = { _seconds: SECONDS, _nanoseconds: 0 };
   it("formats readable, short, iso, ordinal, and time from wire shapes", () => {
-    expect(formatFirestoreTimestampToReadableDate(wire)).toContain("January");
+    expect(formatFirestoreTimestampToReadableDate(wire, { locale: "en-US" })).toContain(
+      "January",
+    );
     expect(formatFirestoreTimestampToReadableDateTime(wire)).toContain("2024");
     expect(formatFirestoreTimestampToShortDate(wire, { locale: "en-US" })).toContain(
       "24",
@@ -48,12 +50,21 @@ describe("formatFirestoreTimestampToReadableDate", () => {
     }
   });
 
-  it("degrades to the fallback for an invalid locale instead of throwing", () => {
+  it("falls back to the runtime locale for an invalid one, in every formatter", () => {
     const options = { locale: "not a locale", fallback: "n/a" };
-    expect(formatFirestoreTimestampToReadableDate(wire, options)).toBe("n/a");
-    expect(formatFirestoreTimestampToReadableDateTime(wire, options)).toBe("n/a");
-    expect(formatFirestoreTimestampToShortDate(wire, options)).toBe("n/a");
-    expect(formatFirestoreTimestampToRelative(wire, options)).toBe("n/a");
+    const runtime = { fallback: "n/a" };
+    expect(formatFirestoreTimestampToReadableDate(wire, options)).toBe(
+      formatFirestoreTimestampToReadableDate(wire, runtime),
+    );
+    expect(formatFirestoreTimestampToReadableDateTime(wire, options)).toBe(
+      formatFirestoreTimestampToReadableDateTime(wire, runtime),
+    );
+    expect(formatFirestoreTimestampToShortDate(wire, options)).toBe(
+      formatFirestoreTimestampToShortDate(wire, runtime),
+    );
+    expect(formatFirestoreTimestampToRelative(wire, options)).toBe(
+      formatFirestoreTimestampToRelative(wire),
+    );
   });
 
   it("localises through the locale option", () => {

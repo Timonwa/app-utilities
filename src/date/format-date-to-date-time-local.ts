@@ -7,7 +7,7 @@ export interface FormatDateToDateTimeLocalOptions {
 
 /**
  * The `<input type="datetime-local">` value ("2026-03-08T14:30") for an instant on an
- * IANA zone's wall clock — the inverse of {@link parseDateTimeLocal}. `includeSeconds`
+ * IANA zone's wall clock — the inverse of `parseDateTimeLocal`. `includeSeconds`
  * adds ":ss". `""` for an invalid date or an unknown zone.
  *
  * @example formatDateToDateTimeLocal(new Date("2026-03-08T13:30:00Z"), { timeZone: "Africa/Lagos" }) // "2026-03-08T14:30"

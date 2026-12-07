@@ -55,8 +55,14 @@ export {
   type FormatDateToReadableDateTimeOptions,
   formatDateToReadableDateTime,
 } from "./format-date-to-readable-date-time.js";
-export { formatDateToRelative } from "./format-date-to-relative.js";
-export { formatDateToRelativeShort } from "./format-date-to-relative-short.js";
+export {
+  type FormatDateToRelativeOptions,
+  formatDateToRelative,
+} from "./format-date-to-relative.js";
+export {
+  type FormatDateToRelativeShortOptions,
+  formatDateToRelativeShort,
+} from "./format-date-to-relative-short.js";
 export {
   type FormatDateToShortDateOptions,
   formatDateToShortDate,
@@ -73,8 +79,14 @@ export {
   type FormatIsoToReadableDateTimeOptions,
   formatIsoToReadableDateTime,
 } from "./format-iso-to-readable-date-time.js";
-export { formatIsoToRelative } from "./format-iso-to-relative.js";
-export { formatIsoToRelativeShort } from "./format-iso-to-relative-short.js";
+export {
+  type FormatIsoToRelativeOptions,
+  formatIsoToRelative,
+} from "./format-iso-to-relative.js";
+export {
+  type FormatIsoToRelativeShortOptions,
+  formatIsoToRelativeShort,
+} from "./format-iso-to-relative-short.js";
 export {
   type FormatIsoToShortDateOptions,
   formatIsoToShortDate,
@@ -91,8 +103,14 @@ export {
   type FormatMillisToReadableDateTimeOptions,
   formatMillisToReadableDateTime,
 } from "./format-millis-to-readable-date-time.js";
-export { formatMillisToRelative } from "./format-millis-to-relative.js";
-export { formatMillisToRelativeShort } from "./format-millis-to-relative-short.js";
+export {
+  type FormatMillisToRelativeOptions,
+  formatMillisToRelative,
+} from "./format-millis-to-relative.js";
+export {
+  type FormatMillisToRelativeShortOptions,
+  formatMillisToRelativeShort,
+} from "./format-millis-to-relative-short.js";
 export {
   type FormatMillisToShortDateOptions,
   formatMillisToShortDate,

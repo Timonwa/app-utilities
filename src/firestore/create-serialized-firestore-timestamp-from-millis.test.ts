@@ -29,4 +29,18 @@ describe("createSerializedFirestoreTimestampFromMillis", () => {
     expect(shape).toEqual({ seconds: 1, nanoseconds: 0 });
     expect(parseFirestoreTimestampToDate(shape)?.getTime()).toBe(1000);
   });
+
+  // Used to give { seconds: 0, nanoseconds: 0 } for null and NaNs for NaN.
+  it("returns null for null, undefined, NaN and infinities", () => {
+    for (const millis of [null, undefined, Number.NaN, Infinity, -Infinity]) {
+      expect(createSerializedFirestoreTimestampFromMillis(millis)).toBeNull();
+    }
+  });
+
+  it("floors negative millis to the earlier second with positive nanoseconds", () => {
+    expect(createSerializedFirestoreTimestampFromMillis(-1)).toEqual({
+      seconds: -1,
+      nanoseconds: 999_000_000,
+    });
+  });
 });

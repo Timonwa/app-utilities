@@ -14,11 +14,13 @@ describe("formatDateToShortDate", () => {
     );
   });
 
-  it("returns an empty string for an invalid date, null or an invalid locale", () => {
+  it("returns an empty string for an invalid date, null; an invalid locale falls back to the runtime's", () => {
     expect(formatDateToShortDate(new Date(Number.NaN), { locale: "en-US" })).toBe("");
     expect(formatDateToShortDate(null, { locale: "en-US" })).toBe("");
     expect(formatDateToShortDate(undefined, { locale: "en-US" })).toBe("");
-    expect(formatDateToShortDate(new Date(2024, 0, 15), { locale: "en_US" })).toBe("");
+    expect(formatDateToShortDate(new Date(2024, 0, 15), { locale: "en_US" })).toBe(
+      formatDateToShortDate(new Date(2024, 0, 15)),
+    );
   });
 
   it("shows the day in a timeZone when one is given", () => {

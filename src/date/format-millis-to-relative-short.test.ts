@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubIntlWithout } from "./_test-helpers.js";
 import { formatMillisToRelativeShort } from "./index.js";
 
 beforeEach(() => {
@@ -40,5 +41,22 @@ describe("formatMillisToRelativeShort", () => {
 
   it("carries a rounded value up to the next unit", () => {
     expect(formatMillisToRelativeShort(Date.now() - 59_600)).toBe("1m ago");
+  });
+  it("localizes through the locale option, falling back to English without Intl", () => {
+    const millis = new Date(2024, 0, 15, 11, 55).getTime();
+    const narrow = new Intl.RelativeTimeFormat("fr", {
+      style: "narrow",
+      numeric: "always",
+    });
+    expect(formatMillisToRelativeShort(millis, { locale: "fr" })).toBe(
+      narrow.format(-5, "minute"),
+    );
+    expect(formatMillisToRelativeShort(millis, null)).toBe("5m ago");
+    stubIntlWithout("RelativeTimeFormat");
+    try {
+      expect(formatMillisToRelativeShort(millis, { locale: "fr" })).toBe("5m ago");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

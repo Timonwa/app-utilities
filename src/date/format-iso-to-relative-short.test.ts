@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubIntlWithout } from "./_test-helpers.js";
 import { formatIsoToRelativeShort } from "./index.js";
 
 beforeEach(() => {
@@ -38,5 +39,22 @@ describe("formatIsoToRelativeShort", () => {
     expect(
       formatIsoToRelativeShort(new Date(Date.now() - 23.6 * 3_600_000).toISOString()),
     ).toBe("1d ago");
+  });
+  it("localizes through the locale option, falling back to English without Intl", () => {
+    const iso = new Date(2024, 0, 15, 11, 55).toISOString();
+    const narrow = new Intl.RelativeTimeFormat("de", {
+      style: "narrow",
+      numeric: "always",
+    });
+    expect(formatIsoToRelativeShort(iso, { locale: "de" })).toBe(
+      narrow.format(-5, "minute"),
+    );
+    expect(formatIsoToRelativeShort(iso, null)).toBe("5m ago");
+    stubIntlWithout("RelativeTimeFormat");
+    try {
+      expect(formatIsoToRelativeShort(iso, { locale: "de" })).toBe("5m ago");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

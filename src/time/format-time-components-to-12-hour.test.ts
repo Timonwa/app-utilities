@@ -1,5 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { stubIntlWithout } from "../date/_test-helpers.js";
 import { convertTimeTo24Hour, formatTimeComponentsTo12Hour } from "./index.js";
+
+const formatWithIntl = (locale: string, hours: number, minutes: number) =>
+  new Intl.DateTimeFormat(locale, {
+    hour: "numeric",
+    minute: "2-digit",
+    hourCycle: "h12",
+    timeZone: "UTC",
+  })
+    .format(new Date(Date.UTC(2000, 0, 1, hours, minutes)))
+    .replaceAll("\u202f", " ");
 
 describe("formatTimeComponentsTo12Hour", () => {
   it("handles noon and midnight, the two everyone gets wrong", () => {
@@ -46,5 +57,37 @@ describe("formatTimeComponentsTo12Hour", () => {
     expect(formatTimeComponentsTo12Hour({ hours: 0, minutes: 0 })).toBe("12:00 AM");
     expect(formatTimeComponentsTo12Hour({ hours: 23, minutes: 59 })).toBe("11:59 PM");
     expect(formatTimeComponentsTo12Hour({ hours: 11, minutes: 59 })).toBe("11:59 AM");
+  });
+
+  // Used to hard-code "AM" and "PM".
+  it("localizes the period through the locale option", () => {
+    expect(formatTimeComponentsTo12Hour({ hours: 14, minutes: 30, locale: "ja" })).toBe(
+      formatWithIntl("ja", 14, 30),
+    );
+    expect(formatTimeComponentsTo12Hour({ hours: 0, minutes: 0, locale: "fr" })).toBe(
+      formatWithIntl("fr", 0, 0),
+    );
+    expect(formatTimeComponentsTo12Hour({ hours: 25, minutes: 0, locale: "ja" })).toBe(
+      "",
+    );
+  });
+
+  it("never emits a narrow no-break space in the default output", () => {
+    for (let hours = 0; hours < 24; hours++) {
+      expect(formatTimeComponentsTo12Hour({ hours, minutes: 7 })).toBe(
+        `${hours % 12 || 12}:07 ${hours < 12 ? "AM" : "PM"}`,
+      );
+    }
+  });
+
+  it("falls back to the hand-built English where Intl.DateTimeFormat is missing", () => {
+    stubIntlWithout("DateTimeFormat");
+    try {
+      expect(formatTimeComponentsTo12Hour({ hours: 14, minutes: 30, locale: "ja" })).toBe(
+        "2:30 PM",
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

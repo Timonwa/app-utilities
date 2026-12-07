@@ -53,4 +53,26 @@ describe("formatFirestoreTimestampToOrdinalDate", () => {
       );
     });
   });
+
+  it("keeps the ordinal for an English locale and uses Intl's date for any other", () => {
+    const wire = { _seconds: EVENING_UTC_SECONDS };
+    expect(
+      formatFirestoreTimestampToOrdinalDate(wire, { locale: "en-GB", timeZone: "UTC" }),
+    ).toBe("15th Jan, 2024");
+    expect(
+      formatFirestoreTimestampToOrdinalDate(wire, {
+        locale: "de",
+        timeZone: "Asia/Tokyo",
+      }),
+    ).toBe(
+      new Intl.DateTimeFormat("de", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      }).format(new Date(2024, 0, 16)),
+    );
+    expect(formatFirestoreTimestampToOrdinalDate(new Date(2023, 5, 22, 12), null)).toBe(
+      "22nd Jun, 2023",
+    );
+  });
 });

@@ -23,11 +23,13 @@ describe("formatDateToReadableDate", () => {
     ).toBe("Jan 15, 2024");
   });
 
-  it("returns an empty string for an invalid date, null or an invalid locale", () => {
+  it("returns an empty string for an invalid date, null; an invalid locale falls back to the runtime's", () => {
     expect(formatDateToReadableDate(new Date(Number.NaN), { locale: "en-US" })).toBe("");
     expect(formatDateToReadableDate(null, { locale: "en-US" })).toBe("");
     expect(formatDateToReadableDate(undefined, { locale: "en-US" })).toBe("");
-    expect(formatDateToReadableDate(new Date(2024, 0, 15), { locale: "en_US" })).toBe("");
+    expect(formatDateToReadableDate(new Date(2024, 0, 15), { locale: "en_US" })).toBe(
+      formatDateToReadableDate(new Date(2024, 0, 15)),
+    );
   });
 
   it("uses dateStyle instead of the long-date defaults rather than throwing", () => {

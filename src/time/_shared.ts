@@ -1,4 +1,8 @@
-import { isPossibleWallClock } from "../date/_shared.js";
+import {
+  createWithLocaleFallback,
+  groupThousands,
+  isPossibleWallClock,
+} from "../date/_shared.js";
 
 // HH:MM or HH:MM:SS on a 24-hour clock, with a one-digit hour allowed; anchored and fixed-width.
 const TIME_STRING_PATTERN = /^([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/;
@@ -56,13 +60,16 @@ export function isWholeNumberInRange(value: unknown, min: number, max: number): 
   );
 }
 
-// A datetime-local value to the minute; the date and time are checked for real ranges after.
-const DATE_TIME_LOCAL_MINUTE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+// A datetime-local value, with the seconds and milliseconds a `step` under 60 adds; the
+// date and time are checked for real ranges after.
+const DATE_TIME_LOCAL_PATTERN =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?$/;
 
-/** Whether a string is exactly `YYYY-MM-DDTHH:mm` with a real date and time. */
-export function isDateTimeLocalMinute(value: unknown): value is string {
+/** Whether a string is exactly `YYYY-MM-DDTHH:mm`, optionally with `:ss` or `:ss.sss`,
+ *  holding a real date and time. */
+export function isDateTimeLocalValue(value: unknown): value is string {
   if (typeof value !== "string") return false;
-  const match = DATE_TIME_LOCAL_MINUTE_PATTERN.exec(value);
+  const match = DATE_TIME_LOCAL_PATTERN.exec(value);
   return (
     match !== null &&
     isPossibleWallClock({
@@ -71,7 +78,101 @@ export function isDateTimeLocalMinute(value: unknown): value is string {
       day: Number(match[3]),
       hour: Number(match[4]),
       minute: Number(match[5]),
-      second: 0,
+      second: Number(match[6] ?? 0),
     })
   );
+}
+
+export type DurationStyle = "long" | "short" | "narrow";
+
+export interface DurationFields {
+  days?: number;
+  hours?: number;
+  minutes?: number;
+  seconds?: number;
+}
+
+type DurationUnit = keyof DurationFields;
+
+interface DurationFormatter {
+  format(duration: DurationFields): string;
+}
+
+// TypeScript's libs don't declare Intl.DurationFormat yet.
+type DurationFormatConstructor = new (
+  locale: string | undefined,
+  options: Record<string, string>,
+) => DurationFormatter;
+
+const ENGLISH_DURATION_UNITS: Record<
+  DurationStyle,
+  Record<DurationUnit, readonly [one: string, other: string]>
+> = {
+  long: {
+    days: [" day", " days"],
+    hours: [" hour", " hours"],
+    minutes: [" minute", " minutes"],
+    seconds: [" second", " seconds"],
+  },
+  short: {
+    days: [" day", " days"],
+    hours: [" hr", " hr"],
+    minutes: [" min", " min"],
+    seconds: [" sec", " sec"],
+  },
+  narrow: {
+    days: ["d", "d"],
+    hours: ["h", "h"],
+    minutes: ["m", "m"],
+    seconds: ["s", "s"],
+  },
+};
+
+/** What en `Intl.DurationFormat` prints for non-negative fields, for engines without it. */
+function formatDurationInEnglish(
+  fields: DurationFields,
+  sign: "" | "-",
+  zeroUnit: DurationUnit,
+  style: DurationStyle,
+): string {
+  const units = ENGLISH_DURATION_UNITS[style] ?? ENGLISH_DURATION_UNITS.long;
+  const parts: string[] = [];
+  for (const unit of ["days", "hours", "minutes", "seconds"] as const) {
+    const amount = fields[unit] ?? 0;
+    if (amount > 0)
+      parts.push(`${groupThousands(amount)}${units[unit][amount === 1 ? 0 : 1]}`);
+  }
+  if (parts.length === 0) return `0${units[zeroUnit][1]}`;
+  return `${sign}${parts.join(style === "narrow" ? " " : ", ")}`;
+}
+
+/** Non-negative duration fields through `Intl.DurationFormat`, signed by `sign`, with
+ *  `zeroUnit` shown when every field is zero. English where the runtime lacks the API
+ *  (React Native's Hermes) or it rejects the fields; an invalid locale uses the runtime's. */
+export function formatDurationFields(
+  fields: DurationFields,
+  sign: "" | "-",
+  zeroUnit: DurationUnit,
+  locale: string,
+  style: DurationStyle,
+): string {
+  const isZero = Object.values(fields).every((amount) => amount === 0);
+  const DurationFormat: unknown = Reflect.get(Intl, "DurationFormat");
+  if (typeof DurationFormat === "function") {
+    const options: Record<string, string> = { style };
+    if (isZero) options[`${zeroUnit}Display`] = "always";
+    const formatter = createWithLocaleFallback(
+      (attempt) => new (DurationFormat as DurationFormatConstructor)(attempt, options),
+      locale,
+    );
+    const signed: DurationFields = {};
+    for (const [unit, amount] of Object.entries(fields) as [DurationUnit, number][]) {
+      // A zero stays 0, not -0, so every field carries the same sign.
+      signed[unit] = sign === "-" && amount !== 0 ? -amount : amount;
+    }
+    try {
+      if (formatter) return formatter.format(signed);
+    } catch {}
+  }
+  return formatDurationInEnglish(fields, sign, zeroUnit, style);
 }
