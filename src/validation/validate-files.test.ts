@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { file } from "./_test-helpers.js";
+import { file, isolated } from "./_test-helpers.js";
 import {
   hasValidationErrors,
   validateFiles,
@@ -46,8 +46,7 @@ describe("null lists and validators passed directly", () => {
       { valid: true },
       {
         valid: false,
-        message:
-          "Invalid file type: text/plain. Allowed types: image/jpeg, image/png, image/webp, image/gif",
+        message: `The selected file must be in ${["JPG", "PNG", "WebP"].map(isolated).join(", ")} or ${isolated("GIF")} format, not ${isolated("plain text")}`,
       },
     ]);
   });

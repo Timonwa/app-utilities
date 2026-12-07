@@ -46,8 +46,20 @@ describe("Unicode-aware rules", () => {
     expect(validatePassword("🇳🇬🇳🇬🇳🇬🇳🇬🇳🇬Aa1").valid).toBe(true);
   });
 
-  it("fails a NaN minLength", () => {
-    expect(validatePassword("Password123", { minLength: Number.NaN }).valid).toBe(false);
+  it("fails a NaN minLength without printing NaN", () => {
+    expect(validatePassword("Password123", { minLength: Number.NaN }).messages).toEqual([
+      "Password is not an allowed length",
+    ]);
+  });
+
+  // Was "Password must be at least 1 characters".
+  it("picks character or characters by count and groups large minimums", () => {
+    expect(validatePassword("", { minLength: 1 }).message).toBe(
+      "Password must be at least 1 character",
+    );
+    expect(validatePassword("Aa1", { minLength: 1000 }).message).toBe(
+      "Password must be at least 1,000 characters",
+    );
   });
 
   it("counts any character that is not a letter or number as special", () => {
@@ -62,7 +74,7 @@ describe("Unicode-aware rules", () => {
   it("never counts a letter or digit from another script as special", () => {
     expect(
       validatePassword("Pässwort123", { requireSpecialChars: true }).messages,
-    ).toEqual(["Password must contain at least one special character"]);
+    ).toEqual(["Password must contain at least one symbol, like ! or #"]);
   });
 
   it("recognizes upper- and lower-case letters and digits beyond ASCII", () => {

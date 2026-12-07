@@ -26,7 +26,7 @@ describe("degradation and defaults", () => {
     expect(formatAuthError(new Error("boom"))).toBe("boom");
     expect(formatAuthError("plain")).toBe("plain");
     expect(formatAuthError(undefined, { fallback: "Nope" })).toBe("Nope");
-    expect(formatAuthError(undefined)).toBe("An unknown error occurred");
+    expect(formatAuthError(undefined)).toBe("Something went wrong. Try again.");
   });
 });
 
@@ -81,19 +81,19 @@ describe("empty messages and the fallback", () => {
   it("treats empty and whitespace-only messages as absent", () => {
     expect(formatAuthError(new Error(""), { fallback: "Nope" })).toBe("Nope");
     expect(formatAuthError("", { fallback: "Nope" })).toBe("Nope");
-    expect(formatAuthError("   ")).toBe("An unknown error occurred");
+    expect(formatAuthError("   ")).toBe("Something went wrong. Try again.");
     expect(formatAuthError(emptyFirebaseError, { fallback: "Nope" })).toBe("Nope");
     expect(formatAuthError({ response: { data: { error: "" } } })).toBe(
-      "An unknown error occurred",
+      "Something went wrong. Try again.",
     );
   });
 
   it("reads an empty fallback as absent in every branch", () => {
     expect(formatAuthError(emptyFirebaseError, { fallback: "" })).toBe(
-      "An unknown error occurred",
+      "Something went wrong. Try again.",
     );
     expect(formatAuthError(undefined, { fallback: "" })).toBe(
-      "An unknown error occurred",
+      "Something went wrong. Try again.",
     );
   });
 
@@ -116,7 +116,7 @@ describe("empty messages and the fallback", () => {
           throw new Error("map exploded");
         },
       }),
-    ).toBe("An unknown error occurred");
+    ).toBe("Something went wrong. Try again.");
   });
 });
 

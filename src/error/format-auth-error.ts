@@ -50,7 +50,8 @@ function readAuthMessage(
  * Like `formatError`, but unwraps `response.data.error` first: auth providers wrap the real
  * error there, and the envelope's "Request failed with status 400" is never the one to show.
  * A string error (`"invalid_grant"`) or a REST error's `message` (`"INVALID_PASSWORD"`) goes
- * through `messageForCode`; empty messages give the fallback, and it never throws.
+ * through `messageForCode`; empty messages give `fallback` ("Something went wrong. Try
+ * again."), and it never throws.
  *
  * @example formatAuthError({ response: { status: 400, data: { error: "invalid_grant" } } }, { messageForCode: (code) => (code === "invalid_grant" ? "Your session expired" : undefined) }) // "Your session expired"
  */

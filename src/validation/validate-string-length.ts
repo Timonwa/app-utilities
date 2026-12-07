@@ -1,4 +1,12 @@
-import { countGraphemes, invalid, resolveValidationMessage, valid } from "./_shared.js";
+import {
+  countGraphemes,
+  formatCharacterCount,
+  invalid,
+  isolateText,
+  readFieldName,
+  resolveValidationMessage,
+  valid,
+} from "./_shared.js";
 import type { ValidationMessage } from "./validation-message.js";
 import type { ValidationResult } from "./validation-result.js";
 
@@ -16,28 +24,42 @@ export interface ValidateStringLengthOptions {
   messages?: Partial<ValidateStringLengthMessages>;
 }
 
-/** The English messages `validateStringLength` returns; pass `messages` to replace any of them. */
+function describeLengthLimit(fieldName: string, rule: string, limit: number): string {
+  // A NaN or infinite bound fails every value, and printing it would tell the user nothing.
+  if (!Number.isFinite(limit)) {
+    return fieldName
+      ? `${isolateText(fieldName)} is not an allowed length`
+      : "Enter text of an allowed length";
+  }
+  const count = formatCharacterCount(limit);
+  return fieldName
+    ? `${isolateText(fieldName)} must be ${rule} ${count}`
+    : `Enter ${rule} ${count}`;
+}
+
+/** The English messages `validateStringLength` returns; `fieldName` arrives as `""` when none was given. */
 export const DEFAULT_STRING_LENGTH_MESSAGES: Readonly<ValidateStringLengthMessages> = {
   tooShort: ({ fieldName, minLength }) =>
-    `${fieldName} must be at least ${minLength} characters`,
+    describeLengthLimit(fieldName, "at least", minLength),
   tooLong: ({ fieldName, maxLength }) =>
-    `${fieldName} must be no more than ${maxLength} characters`,
+    describeLengthLimit(fieldName, "no more than", maxLength),
 };
 
 /**
  * Validates that a string's length is within `minLength` and `maxLength`, inclusive, counting
  * user-perceived characters (`"👍👍👍"` is 3); `null` reads as `""`. A missing bound is
- * unbounded and a `NaN` one fails every value. `fieldName` ("Field") names the field in the
- * message, and `messages` replaces `DEFAULT_STRING_LENGTH_MESSAGES`.
+ * unbounded and a `NaN` one fails every value. `fieldName` names the field in the message, and
+ * `messages` replaces `DEFAULT_STRING_LENGTH_MESSAGES`. The default copy wraps `fieldName` in
+ * FSI/PDI (U+2068/U+2069) so right-to-left text keeps its place.
  *
- * @example validateStringLength("Ada", { minLength: 5, fieldName: "Name" }) // { valid: false, message: "Name must be at least 5 characters" }
+ * @example validateStringLength("Ada", { minLength: 5 }) // { valid: false, message: "Enter at least 5 characters" }
  */
 export function validateStringLength(
   value: string | null | undefined,
   options: ValidateStringLengthOptions = {},
 ): ValidationResult {
   const details: StringLengthDetails = {
-    fieldName: options?.fieldName ?? "Field",
+    fieldName: readFieldName(options?.fieldName),
     minLength: options?.minLength ?? 0,
     maxLength: options?.maxLength ?? Number.POSITIVE_INFINITY,
   };

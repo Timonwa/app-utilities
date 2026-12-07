@@ -18,7 +18,8 @@ export const readHttpStatus = (value: unknown): number | undefined =>
     ? value
     : undefined;
 
-export const DEFAULT_ERROR_FALLBACK = "An unknown error occurred";
+// Says what happened and the one next step every error allows, for any error with no message.
+export const DEFAULT_ERROR_FALLBACK = "Something went wrong. Try again.";
 
 /** The caller's fallback when it has text, otherwise the package default. */
 export const resolveErrorFallback = (fallback: unknown): string =>

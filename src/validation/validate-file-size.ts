@@ -1,4 +1,4 @@
-import { formatMegabytes, invalid, resolveValidationMessage, valid } from "./_shared.js";
+import { formatSizeLimit, invalid, resolveValidationMessage, valid } from "./_shared.js";
 import type { ValidationMessage } from "./validation-message.js";
 import type { ValidationResult } from "./validation-result.js";
 
@@ -11,17 +11,20 @@ export interface ValidateFileSizeOptions {
   messages?: Partial<ValidateFileSizeMessages>;
 }
 
-/** The English messages the file-size validators return; pass `messages` to replace them. */
+/** The English messages the file-size validators return; `maxSizeBytes` may be `NaN` when unset. */
 export const DEFAULT_FILE_SIZE_MESSAGES: Readonly<ValidateFileSizeMessages> = {
   tooLarge: ({ maxSizeBytes }) =>
-    `File size must be no larger than ${formatMegabytes(maxSizeBytes)} MB`,
+    // A missing, NaN or negative limit fails every file; printing it would tell the user nothing.
+    maxSizeBytes >= 0
+      ? `The selected file must be no larger than ${formatSizeLimit(maxSizeBytes)}`
+      : "The selected file can't be accepted",
 };
 
 /**
  * Validates that a file is no larger than `maxSizeBytes` bytes. `0` allows only empty files, and
- * a limit that isn't a number (`NaN`) fails every file rather than none. A `null` file reads as
- * empty, so pair it with `validateRequired` when the file is mandatory. `messages` replaces the
- * English copy (`DEFAULT_FILE_SIZE_MESSAGES`).
+ * a missing or invalid limit (`NaN`, negative) fails every file rather than none. A `null` file
+ * reads as empty, so pair it with `validateRequired` when the file is mandatory. The default
+ * copy gives the limit in the unit it fits ("1000 B", "5 MB"); `messages` replaces it.
  *
  * @example validateFileSize(new File(["hello"], "a.txt"), { maxSizeBytes: 1024 }) // { valid: true }
  */
@@ -30,7 +33,7 @@ export function validateFileSize(
   options: ValidateFileSizeOptions,
 ): ValidationResult {
   const sizeBytes = file?.size ?? 0;
-  const maxSizeBytes = Number(options?.maxSizeBytes);
+  const maxSizeBytes = Number(options?.maxSizeBytes ?? Number.NaN);
   // Negated so a NaN limit fails closed instead of letting any size through.
   if (!(sizeBytes <= maxSizeBytes)) {
     return invalid(

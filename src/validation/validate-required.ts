@@ -1,4 +1,10 @@
-import { invalid, resolveValidationMessage, valid } from "./_shared.js";
+import {
+  invalid,
+  isolateText,
+  readFieldName,
+  resolveValidationMessage,
+  valid,
+} from "./_shared.js";
 import type { ValidationMessage } from "./validation-message.js";
 import type { ValidationResult } from "./validation-result.js";
 
@@ -11,17 +17,19 @@ export interface ValidateRequiredOptions {
   messages?: Partial<ValidateRequiredMessages>;
 }
 
-/** The English messages `validateRequired` returns; pass `messages` to replace them. */
+/** The English messages `validateRequired` returns; `fieldName` arrives as `""` when none was given. */
 export const DEFAULT_REQUIRED_MESSAGES: Readonly<ValidateRequiredMessages> = {
-  required: ({ fieldName }) => `${fieldName} is required`,
+  required: ({ fieldName }) =>
+    fieldName ? `${isolateText(fieldName)} is required` : "Complete this field",
 };
 
 /**
  * Non-empty check across the shapes a form produces: `undefined`, `null`, a whitespace-only
- * string and an empty array all fail. `fieldName` ("Field") names the field in the message, and
- * `messages` replaces the English copy (`DEFAULT_REQUIRED_MESSAGES`).
+ * string and an empty array all fail. `fieldName` names the field in the message ("Complete
+ * this field" without one), and `messages` replaces `DEFAULT_REQUIRED_MESSAGES`. The default
+ * copy wraps `fieldName` in FSI/PDI (U+2068/U+2069) so right-to-left text keeps its place.
  *
- * @example validateRequired("  ", { fieldName: "Name" }) // { valid: false, message: "Name is required" }
+ * @example validateRequired("  ") // { valid: false, message: "Complete this field" }
  */
 export function validateRequired(
   value: unknown,
@@ -36,7 +44,7 @@ export function validateRequired(
   return invalid(
     resolveValidationMessage(
       options?.messages?.required ?? DEFAULT_REQUIRED_MESSAGES.required,
-      { fieldName: options?.fieldName ?? "Field" },
+      { fieldName: readFieldName(options?.fieldName) },
     ),
   );
 }

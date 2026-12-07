@@ -20,7 +20,7 @@ describe("formatError", () => {
     expect(formatError(new Error("boom"))).toBe("boom");
     expect(formatError("plain")).toBe("plain");
     expect(formatError(undefined, { fallback: "Nope" })).toBe("Nope");
-    expect(formatError(undefined)).toBe("An unknown error occurred");
+    expect(formatError(undefined)).toBe("Something went wrong. Try again.");
   });
 });
 
@@ -30,16 +30,18 @@ describe("empty messages and the fallback", () => {
   it("treats empty and whitespace-only messages as absent", () => {
     expect(formatError(new Error(""), { fallback: "Nope" })).toBe("Nope");
     expect(formatError("", { fallback: "Nope" })).toBe("Nope");
-    expect(formatError(" \n ")).toBe("An unknown error occurred");
+    expect(formatError(" \n ")).toBe("Something went wrong. Try again.");
     expect(formatError(emptyFirebaseError, { fallback: "Nope" })).toBe("Nope");
-    expect(formatError(emptyFirebaseError)).toBe("An unknown error occurred");
+    expect(formatError(emptyFirebaseError)).toBe("Something went wrong. Try again.");
   });
 
   it("reads an empty fallback as absent in every branch", () => {
     expect(formatError(emptyFirebaseError, { fallback: "" })).toBe(
-      "An unknown error occurred",
+      "Something went wrong. Try again.",
     );
-    expect(formatError(undefined, { fallback: "" })).toBe("An unknown error occurred");
+    expect(formatError(undefined, { fallback: "" })).toBe(
+      "Something went wrong. Try again.",
+    );
   });
 
   it("ignores an empty result from messageForCode", () => {
@@ -69,6 +71,6 @@ describe("empty messages and the fallback", () => {
           throw new Error("map exploded");
         },
       }),
-    ).toBe("An unknown error occurred");
+    ).toBe("Something went wrong. Try again.");
   });
 });

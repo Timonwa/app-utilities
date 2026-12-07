@@ -25,6 +25,7 @@ export interface ValidateVideoFileMessages
 export interface ValidateVideoFileOptions {
   allowedTypes?: readonly string[];
   maxSizeBytes?: number;
+  typeLabels?: Readonly<Record<string, string>>;
   messages?: Partial<ValidateVideoFileMessages>;
 }
 
@@ -35,10 +36,11 @@ export const DEFAULT_VIDEO_FILE_MESSAGES: Readonly<ValidateVideoFileMessages> = 
 };
 
 /**
- * Validates a video's MIME type against `allowedTypes` (`DEFAULT_VIDEO_TYPES`) and, when
- * `maxSizeBytes` is given, its size as `validateFileSize` does (`0` allows only empty files,
- * `NaN` fails every file). A `null` file is invalid. The type is client-declared, so on a server
- * also check the file's bytes. `messages` replaces `DEFAULT_VIDEO_FILE_MESSAGES`.
+ * Validates a video's MIME type against `allowedTypes` (`DEFAULT_VIDEO_TYPES`) as
+ * `validateFileType` does ("Select a file" when missing; types named by `typeLabels`, wrapped in
+ * FSI/PDI) and, given `maxSizeBytes`, its size as `validateFileSize` does (`NaN` fails every
+ * file). The type is client-declared, so on a server also check the file's bytes. `messages`
+ * replaces `DEFAULT_VIDEO_FILE_MESSAGES`.
  *
  * @example validateVideoFile(new File([], "a.mp4", { type: "video/mp4" }), { maxSizeBytes: 50_000_000 }) // { valid: true }
  */
@@ -46,10 +48,11 @@ export function validateVideoFile(
   file: File | null | undefined,
   options: ValidateVideoFileOptions = {},
 ): ValidationResult {
-  const { allowedTypes, maxSizeBytes, messages } = options ?? {};
+  const { allowedTypes, maxSizeBytes, typeLabels, messages } = options ?? {};
 
   const typeResult = validateFileType(file, {
     allowedTypes: allowedTypes ?? DEFAULT_VIDEO_TYPES,
+    typeLabels,
     messages,
   });
   if (!typeResult.valid || maxSizeBytes == null) return typeResult;

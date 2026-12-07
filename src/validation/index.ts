@@ -17,6 +17,7 @@ export {
   validateFileSize,
 } from "./validate-file-size.js";
 export {
+  DEFAULT_FILE_TYPE_LABELS,
   DEFAULT_FILE_TYPE_MESSAGES,
   type ValidateFileTypeMessages,
   type ValidateFileTypeOptions,

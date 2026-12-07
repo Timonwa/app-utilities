@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { file } from "./_test-helpers.js";
+import { file, isolated } from "./_test-helpers.js";
 import { validateImageFile } from "./index.js";
 
 describe("file validators", () => {
@@ -17,10 +17,30 @@ describe("file validators", () => {
     }
   });
 
-  it("rejects non-image types with a message", () => {
-    const result = validateImageFile(file("application/pdf"));
-    expect(result.valid).toBe(false);
-    expect(result.message).toBeTruthy();
+  it("rejects non-image types, naming the allowed ones as people know them", () => {
+    expect(validateImageFile(file("application/pdf"))).toEqual({
+      valid: false,
+      message: `The selected file must be in ${["JPG", "PNG", "WebP"].map(isolated).join(", ")} or ${isolated("GIF")} format, not ${isolated("PDF")}`,
+    });
+  });
+
+  // Was "Invalid file type: . Allowed types: …".
+  it("leaves out an empty received type and asks for a missing file", () => {
+    expect(validateImageFile(file(""), { allowedTypes: ["image/png"] }).message).toBe(
+      `The selected file must be in ${isolated("PNG")} format`,
+    );
+    expect(validateImageFile(null).message).toBe("Select a file");
+  });
+
+  it("passes typeLabels through", () => {
+    expect(
+      validateImageFile(file("image/bmp"), {
+        allowedTypes: ["image/png"],
+        typeLabels: { "image/bmp": "bitmap" },
+      }).message,
+    ).toBe(
+      `The selected file must be in ${isolated("PNG")} format, not ${isolated("bitmap")}`,
+    );
   });
 });
 

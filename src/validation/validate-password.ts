@@ -1,4 +1,8 @@
-import { countGraphemes, resolveValidationMessage } from "./_shared.js";
+import {
+  countGraphemes,
+  formatCharacterCount,
+  resolveValidationMessage,
+} from "./_shared.js";
 import type { ValidationMessage } from "./validation-message.js";
 import type { ValidationResult } from "./validation-result.js";
 
@@ -21,11 +25,15 @@ export interface ValidatePasswordOptions {
 
 /** The English messages `validatePassword` returns; pass `messages` to replace any of them. */
 export const DEFAULT_PASSWORD_MESSAGES: Readonly<ValidatePasswordMessages> = {
-  tooShort: ({ minLength }) => `Password must be at least ${minLength} characters`,
+  tooShort: ({ minLength }) =>
+    // A NaN or infinite minimum fails every password, and printing it would tell the user nothing.
+    Number.isFinite(minLength)
+      ? `Password must be at least ${formatCharacterCount(minLength)}`
+      : "Password is not an allowed length",
   missingUppercase: "Password must contain at least one uppercase letter",
   missingLowercase: "Password must contain at least one lowercase letter",
   missingNumber: "Password must contain at least one number",
-  missingSpecialCharacter: "Password must contain at least one special character",
+  missingSpecialCharacter: "Password must contain at least one symbol, like ! or #",
 };
 
 /**

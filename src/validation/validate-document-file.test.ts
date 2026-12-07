@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { file } from "./_test-helpers.js";
+import { file, isolated } from "./_test-helpers.js";
 import { validateDocumentFile } from "./index.js";
 
 describe("validateDocumentFile", () => {
@@ -13,9 +13,12 @@ describe("validateDocumentFile", () => {
     ).toEqual({ valid: true });
   });
 
-  it("rejects other types by default", () => {
+  it("rejects other types by default, naming Word and PDF once each", () => {
     expect(validateDocumentFile(file("image/png")).valid).toBe(false);
-    expect(validateDocumentFile(file("text/plain")).valid).toBe(false);
+    expect(validateDocumentFile(file("text/plain"))).toEqual({
+      valid: false,
+      message: `The selected file must be in ${isolated("PDF")} or ${isolated("Word")} format, not ${isolated("plain text")}`,
+    });
   });
 
   it("honours a custom allowed list over the default", () => {
@@ -44,6 +47,21 @@ describe("options form, messages and null input", () => {
   });
 
   it("reads a null file as invalid instead of throwing", () => {
-    expect(validateDocumentFile(null).valid).toBe(false);
+    expect(validateDocumentFile(null)).toEqual({
+      valid: false,
+      message: "Select a file",
+    });
+    expect(validateDocumentFile(file("application/pdf"), null as never).valid).toBe(true);
+  });
+
+  it("passes typeLabels through", () => {
+    expect(
+      validateDocumentFile(file("text/plain"), {
+        allowedTypes: ["text/markdown"],
+        typeLabels: { "text/markdown": "Markdown" },
+      }).message,
+    ).toBe(
+      `The selected file must be in ${isolated("Markdown")} format, not ${isolated("plain text")}`,
+    );
   });
 });

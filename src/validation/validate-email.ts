@@ -12,8 +12,8 @@ export interface ValidateEmailOptions {
 
 /** The English messages `validateEmail` returns; pass `messages` to replace any of them. */
 export const DEFAULT_EMAIL_MESSAGES: Readonly<ValidateEmailMessages> = {
-  required: "Email is required",
-  invalidFormat: "Invalid email format",
+  required: "Enter an email address",
+  invalidFormat: "Enter an email address in the correct format, like name@example.com",
 };
 
 // Linear because `@` is in neither class; the dot check on the domain happens outside the regex.
@@ -25,7 +25,7 @@ const MAX_EMAIL_LENGTH = 254;
  * loose: the only real validation of an email address is sending mail to it. `messages`
  * replaces the English copy (`DEFAULT_EMAIL_MESSAGES`).
  *
- * @example validateEmail("test@example.com") // { valid: true }
+ * @example validateEmail("ada@") // { valid: false, message: "Enter an email address in the correct format, like name@example.com" }
  */
 export function validateEmail(
   email: string | null | undefined,

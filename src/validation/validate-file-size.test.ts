@@ -23,14 +23,30 @@ describe("validateFileSize", () => {
       validateFileSize(file("image/png", 5 * MEGABYTE + 1), {
         maxSizeBytes: 5 * MEGABYTE,
       }),
-    ).toEqual({ valid: false, message: "File size must be no larger than 5 MB" });
+    ).toEqual({ valid: false, message: "The selected file must be no larger than 5 MB" });
     expect(validateFileSize(file("image/png", 101), { maxSizeBytes: 100 }).valid).toBe(
       false,
     );
     expect(
       validateFileSize(file("image/png", 60_000_000), { maxSizeBytes: 50_000_000 })
         .message,
-    ).toBe("File size must be no larger than 47.7 MB");
+    ).toBe("The selected file must be no larger than 47.7 MB");
+  });
+
+  // Was "File size must be no larger than 0 MB" for both.
+  it("gives the limit in the unit it fits, without a trailing .0", () => {
+    const tooLarge = (maxSizeBytes: number) =>
+      validateFileSize(file("image/png", maxSizeBytes + 1), { maxSizeBytes }).message;
+    expect(tooLarge(1000)).toBe("The selected file must be no larger than 1000 B");
+    expect(tooLarge(40_000)).toBe("The selected file must be no larger than 39.1 KB");
+    expect(tooLarge(1024)).toBe("The selected file must be no larger than 1 KB");
+    expect(tooLarge(1.5 * MEGABYTE)).toBe(
+      "The selected file must be no larger than 1.5 MB",
+    );
+    expect(tooLarge(2 * 1024 * MEGABYTE)).toBe(
+      "The selected file must be no larger than 2 GB",
+    );
+    expect(tooLarge(0)).toBe("The selected file must be no larger than 0 B");
   });
 
   it("accepts an empty file", () => {
@@ -47,7 +63,18 @@ describe("zero, NaN and negative limits", () => {
   });
 
   // `size > NaN` is false, so a NaN limit used to let every file through.
-  it("fails every file for a NaN or negative limit", () => {
+  it("fails every file for a missing, NaN or negative limit, without printing NaN", () => {
+    for (const options of [
+      null,
+      {},
+      { maxSizeBytes: Number.NaN },
+      { maxSizeBytes: -1 },
+    ]) {
+      expect(validateFileSize(file("image/png", 0), options as never)).toEqual({
+        valid: false,
+        message: "The selected file can't be accepted",
+      });
+    }
     expect(
       validateFileSize(file("image/png", 0), { maxSizeBytes: Number.NaN }).valid,
     ).toBe(false);

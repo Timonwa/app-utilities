@@ -1,4 +1,11 @@
-import { invalid, resolveValidationMessage, valid } from "./_shared.js";
+import {
+  formatBound,
+  invalid,
+  isolateText,
+  readFieldName,
+  resolveValidationMessage,
+  valid,
+} from "./_shared.js";
 import type { ValidationMessage } from "./validation-message.js";
 import type { ValidationResult } from "./validation-result.js";
 
@@ -17,27 +24,53 @@ export interface ValidateNumberRangeOptions {
   messages?: Partial<ValidateNumberRangeMessages>;
 }
 
-/** The English messages `validateNumberRange` returns; pass `messages` to replace any of them. */
+// One sentence for both bounds, so the user learns the whole range at once.
+function describeRange({ fieldName, min, max }: NumberRangeDetails): string {
+  const subject = fieldName ? `${isolateText(fieldName)} must be` : "Enter a number";
+  const hasMin = Number.isFinite(min);
+  const hasMax = Number.isFinite(max);
+  // A bound that fails every value (NaN, min Infinity) makes naming the other bound mislead.
+  const failsEverything =
+    Number.isNaN(min) ||
+    Number.isNaN(max) ||
+    min === Number.POSITIVE_INFINITY ||
+    max === Number.NEGATIVE_INFINITY;
+  if (failsEverything || (!hasMin && !hasMax)) {
+    return fieldName
+      ? `${isolateText(fieldName)} must be in the allowed range`
+      : "Enter a number in the allowed range";
+  }
+  if (hasMin && hasMax) {
+    return `${subject} between ${formatBound(min)} and ${formatBound(max)}`;
+  }
+  const joiner = fieldName ? "" : " that is";
+  return hasMin
+    ? `${subject}${joiner} ${formatBound(min)} or more`
+    : `${subject}${joiner} ${formatBound(max)} or less`;
+}
+
+/** The English messages `validateNumberRange` returns; `fieldName` arrives as `""` when none was given. */
 export const DEFAULT_NUMBER_RANGE_MESSAGES: Readonly<ValidateNumberRangeMessages> = {
-  notNumber: ({ fieldName }) => `${fieldName} must be a number`,
-  tooSmall: ({ fieldName, min }) => `${fieldName} must be at least ${min}`,
-  tooLarge: ({ fieldName, max }) => `${fieldName} must be no more than ${max}`,
+  notNumber: ({ fieldName }) =>
+    fieldName ? `${isolateText(fieldName)} must be a number` : "Enter a number",
+  tooSmall: describeRange,
+  tooLarge: describeRange,
 };
 
 /**
  * Validates that a number is within `min` and `max`, inclusive; `NaN` and infinities (a failed
  * `Number("abc")`) are invalid. A missing bound is unbounded and a `NaN` one fails every value.
- * `fieldName` ("Value") names the field in the message, and `messages` replaces
- * `DEFAULT_NUMBER_RANGE_MESSAGES`.
+ * The default copy names the whole range with en-US digits ("1,000,000"), wraps `fieldName` in
+ * FSI/PDI (U+2068/U+2069) so right-to-left text keeps its place, and `messages` replaces it.
  *
- * @example validateNumberRange(12, { min: 1, max: 10, fieldName: "Guests" }) // { valid: false, message: "Guests must be no more than 10" }
+ * @example validateNumberRange(12, { min: 1, max: 10 }) // { valid: false, message: "Enter a number between 1 and 10" }
  */
 export function validateNumberRange(
   value: number | null | undefined,
   options: ValidateNumberRangeOptions = {},
 ): ValidationResult {
   const details: NumberRangeDetails = {
-    fieldName: options?.fieldName ?? "Value",
+    fieldName: readFieldName(options?.fieldName),
     min: options?.min ?? Number.NEGATIVE_INFINITY,
     max: options?.max ?? Number.POSITIVE_INFINITY,
   };

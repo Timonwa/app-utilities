@@ -3,13 +3,15 @@ import { validateFileType } from "./validate-file-type.js";
 import type { ValidationResult } from "./validation-result.js";
 
 export interface ValidatePdfFileOptions {
+  typeLabels?: Readonly<Record<string, string>>;
   messages?: Partial<ValidateFileTypeMessages>;
 }
 
 /**
- * Validates that a file's MIME type is `application/pdf`; a `null` file is invalid. The type is
- * client-declared, so on a server also check the file's bytes. `messages` replaces the English
- * copy (`DEFAULT_FILE_TYPE_MESSAGES`).
+ * Validates that a file's MIME type is `application/pdf`, as `validateFileType` does — "Select a
+ * file" when it is missing, types named by `typeLabels` and wrapped in FSI/PDI
+ * (U+2068/U+2069). The type is client-declared, so on a server also check the file's bytes.
+ * `messages` replaces the English copy (`DEFAULT_FILE_TYPE_MESSAGES`).
  *
  * @example validatePdfFile(new File([], "cv.pdf", { type: "application/pdf" })) // { valid: true }
  */
@@ -19,6 +21,7 @@ export function validatePdfFile(
 ): ValidationResult {
   return validateFileType(file, {
     allowedTypes: ["application/pdf"],
+    typeLabels: options?.typeLabels,
     messages: options?.messages,
   });
 }

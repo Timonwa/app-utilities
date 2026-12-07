@@ -38,8 +38,8 @@ function readDisplayMessage(
 /**
  * One displayable string from an error of any shape: HTTP-like (`response.data.message`),
  * Firebase-shaped, an `Error` or a bare string. `messageForCode` resolves a Firebase error's
- * code (your `auth/*` catalogue, say). An empty or missing message gives `fallback` ("An
- * unknown error occurred" when that is empty too), and it never throws.
+ * code (your `auth/*` catalogue, say). An empty or missing message gives `fallback`
+ * ("Something went wrong. Try again." when that is empty too), and it never throws.
  *
  * @example formatError({ name: "FirebaseError", code: "auth/wrong-password", message: "Firebase: Error" }, { messageForCode: (code) => (code === "auth/wrong-password" ? "Incorrect password" : undefined) }) // "Incorrect password"
  */

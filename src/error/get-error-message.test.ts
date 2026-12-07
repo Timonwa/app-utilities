@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { getErrorMessage } from "./index.js";
+import { formatAuthError, formatError, getErrorMessage } from "./index.js";
 
-const GENERIC = "An unexpected error occurred";
+const GENERIC = "Something went wrong. Try again.";
 
 describe("getErrorMessage", () => {
   it("drills into message, error, errors — joining arrays", () => {
     expect(
       getErrorMessage({ status: 400, response: { data: { errors: ["a", "b"] } } }),
-    ).toBe("a, b");
+    ).toBe("a; b");
     expect(getErrorMessage({ message: "objecty" })).toBe("objecty");
   });
 });
@@ -25,6 +25,12 @@ describe("non-HTTP degradation", () => {
   it("reads Error instances, strings, and message-bearing objects", () => {
     expect(getErrorMessage(new Error("boom"))).toBe("boom");
     expect(getErrorMessage("plain")).toBe("plain");
+  });
+
+  // Was "An unexpected error occurred", while formatError said "An unknown error occurred".
+  it("returns the same next-step fallback as formatError and formatAuthError", () => {
+    expect(getErrorMessage(null)).toBe(formatError(null));
+    expect(getErrorMessage(null)).toBe(formatAuthError(null));
   });
 
   it("returns the generic message for anything else", () => {
@@ -48,7 +54,7 @@ describe("unusable messages", () => {
           },
         },
       }),
-    ).toBe("Email is taken, Name is too long");
+    ).toBe("Email is taken; Name is too long");
   });
 
   it("skips empty and non-string entries in an errors array", () => {
@@ -120,5 +126,34 @@ describe("fallback option", () => {
 
   it("treats a whitespace-only message as absent", () => {
     expect(getErrorMessage({ message: "   " })).toBe(GENERIC);
+  });
+});
+
+describe("separator option", () => {
+  const listError = {
+    status: 422,
+    response: { data: { errors: ["Enter a date, like 27 3 2007", "Name is required"] } },
+  };
+
+  // A comma separator made "Enter a date, like 27 3 2007, Name is required" ambiguous.
+  it("joins with a semicolon by default, since commas occur inside messages", () => {
+    expect(getErrorMessage(listError)).toBe(
+      "Enter a date, like 27 3 2007; Name is required",
+    );
+  });
+
+  it("joins with the caller's separator, including an empty one", () => {
+    expect(getErrorMessage(listError, { separator: "\n" })).toBe(
+      "Enter a date, like 27 3 2007\nName is required",
+    );
+    expect(getErrorMessage(listError, { separator: "" })).toBe(
+      "Enter a date, like 27 3 2007Name is required",
+    );
+  });
+
+  it("ignores a non-string separator", () => {
+    expect(getErrorMessage(listError, { separator: 1 as never })).toBe(
+      "Enter a date, like 27 3 2007; Name is required",
+    );
   });
 });
