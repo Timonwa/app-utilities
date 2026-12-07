@@ -36,11 +36,11 @@ getTodayISODate(); // local calendar date, never UTC-shifted
 const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" }); // Date | null`,
   error: `catch (error) {
   toast.error(formatError(error, { messageForCode: (c) => AUTH_MESSAGES[c] }));
-  if (hasErrorStatusCode(error, 429)) wait(getErrorRetryAfterSeconds(error));
+  if (hasErrorStatusCode(error, 429)) await waitForMillis((getErrorRetryAfterSeconds(error) ?? 1) * 1000);
 }`,
   firestore: `const date = parseFirestoreTimestampToDate(doc.createdAt); // any wire/SDK shape, or null
 events.sort((a, b) => getFirestoreTimestampSortMillis(a.startsAt) - getFirestoreTimestampSortMillis(b.startsAt));
-<input type="datetime-local" value={convertFirestoreTimestampToDateTimeLocal(event.startsAt)} />`,
+<input type="datetime-local" value={convertFirestoreTimestampToDateTimeLocal(event.startsAt, { timeZone: "Africa/Lagos" })} />`,
   form: `const message = findFirstErrorMessage(form.formState.errors); // works at any depth
 const email = getFormDataString(formData, "email"); // undefined when blank or a file`,
   number: `formatCompactNumber(followers); // "1.5M", localized
@@ -63,9 +63,10 @@ if (hasValidationErrors(results)) show(results);`,
 setLabel(copied ? "Copied" : "Press ⌘C");`,
   file: `downloadBlobAsFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), "orders.csv");`,
   image: `const upload = await compressImage(file, { maxWidth: 1920, quality: 0.8 });
-// returns the ORIGINAL file if compression came out larger`,
-  storage: `setLocalStorageItemWithExpiry("token", token, 3_600_000);
-const token = getLocalStorageItemWithExpiry<string>("token"); // undefined once expired`,
+// never wider than 1920 px; an unresized image that re-encodes larger comes back as the original`,
+  storage: `// Any script on the page can read web storage: never store tokens or personal data in it.
+setLocalStorageItemWithExpiry("dismissed-banner", true, 86_400_000); // hide it for a day
+const isBannerDismissed = getLocalStorageItemWithExpiry<boolean>("dismissed-banner") ?? false; // false once expired or on the server`,
 };
 
 function collapse(text) {

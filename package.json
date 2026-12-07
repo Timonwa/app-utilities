@@ -1,7 +1,7 @@
 {
   "name": "@timonwa/app-utilities",
   "version": "0.4.2",
-  "description": "Typed helper functions for building apps \u2014 formatting, strings, files, and slugs. Zero dependencies, universal by default, with browser-only APIs behind a separate entry point.",
+  "description": "Typed helper functions for app work: formatting, dates, strings, files and validation. Universal by default, browser APIs behind /browser, one dependency (date-fns).",
   "keywords": [
     "utilities",
     "helpers",
