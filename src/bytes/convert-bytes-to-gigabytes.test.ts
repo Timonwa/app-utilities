@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertBytesToGigabytes, convertGigabytesToBytes } from "./index.js";
+import { convertBytesToGigabytes } from "./index.js";
 
 describe("convertBytesToGigabytes", () => {
   it("uses the binary 1024^3 step", () => {
@@ -14,9 +14,7 @@ describe("convertBytesToGigabytes", () => {
     expect(convertBytesToGigabytes(0)).toBe(0);
   });
 
-  it("round-trips with convertGigabytesToBytes", () => {
-    expect(convertGigabytesToBytes(convertBytesToGigabytes(3_221_225_472))).toBe(
-      3_221_225_472,
-    );
+  it("keeps whole gigabytes whole", () => {
+    expect(convertBytesToGigabytes(3_221_225_472)).toBe(3);
   });
 });

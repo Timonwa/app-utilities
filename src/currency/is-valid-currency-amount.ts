@@ -5,6 +5,6 @@
  * @example isValidCurrencyAmount(-1) // false
  * @example isValidCurrencyAmount(12.5) // true
  */
-export function isValidCurrencyAmount(amount: number): boolean {
-  return Number.isFinite(amount) && amount >= 0;
+export function isValidCurrencyAmount(amount: number | null | undefined): boolean {
+  return typeof amount === "number" && Number.isFinite(amount) && amount >= 0;
 }

@@ -53,3 +53,17 @@ describe("parseStringToNumber decimal grammar", () => {
     expect(parseStringToNumber(`${"1".repeat(200_000)}x`)).toBeNull();
   });
 });
+
+describe("parseStringToNumber precision", () => {
+  // Number("9007199254740993") is 9007199254740992: a different number than was written.
+  it("returns null past Number.MAX_SAFE_INTEGER", () => {
+    expect(parseStringToNumber("9007199254740991")).toBe(Number.MAX_SAFE_INTEGER);
+    expect(parseStringToNumber("-9007199254740991")).toBe(-Number.MAX_SAFE_INTEGER);
+    expect(parseStringToNumber("9007199254740993")).toBeNull();
+    expect(parseStringToNumber("1e21")).toBeNull();
+  });
+
+  it("reads negative zero as 0", () => {
+    expect(Object.is(parseStringToNumber("-0"), 0)).toBe(true);
+  });
+});

@@ -1,11 +1,22 @@
+import { readNumberRangeBounds } from "./_shared.js";
+
+export interface IsNumberInRangeOptions {
+  min?: number | null;
+  max?: number | null;
+}
+
 /**
- * Checks whether a number is within an inclusive range.
- * @param num - Number to check
- * @param min - Lower bound (inclusive)
- * @param max - Upper bound (inclusive)
- * @returns True if in range
- * @example isNumberInRange(5, 1, 10) // true
+ * Checks whether a number lies within an inclusive range. A missing bound leaves that
+ * side open, and inverted bounds are swapped. `NaN` as the value or a bound, `null` and
+ * `undefined` return `false`.
+ *
+ * @example isNumberInRange(5, { min: 1, max: 10 }) // true
  */
-export function isNumberInRange(num: number, min: number, max: number): boolean {
-  return num >= min && num <= max;
+export function isNumberInRange(
+  value: number | null | undefined,
+  options?: IsNumberInRangeOptions | null,
+): boolean {
+  if (typeof value !== "number") return false;
+  const { lower, upper } = readNumberRangeBounds(options?.min, options?.max);
+  return value >= lower && value <= upper;
 }

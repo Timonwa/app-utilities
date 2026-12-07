@@ -35,3 +35,13 @@ describe("formatNumberWithCommas guards", () => {
     expect(formatNumberWithCommas(1234.5, -1)).toBe("1,235");
   });
 });
+
+describe("formatNumberWithCommas negative zero", () => {
+  // -0.4 with no decimals showed as "-0".
+  it("never shows a minus on a value that rounds to zero", () => {
+    expect(formatNumberWithCommas(-0)).toBe("0");
+    expect(formatNumberWithCommas(-0.4)).toBe("0");
+    expect(formatNumberWithCommas(-0.001, 2)).toBe("0.00");
+    expect(formatNumberWithCommas(-0.5)).toBe("-1");
+  });
+});

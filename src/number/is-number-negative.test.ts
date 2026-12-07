@@ -12,3 +12,13 @@ describe("isNumberNegative", () => {
     expect(isNumberNegative(5)).toBe(false);
   });
 });
+
+describe("isNumberNegative edges", () => {
+  it("reads null and undefined as not matching, and handles NaN, -0 and infinities", () => {
+    expect(isNumberNegative(null)).toBe(false);
+    expect(isNumberNegative(undefined)).toBe(false);
+    expect(isNumberNegative(Number.NaN)).toBe(false);
+    expect(isNumberNegative(-0)).toBe(false);
+    expect(isNumberNegative(Number.NEGATIVE_INFINITY)).toBe(true);
+  });
+});

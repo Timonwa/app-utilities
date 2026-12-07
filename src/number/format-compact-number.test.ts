@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { formatCompactNumber } from "./index.js";
 
-describe("formatting", () => {
-  it("compact via Intl", () => {
+describe("formatCompactNumber", () => {
+  it("formats in compact notation via Intl", () => {
     expect(formatCompactNumber(1_500_000, "en-US")).toBe("1.5M");
     expect(formatCompactNumber(82_000, "en-US")).toBe("82K");
     expect(formatCompactNumber(Number.NaN, "en-US")).toBe("");
@@ -26,5 +26,12 @@ describe("formatting", () => {
 
   it("falls back to the runtime locale for an invalid one", () => {
     expect(formatCompactNumber(1500, "en_US")).toBe(formatCompactNumber(1500));
+  });
+});
+
+describe("formatCompactNumber negative zero", () => {
+  it("never shows a minus on a value that rounds to zero", () => {
+    expect(formatCompactNumber(-0, "en-US")).toBe("0");
+    expect(formatCompactNumber(-0.01, "en-US")).toBe("0");
   });
 });

@@ -5,10 +5,13 @@ import { getCurrencyFractionDigits } from "./get-currency-fraction-digits.js";
  * ISO 4217 divisor is used: 100 for NGN and HUF, 1 for JPY, 1000 for KWD. Without one it
  * assumes the common two-decimal case.
  *
- * @example convertCurrencyToMainUnit(1250) // 12.5
- * @example convertCurrencyToMainUnit(1250, "JPY") // 1250
+ * @example convertCurrencyFromMinorUnit(1250) // 12.5
+ * @example convertCurrencyFromMinorUnit(1250, "JPY") // 1250
  */
-export function convertCurrencyToMainUnit(amount: number, currency?: string): number {
+export function convertCurrencyFromMinorUnit(
+  amount: number,
+  currency?: string | null,
+): number {
   const divisor = 10 ** (currency ? getCurrencyFractionDigits(currency) : 2);
   return amount / divisor;
 }

@@ -37,3 +37,10 @@ describe("formatCompactCurrencyAmount guards", () => {
     );
   });
 });
+
+describe("formatCompactCurrencyAmount negative zero", () => {
+  it("never shows a minus on an amount that rounds to zero", () => {
+    expect(formatCompactCurrencyAmount(-0, "USD", { locale: "en-US" })).toBe("$0");
+    expect(formatCompactCurrencyAmount(-0.01, "USD", { locale: "en-US" })).toBe("$0");
+  });
+});

@@ -37,3 +37,31 @@ describe("formatBytes", () => {
     expect(formatBytes(1024 ** 6)).toBe("1024.00 PB");
   });
 });
+
+describe("formatBytes unit boundaries", () => {
+  // log(0.5) / log(1024) is negative, which indexed past the unit list: "512.00 undefined".
+  it("keeps a fraction of a byte in bytes", () => {
+    expect(formatBytes(0.5)).toBe("0.50 B");
+    expect(formatBytes(Number.MIN_VALUE)).toBe("0.00 B");
+  });
+
+  it("steps up a unit when rounding reaches 1024", () => {
+    expect(formatBytes(1_048_575)).toBe("1.00 MB");
+    expect(formatBytes(1023.996)).toBe("1.00 KB");
+    expect(formatBytes(1023.994)).toBe("1023.99 B");
+    expect(formatBytes(1_048_575, 0)).toBe("1 MB");
+    expect(formatBytes(1024 ** 3 - 1)).toBe("1.00 GB");
+  });
+
+  it("switches unit exactly at each power of 1024", () => {
+    expect(formatBytes(1023)).toBe("1023.00 B");
+    expect(formatBytes(1024)).toBe("1.00 KB");
+    expect(formatBytes(1024 ** 4)).toBe("1.00 TB");
+    expect(formatBytes(1024 ** 5)).toBe("1.00 PB");
+  });
+
+  it("never steps past the largest unit", () => {
+    expect(formatBytes(1024 ** 6 - 1)).toBe("1024.00 PB");
+    expect(formatBytes(Number.MAX_VALUE)).toMatch(/^\d+\.00 PB$/);
+  });
+});

@@ -1,18 +1,24 @@
 import { createNumberFormat } from "./_shared.js";
 import { isNumber } from "./is-number.js";
 
+export interface FormatNumberWithLocaleOptions extends Intl.NumberFormatOptions {
+  locale?: string;
+}
+
 /**
- * Formats a number with a locale's separators, en-US by default, passing any
- * `Intl.NumberFormatOptions` through. Returns `""` for a missing or non-finite value or
- * options Intl rejects; an invalid locale falls back to the runtime's.
+ * Formats a number with a locale's separators, passing every other option to
+ * `Intl.NumberFormat`. The locale defaults to the runtime's (pass one for server
+ * rendering), and an invalid one falls back to it. A value that rounds to zero shows no
+ * minus unless `signDisplay` says otherwise. Returns `""` for a missing or non-finite
+ * value or options Intl rejects.
  *
- * @example formatNumberWithLocale(1234567.89, "de-DE") // "1.234.567,89"
+ * @example formatNumberWithLocale(1234567.89, { locale: "de-DE" }) // "1.234.567,89"
  */
 export function formatNumberWithLocale(
-  num: number | null | undefined,
-  locale: string = "en-US",
-  options?: Intl.NumberFormatOptions,
+  value: number | null | undefined,
+  options?: FormatNumberWithLocaleOptions | null,
 ): string {
-  if (!isNumber(num)) return "";
-  return createNumberFormat(locale, options ?? {})?.format(num) ?? "";
+  if (!isNumber(value)) return "";
+  const { locale, ...formatOptions } = options ?? {};
+  return createNumberFormat(locale, formatOptions)?.format(value) ?? "";
 }

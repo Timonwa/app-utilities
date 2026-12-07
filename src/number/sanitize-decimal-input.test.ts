@@ -26,3 +26,15 @@ describe("sanitizeDecimalInput", () => {
     expect(sanitizeDecimalInput(".")).toBe(".");
   });
 });
+
+describe("sanitizeDecimalInput guards", () => {
+  it("reads null and undefined as empty", () => {
+    expect(sanitizeDecimalInput(null)).toBe("");
+    expect(sanitizeDecimalInput(undefined)).toBe("");
+  });
+
+  it("handles unicode digits and a 200 000-character input", () => {
+    expect(sanitizeDecimalInput("١٢٣ 12")).toBe("12");
+    expect(sanitizeDecimalInput("a1".repeat(100_000))).toBe("1".repeat(100_000));
+  });
+});

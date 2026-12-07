@@ -17,3 +17,23 @@ describe("getCurrencyDiscountAmount", () => {
     expect(getCurrencyDiscountAmount(59.99, 100)).toBe(59.99);
   });
 });
+
+describe("getCurrencyDiscountAmount documented edges", () => {
+  it("applies percentages outside 0–100 as given, unclamped", () => {
+    expect(getCurrencyDiscountAmount(100, 150)).toBe(150);
+    expect(getCurrencyDiscountAmount(100, -10)).toBe(-10);
+  });
+
+  it("does not round", () => {
+    expect(getCurrencyDiscountAmount(9.99, 15)).toBeCloseTo(1.4985, 10);
+  });
+});
+
+describe("getCurrencyDiscountAmount precision", () => {
+  // (price / 100) * percent gave 7.000000000000001 for 7% of 100.
+  it("multiplies before dividing, so whole amounts stay whole", () => {
+    expect(getCurrencyDiscountAmount(100, 7)).toBe(7);
+    expect(getCurrencyDiscountAmount(50, 14)).toBe(7);
+    expect(getCurrencyDiscountAmount(9.99, 15)).toBe(1.4985);
+  });
+});

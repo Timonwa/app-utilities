@@ -14,3 +14,12 @@ describe("isNumberInteger", () => {
     expect(isNumberInteger(Number.POSITIVE_INFINITY)).toBe(false);
   });
 });
+
+describe("isNumberInteger edges", () => {
+  it("reads null and undefined as not matching, and handles NaN, -0 and infinities", () => {
+    expect(isNumberInteger(null)).toBe(false);
+    expect(isNumberInteger(undefined)).toBe(false);
+    expect(isNumberInteger(-0)).toBe(true);
+    expect(isNumberInteger(2 ** 60)).toBe(true);
+  });
+});

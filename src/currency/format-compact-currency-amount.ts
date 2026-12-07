@@ -8,8 +8,8 @@ export interface FormatCompactCurrencyAmountOptions {
 /**
  * Formats a main-unit amount in compact notation for dashboards — "₦1.5M", "$2.3K".
  * Takes MAIN units, unlike the minor-unit formatters. Returns `""` for a missing or
- * non-finite amount and the bare amount for an unknown currency; an invalid locale falls
- * back to the runtime's.
+ * non-finite amount and the bare amount for an unknown currency. The locale defaults to
+ * the runtime locale; pass one for server rendering. An invalid one falls back to it.
  *
  * @example formatCompactCurrencyAmount(1_500_000, "NGN", { locale: "en-NG" }) // "₦1.5M"
  */

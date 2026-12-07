@@ -16,3 +16,17 @@ describe("getCurrencyTaxAmount", () => {
     expect(getCurrencyTaxAmount(9.99, 7.5)).toBeCloseTo(0.74925, 10);
   });
 });
+
+describe("getCurrencyTaxAmount documented edges", () => {
+  it("applies a negative or over-100 rate as given, unclamped", () => {
+    expect(getCurrencyTaxAmount(100, -10)).toBe(-10);
+    expect(getCurrencyTaxAmount(100, 150)).toBe(150);
+  });
+});
+
+describe("getCurrencyTaxAmount precision", () => {
+  it("multiplies before dividing, so whole amounts stay whole", () => {
+    expect(getCurrencyTaxAmount(100, 7)).toBe(7);
+    expect(getCurrencyTaxAmount(9.99, 7.5)).toBe(0.74925);
+  });
+});

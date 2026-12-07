@@ -167,3 +167,37 @@ export const ISO_4217_MINOR_UNITS: Readonly<Record<string, number>> = {
   ZMW: 2,
   ZWG: 2,
 };
+
+/** The digits a currency is displayed with, from Intl (0 for JPY and HUF, 3 for KWD) —
+ *  not its ISO minor units; `undefined` for a code Intl rejects. */
+export function getCurrencyDisplayDigits(currency: string): number | undefined {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions()
+      .maximumFractionDigits;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The exact decimal a minor-unit bigint stands for: `-123450n` with 2 digits is
+ *  `"-1234.50"`, at any size. */
+export function buildDecimalStringFromMinorUnits(
+  minorUnits: bigint,
+  digits: number,
+): string {
+  const sign = minorUnits < 0n ? "-" : "";
+  const magnitude = (minorUnits < 0n ? -minorUnits : minorUnits).toString();
+  if (digits <= 0) return `${sign}${magnitude}`;
+  const padded = magnitude.padStart(digits + 1, "0");
+  return `${sign}${padded.slice(0, -digits)}.${padded.slice(-digits)}`;
+}
+
+/** Formats a decimal string exactly, as ES2023 Intl does; an older engine reads it as a
+ *  number instead. Reflect.apply because a built string can't be proven a `${number}` type. */
+export function formatDecimalString(
+  formatter: Intl.NumberFormat,
+  decimal: string,
+): string {
+  const formatted: unknown = Reflect.apply(formatter.format, formatter, [decimal]);
+  return typeof formatted === "string" ? formatted : "";
+}

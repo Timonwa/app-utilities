@@ -31,3 +31,28 @@ describe("formatNumberToDecimal guards", () => {
     expect(formatNumberToDecimal(1.5, -1)).toBe("2");
   });
 });
+
+describe("formatNumberToDecimal rounding", () => {
+  // toFixed rounds the binary value, so 1.005 came out "1.00".
+  it("rounds half-way values half away from zero", () => {
+    expect(formatNumberToDecimal(1.005, 2)).toBe("1.01");
+    expect(formatNumberToDecimal(-1.005, 2)).toBe("-1.01");
+    expect(formatNumberToDecimal(1.45, 1)).toBe("1.5");
+  });
+
+  it("keeps the ungrouped, plain-digit shape", () => {
+    expect(formatNumberToDecimal(1234567.891, 2)).toBe("1234567.89");
+    expect(formatNumberToDecimal(1e21, 2)).toBe("1000000000000000000000.00");
+    expect(formatNumberToDecimal(0, 0)).toBe("0");
+  });
+});
+
+describe("formatNumberToDecimal negative zero", () => {
+  // -0.001 to 2 places showed as "-0.00".
+  it("never shows a minus on a value that rounds to zero", () => {
+    expect(formatNumberToDecimal(-0, 2)).toBe("0.00");
+    expect(formatNumberToDecimal(-0.001, 2)).toBe("0.00");
+    expect(formatNumberToDecimal(-0.4, 0)).toBe("0");
+    expect(formatNumberToDecimal(-0.005, 2)).toBe("-0.01");
+  });
+});

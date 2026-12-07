@@ -1,9 +1,8 @@
 /**
- * Checks whether a number is positive.
- * @param num - Number to check
- * @returns True if positive
+ * Checks whether a number is above zero; `0`, `NaN`, `null` and `undefined` are not.
+ *
  * @example isNumberPositive(5) // true
  */
-export function isNumberPositive(num: number): boolean {
-  return num > 0;
+export function isNumberPositive(value: number | null | undefined): boolean {
+  return typeof value === "number" && value > 0;
 }

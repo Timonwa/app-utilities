@@ -51,4 +51,19 @@ describe("roundNumberToDecimal", () => {
       Number.NEGATIVE_INFINITY,
     );
   });
+
+  // A huge negative count wrote the exponent as "1e+21" inside the string and gave back
+  // the value unrounded; a NaN count did the same.
+  it("handles huge place counts and refuses non-finite ones", () => {
+    expect(roundNumberToDecimal(1.5, 1e21)).toBe(1.5);
+    expect(roundNumberToDecimal(Number.MIN_VALUE, 5000)).toBe(Number.MIN_VALUE);
+    expect(roundNumberToDecimal(1e300, -1e21)).toBe(0);
+    expect(roundNumberToDecimal(-1e300, -5000)).toBe(0);
+    expect(roundNumberToDecimal(1.5, Number.NaN)).toBeNaN();
+    expect(roundNumberToDecimal(1.5, Number.POSITIVE_INFINITY)).toBeNaN();
+  });
+
+  it("truncates a fractional place count", () => {
+    expect(roundNumberToDecimal(1.256, 1.9)).toBe(1.3);
+  });
 });

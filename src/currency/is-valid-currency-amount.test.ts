@@ -1,17 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { isValidCurrencyAmount, isValidCurrencyString } from "./index.js";
+import { isValidCurrencyAmount } from "./index.js";
 
-describe("money maths", () => {
-  it("validity checks", () => {
-    expect(isValidCurrencyAmount(-1)).toBe(false);
+describe("isValidCurrencyAmount", () => {
+  it("accepts finite non-negative amounts", () => {
     expect(isValidCurrencyAmount(12.5)).toBe(true);
-    expect(isValidCurrencyString("₦1,200.50")).toBe(true);
-    expect(isValidCurrencyString("free")).toBe(false);
+    expect(isValidCurrencyAmount(0)).toBe(true);
   });
 
-  it("accepts zero and rejects the non-finite", () => {
-    expect(isValidCurrencyAmount(0)).toBe(true);
+  it("rejects negatives and the non-finite", () => {
+    expect(isValidCurrencyAmount(-1)).toBe(false);
     expect(isValidCurrencyAmount(Number.NaN)).toBe(false);
     expect(isValidCurrencyAmount(Number.POSITIVE_INFINITY)).toBe(false);
+  });
+
+  it("rejects null and undefined", () => {
+    expect(isValidCurrencyAmount(null)).toBe(false);
+    expect(isValidCurrencyAmount(undefined)).toBe(false);
   });
 });

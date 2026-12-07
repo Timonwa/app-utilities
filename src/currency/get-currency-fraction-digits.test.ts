@@ -26,5 +26,7 @@ describe("getCurrencyFractionDigits", () => {
   it("falls back to 2 for an unknown or missing code", () => {
     expect(getCurrencyFractionDigits("NOPE")).toBe(2);
     expect(getCurrencyFractionDigits("")).toBe(2);
+    expect(getCurrencyFractionDigits(null)).toBe(2);
+    expect(getCurrencyFractionDigits(undefined)).toBe(2);
   });
 });

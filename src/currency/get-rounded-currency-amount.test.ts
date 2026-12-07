@@ -41,3 +41,11 @@ describe("getRoundedCurrencyAmount", () => {
     expect(getRoundedCurrencyAmount(1e21)).toBe(1e21);
   });
 });
+
+describe("getRoundedCurrencyAmount fraction digits", () => {
+  // A NaN digit count returned the amount unrounded, ready to be charged as is.
+  it("returns NaN for a non-finite digit count", () => {
+    expect(getRoundedCurrencyAmount(12.3456, Number.NaN)).toBeNaN();
+    expect(getRoundedCurrencyAmount(12.3456, Number.POSITIVE_INFINITY)).toBeNaN();
+  });
+});

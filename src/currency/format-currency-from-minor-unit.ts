@@ -1,5 +1,6 @@
-import { createNumberFormat } from "../number/_shared.js";
+import { createNumberFormat, shiftDecimalPoint } from "../number/_shared.js";
 import { isNumber } from "../number/is-number.js";
+import { buildDecimalStringFromMinorUnits, formatDecimalString } from "./_shared.js";
 import { getCurrencyFractionDigits } from "./get-currency-fraction-digits.js";
 
 export interface FormatCurrencyFromMinorUnitOptions {
@@ -7,24 +8,30 @@ export interface FormatCurrencyFromMinorUnitOptions {
 }
 
 /**
- * Formats an amount held in minor units (kobo, cents) as a localized currency string,
- * dividing by the currency's ISO 4217 minor units and showing Intl's display digits, so
- * 12345 HUF fillér shows as 123 forints. Returns `""` for a missing or non-finite amount
- * and the bare amount for an unknown currency; an invalid locale falls back to the
- * runtime's.
+ * Formats a minor-unit amount (kobo, cents) as a currency string, exact at any size:
+ * it moves the decimal point by the ISO 4217 minor units and shows Intl's display digits,
+ * so 12345 HUF fillér is 123 forints, and never shows `"-$0.00"`. Returns `""` for a
+ * missing or non-finite amount and the bare amount for an unknown currency. The locale
+ * defaults to the runtime's; pass one for server rendering.
  *
  * @example formatCurrencyFromMinorUnit(123450, "NGN", { locale: "en-NG" }) // "₦1,234.50"
- * @example formatCurrencyFromMinorUnit(500, "JPY", { locale: "ja-JP" }) // "￥500"
  */
 export function formatCurrencyFromMinorUnit(
   minorUnitAmount: number | bigint | null | undefined,
   currency: string,
   options?: FormatCurrencyFromMinorUnitOptions | null,
 ): string {
-  const amount =
-    typeof minorUnitAmount === "bigint" ? Number(minorUnitAmount) : minorUnitAmount;
-  if (!isNumber(amount)) return "";
+  if (typeof minorUnitAmount !== "bigint" && !isNumber(minorUnitAmount)) return "";
   const formatter = createNumberFormat(options?.locale, { style: "currency", currency });
   if (!formatter) return String(minorUnitAmount);
-  return formatter.format(amount / 10 ** getCurrencyFractionDigits(currency));
+  const digits = getCurrencyFractionDigits(currency);
+  // Dividing a number past ~3.5e13 by 100 drops the last cent, so whole minor units
+  // become an exact decimal string; BigInt(-0) is 0n, which drops the sign as well.
+  if (typeof minorUnitAmount === "bigint" || Number.isInteger(minorUnitAmount)) {
+    return formatDecimalString(
+      formatter,
+      buildDecimalStringFromMinorUnits(BigInt(minorUnitAmount), digits),
+    );
+  }
+  return formatter.format(shiftDecimalPoint(minorUnitAmount, -digits));
 }

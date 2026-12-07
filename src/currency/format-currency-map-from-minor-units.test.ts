@@ -36,3 +36,48 @@ describe("formatCurrencyMapFromMinorUnits docblock example", () => {
     ).toEqual(["₦120,000.00", "US$45.00"]);
   });
 });
+
+describe("formatCurrencyMapFromMinorUnits edges", () => {
+  // `amount > 0` hid a refund-heavy currency's negative total.
+  it("keeps negative totals under hideZero", () => {
+    expect(
+      formatCurrencyMapFromMinorUnits({ USD: -4500, NGN: 0 }, { locale: "en-US" }),
+    ).toEqual(["-$45.00"]);
+  });
+
+  // Raw minor units put $45 (4500 cents) above ¥1,000 (1000 yen).
+  it("sorts by main-unit amount across currencies with different exponents", () => {
+    expect(
+      formatCurrencyMapFromMinorUnits(
+        { USD: 4500, JPY: 1000, KWD: 50_000 },
+        { locale: "en-US" },
+      ),
+    ).toEqual(["¥1,000", "KWD\u00a050.000", "$45.00"]);
+  });
+
+  it("hides zero, negative zero and non-finite totals by default", () => {
+    expect(
+      formatCurrencyMapFromMinorUnits(
+        { USD: 100, EUR: -0, GBP: Number.NaN, NGN: Number.POSITIVE_INFINITY },
+        { locale: "en-US" },
+      ),
+    ).toEqual(["$1.00"]);
+  });
+
+  it("sorts a NaN total last when hideZero is off", () => {
+    expect(
+      formatCurrencyMapFromMinorUnits(
+        { GBP: Number.NaN, USD: 100, EUR: 200 },
+        { locale: "en-US", hideZero: false },
+      ),
+    ).toEqual(["€2.00", "$1.00", ""]);
+  });
+
+  it("reads null values and null options as empty", () => {
+    expect(formatCurrencyMapFromMinorUnits(null)).toEqual([]);
+    expect(formatCurrencyMapFromMinorUnits(undefined)).toEqual([]);
+    expect(formatCurrencyMapFromMinorUnits({ USD: 100 }, null)).toEqual(
+      formatCurrencyMapFromMinorUnits({ USD: 100 }),
+    );
+  });
+});

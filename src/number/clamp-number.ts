@@ -1,11 +1,20 @@
+import { readNumberRangeBounds } from "./_shared.js";
+
+export interface ClampNumberOptions {
+  min?: number | null;
+  max?: number | null;
+}
+
 /**
- * Clamps a number between minimum and maximum values.
- * @param num - Number to clamp
- * @param min - Lower bound (inclusive)
- * @param max - Upper bound (inclusive)
- * @returns Clamped number
- * @example clampNumber(15, 0, 10) // 10
+ * Clamps a number into an inclusive range. A missing bound leaves that side open, and
+ * inverted bounds are swapped, since `{ min: 10, max: 0 }` names the same range. `NaN` as
+ * the value or a bound gives `NaN`.
+ *
+ * @example clampNumber(15, { min: 0, max: 10 }) // 10
  */
-export function clampNumber(num: number, min: number, max: number): number {
-  return Math.min(Math.max(num, min), max);
+export function clampNumber(value: number, options?: ClampNumberOptions | null): number {
+  const { lower, upper } = readNumberRangeBounds(options?.min, options?.max);
+  if (Number.isNaN(value) || Number.isNaN(lower) || Number.isNaN(upper))
+    return Number.NaN;
+  return Math.min(Math.max(value, lower), upper);
 }

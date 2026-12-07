@@ -1,10 +1,24 @@
+import {
+  countDecimalPlaces,
+  roundHalfAwayFromZero,
+  shiftDecimalPoint,
+} from "./_shared.js";
+
 /**
- * Rounds a number to the nearest increment.
- * @param num - Number to round
- * @param nearest - Increment
- * @returns Rounded number
- * @example roundNumberToNearest(23, 5) // 25
+ * Rounds a number to the nearest multiple of a step, half away from zero, and returns it
+ * at the step's decimal places, so `(0.3, 0.1)` is `0.3`, not `0.30000000000000004`. A
+ * zero or non-finite step has no multiples, so it gives `NaN`; the step's sign is ignored.
+ *
+ * @example roundNumberToNearest(0.7, 0.25) // 0.75
  */
-export function roundNumberToNearest(num: number, nearest: number): number {
-  return Math.round(num / nearest) * nearest;
+export function roundNumberToNearest(value: number, step: number): number {
+  if (!Number.isFinite(step) || step === 0) return Number.NaN;
+  const places = countDecimalPlaces(step);
+  // Both sides scaled to whole steps, so 1.15 / 0.1 is exactly 11.5, not 11.499999999999998.
+  const scaledStep = shiftDecimalPoint(Math.abs(step), places);
+  const multiple = roundHalfAwayFromZero(
+    shiftDecimalPoint(value, places) / scaledStep,
+    0,
+  );
+  return shiftDecimalPoint(multiple * scaledStep, -places);
 }

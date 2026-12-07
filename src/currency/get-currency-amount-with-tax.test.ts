@@ -15,3 +15,13 @@ describe("getCurrencyAmountWithTax", () => {
     expect(getCurrencyAmountWithTax(0, 7.5)).toBe(0);
   });
 });
+
+describe("getCurrencyAmountWithTax documented edges", () => {
+  it("does not round, as its docblock says", () => {
+    expect(getCurrencyAmountWithTax(9.99, 7.5)).toBe(10.73925);
+  });
+
+  it("applies a negative rate as given, unclamped", () => {
+    expect(getCurrencyAmountWithTax(100, -10)).toBe(90);
+  });
+});

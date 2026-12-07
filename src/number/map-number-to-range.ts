@@ -1,19 +1,22 @@
+export interface MapNumberToRangeOptions {
+  fromMin: number;
+  fromMax: number;
+  toMin: number;
+  toMax: number;
+}
+
 /**
- * Maps a number linearly from one range to another.
- * @param value - Number to map
- * @param fromMin - Source range minimum
- * @param fromMax - Source range maximum
- * @param toMin - Target range minimum
- * @param toMax - Target range maximum
- * @returns Mapped value
- * @example mapNumberToRange(5, 0, 10, 0, 100) // 50
+ * Maps a number linearly from one range onto another, extrapolating outside the input
+ * range rather than clamping; an inverted target range maps in reverse. An empty input
+ * range (`fromMin` equal to `fromMax`) has no slope, so it gives `NaN`.
+ *
+ * @example mapNumberToRange(5, { fromMin: 0, fromMax: 10, toMin: 0, toMax: 100 }) // 50
  */
 export function mapNumberToRange(
   value: number,
-  fromMin: number,
-  fromMax: number,
-  toMin: number,
-  toMax: number,
+  options: MapNumberToRangeOptions,
 ): number {
+  const { fromMin, fromMax, toMin, toMax } = options;
+  if (fromMin === fromMax) return Number.NaN;
   return ((value - fromMin) * (toMax - toMin)) / (fromMax - fromMin) + toMin;
 }

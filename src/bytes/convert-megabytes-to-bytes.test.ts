@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { convertBytesToMegabytes, convertMegabytesToBytes } from "./index.js";
+import { convertMegabytesToBytes } from "./index.js";
 
 describe("convertMegabytesToBytes", () => {
   it("multiplies by 1024^2", () => {
@@ -14,7 +14,7 @@ describe("convertMegabytesToBytes", () => {
     expect(convertMegabytesToBytes(0)).toBe(0);
   });
 
-  it("round-trips with convertBytesToMegabytes", () => {
-    expect(convertBytesToMegabytes(convertMegabytesToBytes(7.25))).toBe(7.25);
+  it("converts fractional megabytes exactly", () => {
+    expect(convertMegabytesToBytes(7.25)).toBe(7_602_176);
   });
 });
