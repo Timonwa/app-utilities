@@ -30,7 +30,7 @@ const checksum = await hashTextToSha256Hex(payload); // node, browser, and edge`
 const rows = parseCsvToRows(upload); // string[][] | null when malformed`,
   currency: `formatCurrencyFromMinorUnit(123450, "NGN", { locale: "en-NG" }); // "₦1,234.50"
 const amount = parseCurrencyString(input); // number | null — "free" is not 0`,
-  date: `formatDateToRelative(post.createdAt, "en"); // "2 hours ago"
+  date: `formatDateToRelative(post.createdAt, { locale: "en" }); // "2 hours ago"
 const due = addMonthsToDate(new Date(), 1); // clamps: Jan 31 + 1mo = Feb 28/29
 getTodayIsoDate({ timeZone: "Africa/Lagos" }); // that zone's calendar date, never UTC-shifted
 const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" }); // Date | null`,
@@ -43,7 +43,7 @@ events.sort((a, b) => getFirestoreTimestampSortMillis(a.startsAt) - getFirestore
 <input type="datetime-local" value={formatFirestoreTimestampToDateTimeLocal(event.startsAt, { timeZone: "Africa/Lagos" })} />`,
   form: `const message = findFirstErrorMessage(form.formState.errors); // works at any depth
 const email = getFormDataString(formData, "email"); // undefined when blank or a file`,
-  number: `formatCompactNumber(followers, "en-US"); // "1.5M"
+  number: `formatCompactNumber(followers, { locale: "en-US" }); // "1.5M"
 const price = parseStringToNumber(input); // null for "", never 0`,
   random: `const code = generateReadableCode(); // "K3F7-9TXM", crypto-random, no ambiguous chars
 const otp = generateNumericCode(6); // crypto-random too — users redeem these`,
@@ -56,7 +56,7 @@ formatTimeComponentsTo12Hour({ hours: 14, minutes: 30 }); // "2:30 PM"`,
   url: `router.push(getSafeRedirectPath(searchParams.get("redirect"), "/")); // open-redirect safe
 getOgImageUrl({ siteUrl, title: post.title }); // cover image or generated OG endpoint
 fetch(joinUrlPath(apiBase, "/users") + buildQueryString({ page, tag: tags }, { prefix: true }));`,
-  validation: `const result = validateEmail(input); // { valid: false, message: "Invalid email format" }
+  validation: `const result = validateEmail("ada@"); // { valid: false, message: "Enter an email address in the correct format, like name@example.com" }
 const results = validateFiles(files, (file) => validateImageFile(file, { allowedTypes: MY_TYPES }));
 if (hasValidationErrors(results)) show(results);`,
   clipboard: `const copied = await copyTextToClipboard(inviteCode);

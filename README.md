@@ -38,7 +38,7 @@ import {
 } from "@timonwa/app-utilities";
 
 formatBytes(1_572_864); // "1.50 MB"
-formatDateToRelative(new Date(Date.now() - 7_200_000), "en"); // "2 hours ago"
+formatDateToRelative(new Date(Date.now() - 7_200_000), { locale: "en" }); // "2 hours ago"
 truncateString("This is a long string", 10); // "This is a…"
 ```
 
@@ -139,12 +139,12 @@ getUsageLevel(getStoragePercent(used, quota)); // "high" -> map to your own colo
 - **`convertMegabytesToBytes(megabytes)`** — Converts megabytes to bytes (base 1024), without rounding. `convertMegabytesToBytes(1) // 1048576`
 - **`convertMegabytesToGigabytes(megabytes)`** — Converts megabytes to gigabytes (base 1024), without rounding. `convertMegabytesToGigabytes(1536) // 1.5`
 - **`convertTerabytesToBytes(terabytes)`** — Converts terabytes to bytes (base 1024), without rounding. `convertTerabytesToBytes(1) // 1099511627776`
-- **`formatBytes(bytes, decimals = 2)`** — Formats a size in binary units (1 KB = 1024 B), picking the largest unit the rounded value fits into, with 2 decimals by default — so 1023.999 KB shows as "1.00 MB", not "1024.00 KB". `formatBytes(1572864) // "1.50 MB"`
+- **`formatBytes(bytes, decimals = 2, options)`** — Formats a size in binary units (1 KB = 1024 B), picking the largest unit the rounded value fits into, with 2 decimals by default — so 1023.999 KB is "1.00 MB". `formatBytes(1572864) // "1.50 MB"`
 - **`getStoragePercent(used, limit, options)`** — How much of a quota is used, as a percentage rounded half away from zero to whole percent by default — so 999 of 1000 is 100; pass `decimals: 1` for 99.9. `getStoragePercent(512, 1024) // 50`
 - **`getUsageLevel(percent, options)`** — Buckets a usage percentage into a band, so the caller maps the band to its own colours. `getUsageLevel(95) // "critical"`
 - **`parseSizeToBytes(size)`** — Parses a human-written size into bytes, in binary units: KB and KiB are both 1024 bytes, MB and MiB 1024², up to PB. `parseSizeToBytes("1.5 MB") // 1572864`
 
-Types: `ByteUnit`, `GetStoragePercentOptions`, `UsageLevel`, `GetUsageLevelOptions`
+Types: `ByteUnit`, `FormatBytesOptions`, `GetStoragePercentOptions`, `UsageLevel`, `GetUsageLevelOptions`
 
 </details>
 
@@ -159,14 +159,14 @@ const url = buildCloudinaryUrl({ cloudName, publicId, version });
 <summary>All 10 exports</summary>
 
 - **`applyCloudinaryTransform(url, transform)`** — Inserts a transform into an `upload` or `fetch` delivery URL as its own step, after the chain already there but before a trailing `f_auto`/`q_auto`, which stay last; never inside a fetched remote URL. `applyCloudinaryTransform("https://res.cloudinary.com/demo/image/upload/f_auto/q_auto/v1/a.jpg", "e_grayscale") // "https://res.cloudinary.com/demo/image/upload/e_grayscale/f_auto/q_auto/v1/a.jpg"`
-- **`buildCloudinaryBlurUrl(url)`** — A tiny, heavily blurred version to show behind the real image while it loads: `c_limit,w_40/e_blur:1000/f_auto/q_auto:low` inserted like {@link applyCloudinaryTransform}, replacing an `f_auto`/`q_auto` the URL already ends with. `buildCloudinaryBlurUrl("https://res.cloudinary.com/demo/image/upload/v1/a.jpg") // "https://res.cloudinary.com/demo/image/upload/c_limit,w_40/e_blur:1000/f_auto/q_auto:low/v1/a.jpg"`
+- **`buildCloudinaryBlurUrl(url)`** — A tiny, heavily blurred version to show behind the real image while it loads: `c_limit,w_40/e_blur:1000/f_auto/q_auto:low` inserted like `applyCloudinaryTransform`, replacing an `f_auto`/`q_auto` the URL already ends with, apart or combined. `buildCloudinaryBlurUrl("https://res.cloudinary.com/demo/image/upload/v1/a.jpg") // "https://res.cloudinary.com/demo/image/upload/c_limit,w_40/e_blur:1000/f_auto/q_auto:low/v1/a.jpg"`
 - **`buildCloudinaryPublicId(segments)`** — Joins path segments into a Cloudinary `public_id`, dropping empty, `null` and `undefined` segments and replacing the characters Cloudinary treats specially in a URL. `buildCloudinaryPublicId(["events", "ev_1", "ph_2"]) // "events/ev_1/ph_2"`
-- **`buildCloudinaryResizedUrl(url, width)`** — The image at most `width` pixels wide, as `c_limit,w_<width>/f_auto/q_auto` inserted like {@link applyCloudinaryTransform}: `c_limit` never upscales, and `f_auto`/`q_auto` end the URL, replacing ones it already ends with. `buildCloudinaryResizedUrl("https://res.cloudinary.com/demo/image/upload/v1/a.jpg", 768) // "https://res.cloudinary.com/demo/image/upload/c_limit,w_768/f_auto/q_auto/v1/a.jpg"`
+- **`buildCloudinaryResizedUrl(url, width)`** — The image at most `width` pixels wide, as `c_limit,w_<width>/f_auto/q_auto` inserted like `applyCloudinaryTransform`: `c_limit` never upscales, and `f_auto`/`q_auto` end the URL, replacing ones it already ends with, apart or combined (`f_auto,q_auto`). `buildCloudinaryResizedUrl("https://res.cloudinary.com/demo/image/upload/v1/a.jpg", 768) // "https://res.cloudinary.com/demo/image/upload/c_limit,w_768/f_auto/q_auto/v1/a.jpg"`
 - **`buildCloudinarySrcset(url, widths = DEFAULT_RESPONSIVE_WIDTHS)`** — A `srcset` value with one `c_limit,w_<width>/f_auto/q_auto` candidate per width, in the order given; the `w` descriptor lets the browser pick for screen density, so no `dpr_auto`. `buildCloudinarySrcset("https://res.cloudinary.com/demo/image/upload/v1/a.jpg", [480]) // "https://res.cloudinary.com/demo/image/upload/c_limit,w_480/f_auto/q_auto/v1/a.jpg 480w"`
 - **`buildCloudinaryUrlVariants(options)`** — Builds one URL per named transform from a single public id and version, keyed and typed by the `variants` map you pass. `buildCloudinaryUrlVariants({ cloudName: "demo", publicId: "a", version: 1, variants: { thumb: "c_fill,g_auto,w_96,h_96/f_auto/q_auto" } }) // { thumb: "https://res.cloudinary.com/demo/image/upload/c_fill,g_auto,w_96,h_96/f_auto/q_auto/v1/a" }`
-- **`buildCloudinaryUrl(options)`** — Builds an `upload` delivery URL from the stored public id and version; omit `transform` for the original, and end it with `f_auto/q_auto` as their own components. `buildCloudinaryUrl({ cloudName: "demo", publicId: "blog-covers/post-42", version: 1712345678, transform: "c_limit,w_800/f_auto/q_auto" }) // "https://res.cloudinary.com/demo/image/upload/c_limit,w_800/f_auto/q_auto/v1712345678/blog-covers/post-42"`
+- **`buildCloudinaryUrl(options)`** — Builds an `upload` delivery URL from the stored public id and version; omit `transform` for the original. `buildCloudinaryUrl({ cloudName: "demo", publicId: "blog-covers/post-42", version: 1712345678, transform: "c_limit,w_800/f_auto/q_auto" }) // "https://res.cloudinary.com/demo/image/upload/c_limit,w_800/f_auto/q_auto/v1712345678/blog-covers/post-42"`
 - **`DEFAULT_RESPONSIVE_WIDTHS`** — The widths `buildCloudinarySrcset` covers by default, phone to large desktop; top your own ladder at about twice the largest width the image renders at.
-- **`extractPublicIdFromCloudinaryUrl(url)`** — Recovers the `public_id` from an `upload`, `private` or `authenticated` delivery URL, the inverse of {@link buildCloudinaryUrl}; `undefined` for `fetch` and other URLs. `extractPublicIdFromCloudinaryUrl("https://res.cloudinary.com/demo/image/upload/c_limit,w_800/v1712345678/blog%20covers/post-42.jpg") // "blog covers/post-42"`
+- **`extractPublicIdFromCloudinaryUrl(url)`** — Recovers the `public_id` from an `upload`, `private` or `authenticated` delivery URL, the inverse of `buildCloudinaryUrl`; `undefined` for `fetch` and other URLs. `extractPublicIdFromCloudinaryUrl("https://res.cloudinary.com/demo/image/upload/c_limit,w_800/v1712345678/blog%20covers/post-42.jpg") // "blog covers/post-42"`
 - **`isCloudinaryUrl(url)`** — Checks whether a URL is served from the Cloudinary delivery host (res.cloudinary.com) over `https:`, `http:` or a protocol-relative `//`. `isCloudinaryUrl("https://res.cloudinary.com/demo/image/upload/a.jpg") // true`
 
 Types: `BuildCloudinaryUrlVariantsOptions`, `CloudinaryAssetType`, `BuildCloudinaryUrlOptions`
@@ -181,15 +181,16 @@ searchCountriesByName(query); // filter a country picker as the user types; acce
 ```
 
 <details>
-<summary>All 5 exports</summary>
+<summary>All 6 exports</summary>
 
 - **`COUNTRIES_LIST`** — All 250 countries and territories, sorted by English name — the name, flag emoji, ISO 3166-1 alpha-2 code, and international dial code of each. `COUNTRIES_LIST.length // 250`
 - **`getCountryByCode(code)`** — Looks a country up by its ISO 3166-1 alpha-2 code, ignoring case and surrounding spaces. `getCountryByCode("ng")?.name // "Nigeria"`
 - **`getCountryByDialCode(dialCode)`** — Looks a country up by its international dial code, with or without the `+`. `getCountryByDialCode("+234")?.code // "NG"`
-- **`getCountryByName(name)`** — Looks a country up by its full English name, ignoring case, accents and surrounding spaces. `getCountryByName("reunion")?.name // "Réunion"`
-- **`searchCountriesByName(query)`** — All countries whose name contains the query, ignoring case and accents — for filtering a country picker as the user types ("curacao" finds Curaçao). `searchCountriesByName("guinea").length // 4`
+- **`getCountryByName(name, options)`** — Looks a country up by its full name, ignoring case, accents and surrounding spaces. `getCountryByName("reunion")?.name // "Réunion"`
+- **`getCountryDisplayName(code, options)`** — A country's name in the user's language, via `Intl.DisplayNames`: "DE" is "Deutschland" in German. `getCountryDisplayName("DE", { locale: "de" }) // "Deutschland"`
+- **`searchCountriesByName(query, options)`** — All countries whose name contains the query, ignoring case and accents — for filtering a country picker as the user types ("curacao" finds Curaçao). `searchCountriesByName("guinea").length // 4`
 
-Types: `Country`, `CountryCode`
+Types: `Country`, `CountryCode`, `GetCountryByNameOptions`, `GetCountryDisplayNameOptions`, `SearchCountriesByNameOptions`
 
 </details>
 
@@ -252,7 +253,7 @@ const amount = parseCurrencyString(input); // number | null — "free" is not 0
 - **`getCurrencyFractionDigits(currency)`** — How many minor-unit digits a currency has, from ISO 4217 — 2 for NGN, USD and HUF, 0 for JPY, 3 for KWD and IQD. `getCurrencyFractionDigits("HUF") // 2`
 - **`getCurrencySymbol(currency, locale)`** — The symbol a currency renders with — resolved from Intl, not a hand-kept map. `getCurrencySymbol("NGN", "en-NG") // "₦"`
 - **`getCurrencyTaxAmount(price, taxRate)`** — The tax portion of a price, given a percentage rate. `getCurrencyTaxAmount(100, 7.5) // 7.5`
-- **`getRoundedCurrencyAmount(amount, fractionDigits = 2)`** — Rounds a main-unit amount to 2 decimals by default — the half-up rounding a customer expects on a receipt, applied away from zero for negatives and on the decimal the amount prints as, so `1.005` is `1.01`, not `1`. `getRoundedCurrencyAmount(12.3456) // 12.35`
+- **`getRoundedCurrencyAmount(amount, fractionDigits)`** — Rounds a main-unit amount to 2 decimals by default — the half-up rounding a customer expects on a receipt, applied away from zero for negatives and on the decimal the amount prints as, so `1.005` is `1.01`, not `1`. `getRoundedCurrencyAmount(12.3456) // 12.35`
 - **`isValidCurrencyAmount(amount)`** — Whether a value is a finite, non-negative number — the minimum bar for an amount of money a form should accept. `isValidCurrencyAmount(-1) // false`
 - **`isValidCurrencyString(value)`** — Whether a string parses to a valid non-negative amount under `parseCurrencyString`'s strict rules, so `"1,5"` and `"5 apples 3"` are invalid. `isValidCurrencyString("₦1,200.50") // true`
 - **`parseCurrencyString(value, options)`** — Parses a currency string such as `"$1,234.50"` or `"(₦1,234)"` into a number, or `null` when it isn't one — it never guesses. `parseCurrencyString("₦1,234.50") // 1234.5`
@@ -264,7 +265,7 @@ Types: `FormatCompactCurrencyAmountOptions`, `FormatCurrencyAmountWithoutSymbolO
 #### `date`
 
 ```ts
-formatDateToRelative(post.createdAt, "en"); // "2 hours ago"
+formatDateToRelative(post.createdAt, { locale: "en" }); // "2 hours ago"
 const due = addMonthsToDate(new Date(), 1); // clamps: Jan 31 + 1mo = Feb 28/29
 getTodayIsoDate({ timeZone: "Africa/Lagos" }); // that zone's calendar date, never UTC-shifted
 const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" }); // Date | null
@@ -299,24 +300,24 @@ const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" })
 - **`createDateFromComponents(components)`** — Creates a local-midnight Date from a year, a 1-indexed month and a day; out-of-range days roll over as they do in `Date` (day 0 is the previous month's last). `createDateFromComponents({ year: 2024, month: 1, day: 15 }).toDateString() // "Mon Jan 15 2024"`
 - **`extractDateFromIsoString(isoString)`** — The date part of an ISO string as written, before the `T` or space — no time zone conversion. `extractDateFromIsoString("2024-01-15T10:30:00.000Z") // "2024-01-15"`
 - **`extractTimeFromIsoString(isoString)`** — The time part of an ISO string as written, after the `T` or space and with any offset — no time zone conversion. `extractTimeFromIsoString("2024-01-15T10:30:00.000Z") // "10:30:00.000Z"`
-- **`formatDateToDateTimeLocal(date, options)`** — The `<input type="datetime-local">` value ("2026-03-08T14:30") for an instant on an IANA zone's wall clock — the inverse of {@link parseDateTimeLocal}. `formatDateToDateTimeLocal(new Date("2026-03-08T13:30:00Z"), { timeZone: "Africa/Lagos" }) // "2026-03-08T14:30"`
+- **`formatDateToDateTimeLocal(date, options)`** — The `<input type="datetime-local">` value ("2026-03-08T14:30") for an instant on an IANA zone's wall clock — the inverse of `parseDateTimeLocal`. `formatDateToDateTimeLocal(new Date("2026-03-08T13:30:00Z"), { timeZone: "Africa/Lagos" }) // "2026-03-08T14:30"`
 - **`formatDateToIsoDate(date, options)`** — The calendar date of an instant as YYYY-MM-DD — in the runtime's local zone, or in `timeZone` when given, which a server needs because its own zone is usually UTC. `formatDateToIsoDate(new Date("2026-03-08T23:30:00Z"), { timeZone: "Africa/Lagos" }) // "2026-03-09"`
 - **`formatDateToReadableDateTime(date, options)`** — A localized long date with the time — "January 15, 2024 at 3:30 PM" in en-US. `formatDateToReadableDateTime(new Date(2024, 0, 15, 15, 30), { locale: "en-US" }) // "January 15, 2024 at 3:30 PM"`
 - **`formatDateToReadableDate(date, options)`** — A localized long date — "January 15, 2024" in en-US. `formatDateToReadableDate(new Date(2024, 0, 15), { locale: "en-US" }) // "January 15, 2024"`
-- **`formatDateToRelativeShort(date)`** — Compact relative time for tight UI — "5m ago", "2h ago", "in 3d", or "now" within half a second. `formatDateToRelativeShort(new Date(Date.now() - 300_000)) // "5m ago"`
-- **`formatDateToRelative(date, locale)`** — Localized relative time through `Intl.RelativeTimeFormat` — "2 hours ago", "in 3 days", "yesterday", "now". `formatDateToRelative(new Date(Date.now() - 3_600_000), "en") // "1 hour ago"`
+- **`formatDateToRelativeShort(date, options)`** — Compact relative time for tight UI — "5m ago", "2h ago", "in 3d", or "now" within half a second — through `Intl.RelativeTimeFormat`'s narrow style. `formatDateToRelativeShort(new Date(Date.now() - 300_000)) // "5m ago"`
+- **`formatDateToRelative(date, options)`** — Localized relative time through `Intl.RelativeTimeFormat` — "2 hours ago", "in 3 days", "yesterday", "now". `formatDateToRelative(new Date(Date.now() - 3_600_000), { locale: "en" }) // "1 hour ago"`
 - **`formatDateToShortDate(date, options)`** — A localized numeric date — "1/15/24" in en-US, "15/01/24" in en-GB. `formatDateToShortDate(new Date(2024, 0, 15), { locale: "en-US" }) // "1/15/24"`
-- **`formatIsoToOrdinalDate(isoString, options)`** — An ISO string as an English ordinal date — "22nd Jun, 2023"; English only by design. `formatIsoToOrdinalDate("2023-06-22") // "22nd Jun, 2023"`
+- **`formatIsoToOrdinalDate(isoString, options)`** — An ISO string as an ordinal date — "22nd Jun, 2023" — for no `locale` or an English one; any other locale gets Intl's day, short month and year ("22. `formatIsoToOrdinalDate("2023-06-22") // "22nd Jun, 2023"`
 - **`formatIsoToReadableDateTime(isoString, options)`** — An ISO string as a localized date and time — "January 15, 2024 at 10:30 AM" in en-US. `formatIsoToReadableDateTime("2024-01-15T10:30:00", { locale: "en-US" }) // "January 15, 2024 at 10:30 AM"`
 - **`formatIsoToReadableDate(isoString, options)`** — An ISO string as a localized long date — "January 15, 2024" in en-US. `formatIsoToReadableDate("2024-01-15", { locale: "en-US" }) // "January 15, 2024"`
-- **`formatIsoToRelativeShort(isoString)`** — An ISO string as compact relative time — "5m ago", "in 3d", or "now" within half a second. `formatIsoToRelativeShort(new Date(Date.now() - 300_000).toISOString()) // "5m ago"`
-- **`formatIsoToRelative(isoString, locale)`** — An ISO string as localized relative time — "2 hours ago", "in 3 days", "yesterday" — through `formatDateToRelative`, so the two never drift apart. `formatIsoToRelative(new Date(Date.now() - 7_200_000).toISOString(), "en") // "2 hours ago"`
+- **`formatIsoToRelativeShort(isoString, options)`** — An ISO string as compact relative time — "5m ago", "in 3d", or "now" within half a second — through `formatDateToRelativeShort`. `formatIsoToRelativeShort(new Date(Date.now() - 300_000).toISOString()) // "5m ago"`
+- **`formatIsoToRelative(isoString, options)`** — An ISO string as localized relative time — "2 hours ago", "in 3 days", "yesterday" — through `formatDateToRelative`, so the two never drift apart. `formatIsoToRelative(new Date(Date.now() - 7_200_000).toISOString(), { locale: "en" }) // "2 hours ago"`
 - **`formatIsoToShortDate(isoString, options)`** — An ISO string as a localized numeric date — "1/15/24" in en-US. `formatIsoToShortDate("2024-01-15", { locale: "en-US" }) // "1/15/24"`
 - **`formatMillisToIsoDate(millis, options)`** — The calendar date of a millis timestamp as YYYY-MM-DD — in the runtime's local time zone, or in `timeZone` when given; never the UTC date by accident. `formatMillisToIsoDate(Date.UTC(2026, 2, 8, 23, 30), { timeZone: "Africa/Lagos" }) // "2026-03-09"`
 - **`formatMillisToReadableDateTime(millis, options)`** — A millis timestamp as a localized date and time — "January 15, 2024 at 3:30 PM" in en-US. `formatMillisToReadableDateTime(1705332600000, { locale: "en-US", timeZone: "UTC" }) // "January 15, 2024 at 3:30 PM"`
 - **`formatMillisToReadableDate(millis, options)`** — A millis timestamp as a localized long date — "January 15, 2024" in en-US. `formatMillisToReadableDate(1705320000000, { locale: "en-US", timeZone: "UTC" }) // "January 15, 2024"`
-- **`formatMillisToRelativeShort(millis)`** — A millis timestamp as compact relative time — "5m ago", "in 3d", or "now" within half a second. `formatMillisToRelativeShort(Date.now() - 300_000) // "5m ago"`
-- **`formatMillisToRelative(millis, locale)`** — A millis timestamp as localized relative time — "2 hours ago", "in 3 days". `formatMillisToRelative(Date.now() - 7_200_000, "en") // "2 hours ago"`
+- **`formatMillisToRelativeShort(millis, options)`** — A millis timestamp as compact relative time — "5m ago", "in 3d", or "now" within half a second — through `formatDateToRelativeShort`. `formatMillisToRelativeShort(Date.now() - 300_000) // "5m ago"`
+- **`formatMillisToRelative(millis, options)`** — A millis timestamp as localized relative time — "2 hours ago", "in 3 days". `formatMillisToRelative(Date.now() - 7_200_000, { locale: "en" }) // "2 hours ago"`
 - **`formatMillisToShortDate(millis, options)`** — A millis timestamp as a localized numeric date — "1/15/24" in en-US. `formatMillisToShortDate(1705320000000, { locale: "en-US", timeZone: "UTC" }) // "1/15/24"`
 - **`getCurrentDate()`** — Now, as a new Date — completes the trio with `getCurrentIsoString` and `getCurrentMillis`, so code written against this package stays in one vocabulary. `getCurrentDate().toISOString() // "2026-12-07T10:30:00.000Z"`
 - **`getCurrentIsoString()`** — Now, as a full ISO 8601 string in UTC. `getCurrentIsoString() // "2026-12-07T10:30:00.000Z"`
@@ -375,7 +376,7 @@ const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" })
 - **`subtractYearsFromIsoDate(isoString, years, options)`** — Subtracts calendar years from an ISO string, clamping Feb 29 to Feb 28 in a non-leap target year. `subtractYearsFromIsoDate("2024-02-29T12:00:00.000Z", 1, { timeZone: "UTC" }) // "2023-02-28T12:00:00.000Z"`
 - **`subtractYearsFromMillis(millis, years, options)`** — Subtracts calendar years from a millis timestamp, clamping Feb 29 to Feb 28 in a non-leap target year. `subtractYearsFromMillis(Date.UTC(2024, 1, 29, 12), 1, { timeZone: "UTC" }) // 1677585600000`
 
-Types: `AddDaysToIsoDateOptions`, `AddDaysToMillisOptions`, `AddMonthsToIsoDateOptions`, `AddMonthsToMillisOptions`, `AddYearsToIsoDateOptions`, `AddYearsToMillisOptions`, `CreateDateFromComponentsOptions`, `FormatDateToDateTimeLocalOptions`, `FormatDateToIsoDateOptions`, `FormatDateToReadableDateTimeOptions`, `FormatDateToReadableDateOptions`, `FormatDateToShortDateOptions`, `FormatIsoToOrdinalDateOptions`, `FormatIsoToReadableDateTimeOptions`, `FormatIsoToReadableDateOptions`, `FormatIsoToShortDateOptions`, `FormatMillisToIsoDateOptions`, `FormatMillisToReadableDateTimeOptions`, `FormatMillisToReadableDateOptions`, `FormatMillisToShortDateOptions`, `GetEndOfDayMillisOptions`, `GetEndOfMonthMillisOptions`, `GetEndOfTodayMillisOptions`, `GetMillisDifferenceOptions`, `GetStartOfDayMillisOptions`, `GetStartOfMonthMillisOptions`, `GetStartOfTodayMillisOptions`, `GetTodayIsoDateOptions`, `IsDateTodayOptions`, `IsIsoDateTodayOptions`, `IsMillisTodayOptions`, `ValidDate`, `ValidMillis`, `ParseDateTimeLocalOptions`, `SubtractDaysFromIsoDateOptions`, `SubtractDaysFromMillisOptions`, `SubtractMonthsFromIsoDateOptions`, `SubtractMonthsFromMillisOptions`, `SubtractYearsFromIsoDateOptions`, `SubtractYearsFromMillisOptions`
+Types: `AddDaysToIsoDateOptions`, `AddDaysToMillisOptions`, `AddMonthsToIsoDateOptions`, `AddMonthsToMillisOptions`, `AddYearsToIsoDateOptions`, `AddYearsToMillisOptions`, `CreateDateFromComponentsOptions`, `FormatDateToDateTimeLocalOptions`, `FormatDateToIsoDateOptions`, `FormatDateToReadableDateTimeOptions`, `FormatDateToReadableDateOptions`, `FormatDateToRelativeShortOptions`, `FormatDateToRelativeOptions`, `FormatDateToShortDateOptions`, `FormatIsoToOrdinalDateOptions`, `FormatIsoToReadableDateTimeOptions`, `FormatIsoToReadableDateOptions`, `FormatIsoToRelativeShortOptions`, `FormatIsoToRelativeOptions`, `FormatIsoToShortDateOptions`, `FormatMillisToIsoDateOptions`, `FormatMillisToReadableDateTimeOptions`, `FormatMillisToReadableDateOptions`, `FormatMillisToRelativeShortOptions`, `FormatMillisToRelativeOptions`, `FormatMillisToShortDateOptions`, `GetEndOfDayMillisOptions`, `GetEndOfMonthMillisOptions`, `GetEndOfTodayMillisOptions`, `GetMillisDifferenceOptions`, `GetStartOfDayMillisOptions`, `GetStartOfMonthMillisOptions`, `GetStartOfTodayMillisOptions`, `GetTodayIsoDateOptions`, `IsDateTodayOptions`, `IsIsoDateTodayOptions`, `IsMillisTodayOptions`, `ValidDate`, `ValidMillis`, `ParseDateTimeLocalOptions`, `SubtractDaysFromIsoDateOptions`, `SubtractDaysFromMillisOptions`, `SubtractMonthsFromIsoDateOptions`, `SubtractMonthsFromMillisOptions`, `SubtractYearsFromIsoDateOptions`, `SubtractYearsFromMillisOptions`
 
 </details>
 
@@ -426,10 +427,10 @@ events.sort((a, b) => getFirestoreTimestampSortMillis(a.startsAt) - getFirestore
 - **`createSerializedFirestoreTimestampNow()`** — The `{ seconds, nanoseconds }` wire shape for the current moment. `createSerializedFirestoreTimestampNow() // { seconds: 1796639400, nanoseconds: 0 }`
 - **`formatFirestoreTimestampToDateTimeLocal(value, options)`** — Converts any Firestore timestamp representation (or Date, or unix millis) to the `YYYY-MM-DDTHH:mm` value an `<input type="datetime-local">` expects, on `timeZone`'s wall clock. `formatFirestoreTimestampToDateTimeLocal({ _seconds: 1789459200 }, { timeZone: "Africa/Lagos" }) // "2026-09-15T09:00"`
 - **`formatFirestoreTimestampToIsoDate(value, options)`** — The calendar date of any timestamp shape as YYYY-MM-DD, in `timeZone` or else the runtime's zone — never the UTC date by accident, so pass the zone on a server. `formatFirestoreTimestampToIsoDate({ _seconds: 1705276800 }, { timeZone: "America/New_York" }) // "2024-01-14"`
-- **`formatFirestoreTimestampToOrdinalDate(value, options)`** — An English ordinal date ("22nd Jun, 2023") from any timestamp shape, on `timeZone`'s calendar or else the runtime's; English only by design. `formatFirestoreTimestampToOrdinalDate({ _seconds: 1705276800 }, { timeZone: "UTC" }) // "15th Jan, 2024"`
+- **`formatFirestoreTimestampToOrdinalDate(value, options)`** — An ordinal date ("22nd Jun, 2023") from any timestamp shape, on `timeZone`'s calendar or else the runtime's, through `formatIsoToOrdinalDate`: no `locale` or an English one keeps the suffixes, any other gets Intl's day, short month and year ("22. `formatFirestoreTimestampToOrdinalDate({ _seconds: 1705276800 }, { timeZone: "UTC" }) // "15th Jan, 2024"`
 - **`formatFirestoreTimestampToReadableDateTime(value, options)`** — A localized long date with the time ("January 15, 2024 at 3:30 PM" in en-US) from any timestamp shape, on `timeZone`'s clock or else the runtime's — pass the zone on a server. `formatFirestoreTimestampToReadableDateTime({ _seconds: 1705276800 }, { locale: "en-US", timeZone: "UTC" }) // "January 15, 2024 at 12:00 AM"`
 - **`formatFirestoreTimestampToReadableDate(value, options)`** — A localized long date ("January 15, 2024" in en-US) from any timestamp shape, on `timeZone`'s calendar or else the runtime's — pass the zone on a server. `formatFirestoreTimestampToReadableDate({ _seconds: 1705276800 }, { locale: "en-US", timeZone: "UTC" }) // "January 15, 2024"`
-- **`formatFirestoreTimestampToRelativeShort(value, options)`** — Compact relative time for tight UI ("5m ago", "in 3d", "now") from any timestamp shape; English only, like `formatDateToRelativeShort`. `formatFirestoreTimestampToRelativeShort({ seconds: Math.floor(Date.now() / 1000) - 300 }) // "5m ago"`
+- **`formatFirestoreTimestampToRelativeShort(value, options)`** — Compact relative time for tight UI ("5m ago", "in 3d", "now") from any timestamp shape, through `formatDateToRelativeShort`. `formatFirestoreTimestampToRelativeShort({ seconds: Math.floor(Date.now() / 1000) - 300 }) // "5m ago"`
 - **`formatFirestoreTimestampToRelative(value, options)`** — Localized relative time ("2 hours ago", "in 3 days") from any timestamp shape, through `formatDateToRelative`. `formatFirestoreTimestampToRelative({ seconds: Math.floor(Date.now() / 1000) - 7200 }, { locale: "en" }) // "2 hours ago"`
 - **`formatFirestoreTimestampToShortDate(value, options)`** — A localized numeric date ("1/15/24" in en-US) from any timestamp shape, on `timeZone`'s calendar or else the runtime's — pass the zone on a server. `formatFirestoreTimestampToShortDate({ _seconds: 1705276800 }, { locale: "en-US", timeZone: "UTC" }) // "1/15/24"`
 - **`formatFirestoreTimestampToTime(value, options)`** — The HH:MM:SS time of any timestamp shape on `timeZone`'s 24-hour clock, or else the runtime's — pass the zone on a server. `formatFirestoreTimestampToTime({ _seconds: 1705332645 }, { timeZone: "UTC" }) // "15:30:45"`
@@ -467,7 +468,7 @@ Types: `GetFormDataStringOptions`
 #### `number`
 
 ```ts
-formatCompactNumber(followers, "en-US"); // "1.5M"
+formatCompactNumber(followers, { locale: "en-US" }); // "1.5M"
 const price = parseStringToNumber(input); // null for "", never 0
 ```
 
@@ -477,12 +478,12 @@ const price = parseStringToNumber(input); // null for "", never 0
 - **`calculateNumberFromPercentage(percentage, total)`** — Returns the given percentage of a total, multiplying before dividing so whole results stay whole (`7` per cent of `100` is `7`, not `7.000000000000001`). `calculateNumberFromPercentage(25, 80) // 20`
 - **`calculateNumberPercentage(value, total, options)`** — Returns what percentage a value is of a total, rounded half away from zero to 2 decimals by default. `calculateNumberPercentage(1, 3, { decimals: 1 }) // 33.3`
 - **`clampNumber(value, options)`** — Clamps a number into an inclusive range. `clampNumber(15, { min: 0, max: 10 }) // 10`
-- **`formatCompactNumber(value, locale)`** — Compact notation for dashboards — "1.5M", "82K" — via Intl, so it localizes ("150万" under ja-JP) instead of hand-picking English suffixes. `formatCompactNumber(1_500_000, "en-US") // "1.5M"`
-- **`formatDecimalInputWithCommas(raw)`** — Groups a decimal-input string with thousands commas, keeping a trailing or bare leading "." so a field stays usable mid-typing. `formatDecimalInputWithCommas("1234567.8") // "1,234,567.8"`
-- **`formatNumberAsOrdinal(value)`** — Converts an integer to its English ordinal string, taking the suffix from its absolute value so `-1` is `"-1st"`. `formatNumberAsOrdinal(22) // "22nd"`
-- **`formatNumberAsPercent(value, decimals = 1)`** — Formats a 0–1 number as an ungrouped en-US percentage string, to one decimal place by default, rounding half away from zero (`0.01005` to 2 places is `"1.01%"`), and never as `"-0.0%"`. `formatNumberAsPercent(0.123) // "12.3%"`
-- **`formatNumberToDecimal(value, decimals)`** — Formats a number with a fixed number of decimal places, ungrouped with en-US digits, rounding half away from zero (`1.005` to 2 places is `"1.01"`), and never as `"-0.00"`. `formatNumberToDecimal(3.14159, 2) // "3.14"`
-- **`formatNumberWithCommas(value, decimals = 0)`** — Formats a number with en-US thousands commas and a fixed number of decimals, none by default, rounding half away from zero and never showing `"-0"`. `formatNumberWithCommas(1234567.891, 2) // "1,234,567.89"`
+- **`formatCompactNumber(value, options)`** — Compact notation for dashboards — "1.5M", "82K" — via Intl, so it localizes ("150万" under ja-JP) instead of hand-picking English suffixes. `formatCompactNumber(1_500_000, { locale: "en-US" }) // "1.5M"`
+- **`formatDecimalInputWithGrouping(raw, options)`** — Groups a decimal-input string with the locale's group and decimal marks and grouping sizes (en-IN gives "12,34,567"), keeping a trailing or bare leading decimal mark so a field stays usable mid-typing. `formatDecimalInputWithGrouping("1234567,8", { locale: "de-DE" }) // "1.234.567,8"`
+- **`formatNumberAsOrdinal(value, options)`** — Formats an integer as an ordinal, picking the suffix by the locale's ordinal plural category (`Intl.PluralRules`) from `suffixes`, which default to English ("st", "nd", "rd", "th") and fall back to `other`. `formatNumberAsOrdinal(22) // "22nd"`
+- **`formatNumberAsPercent(value, decimals = 1, options)`** — Formats a 0–1 number as an ungrouped percentage string, to one decimal place by default, rounding half away from zero (`0.01005` to 2 places is `"1.01%"`), never as `"-0.0%"`. `formatNumberAsPercent(0.123) // "12.3%"`
+- **`formatNumberToDecimal(value, decimals, options)`** — Formats a number with a fixed number of decimal places, ungrouped, rounding half away from zero (`1.005` to 2 places is `"1.01"`), and never as `"-0.00"`. `formatNumberToDecimal(3.14159, 2) // "3.14"`
+- **`formatNumberWithGrouping(value, decimals = 0, options)`** — Formats a number with thousands separators and a fixed number of decimals, none by default, rounding half away from zero and never showing `"-0"`. `formatNumberWithGrouping(1234567.891, 2) // "1,234,567.89"`
 - **`formatNumberWithLocale(value, options)`** — Formats a number with a locale's separators, passing every other option to `Intl.NumberFormat`. `formatNumberWithLocale(1234567.89, { locale: "de-DE" }) // "1.234.567,89"`
 - **`isNumberEven(value)`** — Checks whether a number is an even integer. `isNumberEven(4) // true`
 - **`isNumberInRange(value, options)`** — Checks whether a number lies within an inclusive range. `isNumberInRange(5, { min: 1, max: 10 }) // true`
@@ -495,10 +496,10 @@ const price = parseStringToNumber(input); // null for "", never 0
 - **`parseStringToNumber(value)`** — Parses a decimal string to a number, or `null` — never a guess. `parseStringToNumber("12.5") // 12.5`
 - **`roundNumberToDecimal(value, decimals)`** — Rounds a number to N decimal places, half away from zero, on the decimal it prints as — so `1.005` rounds to `1.01` and `-0.125` to `-0.13`, where `Math.round(x * 100) / 100` gives `1` and `-0.12`. `roundNumberToDecimal(1.005, 2) // 1.01`
 - **`roundNumberToNearest(value, step)`** — Rounds a number to the nearest multiple of a step, half away from zero, and returns it at the step's decimal places, so `(0.3, 0.1)` is `0.3`, not `0.30000000000000004`. `roundNumberToNearest(0.7, 0.25) // 0.75`
-- **`sanitizeDecimalInput(input)`** — Strips a numeric-input string down to digits and a single decimal point, reading `null` and `undefined` as empty. `sanitizeDecimalInput("$1,2.3.4") // "12.34"`
+- **`sanitizeDecimalInput(input, options)`** — Strips a numeric-input string down to ASCII digits and the first decimal mark, written as the locale's ("," for de-DE, so "1.234,5" is "1234,5"). `sanitizeDecimalInput("$1,2.3.4") // "12.34"`
 - **`stripNumberLeadingZeros(value)`** — Strips leading zeros from a string of digits, keeping one zero for an all-zero string. `stripNumberLeadingZeros("0045") // "45"`
 
-Types: `CalculateNumberPercentageOptions`, `ClampNumberOptions`, `FormatNumberWithLocaleOptions`, `IsNumberInRangeOptions`, `MapNumberToRangeOptions`
+Types: `CalculateNumberPercentageOptions`, `ClampNumberOptions`, `FormatCompactNumberOptions`, `FormatDecimalInputWithGroupingOptions`, `FormatNumberAsOrdinalOptions`, `FormatNumberAsPercentOptions`, `FormatNumberToDecimalOptions`, `FormatNumberWithGroupingOptions`, `FormatNumberWithLocaleOptions`, `IsNumberInRangeOptions`, `MapNumberToRangeOptions`, `SanitizeDecimalInputOptions`
 
 </details>
 
@@ -551,13 +552,13 @@ maskString(cardNumber); // "••••••••••••4242"
 <details>
 <summary>All 31 exports</summary>
 
-- **`capitalizeString(value)`** — Upper-cases the first character and leaves the rest alone, so "McDonald" stays "McDonald". `capitalizeString("élan") // "Élan"`
+- **`capitalizeString(value, options)`** — Upper-cases the first character and leaves the rest alone, so "McDonald" stays "McDonald". `capitalizeString("élan") // "Élan"`
 - **`convertStringToCamelCase(value)`** — Converts a string to camelCase, keeping digits attached to their word ("v2 rollout" becomes "v2Rollout"). `convertStringToCamelCase("Hello wörld") // "helloWörld"`
 - **`convertStringToKebabCase(value)`** — Converts a string to kebab-case, keeping digits attached to their word ("v2 Rollout" becomes "v2-rollout"). `convertStringToKebabCase("getUserIDs") // "get-user-ids"`
 - **`convertStringToSnakeCase(value)`** — Converts a string to snake_case, keeping digits attached to their word ("v2 Rollout" becomes "v2_rollout"). `convertStringToSnakeCase("HelloWorld") // "hello_world"`
-- **`convertStringToTitleCase(value)`** — Title-cases an identifier or phrase word by word: "user.first_name" becomes "User First Name". `convertStringToTitleCase("helloWorld") // "Hello World"`
+- **`convertStringToTitleCase(value, options)`** — Title-cases an identifier or phrase word by word: "user.first_name" becomes "User First Name". `convertStringToTitleCase("helloWorld") // "Hello World"`
 - **`convertStringToUpperSnakeCase(value)`** — Converts a string to UPPER_SNAKE_CASE in ASCII, the form of an environment variable or a constant. `convertStringToUpperSnakeCase("hello wörld") // "HELLO_WORLD"`
-- **`countWordsInString(value)`** — Counts the whitespace-separated words in a string, returning 0 for empty or blank input. `countWordsInString("hello world") // 2`
+- **`countWordsInString(value, options)`** — Counts the words in a string, including Chinese, Japanese and Thai, which put no spaces between words; 0 for empty or blank input. `countWordsInString("hello world") // 2`
 - **`createSlugFromNameAndId(name, id)`** — Builds a `name-id` URL slug that `extractIdFromSlug` and `extractNameFromSlug` can take apart again. `createSlugFromNameAndId("Summer Fête!", "a1b2") // "summer-fete-a1b2"`
 - **`createSlugFromString(text, options)`** — A lowercase, hyphenated URL slug from any text: accents folded ("Fête" → "fete"), apostrophes dropped ("Don't" → "dont"), other punctuation runs one hyphen. `createSlugFromString("Summer Fête: Don't Miss It!") // "summer-fete-dont-miss-it"`
 - **`decodeBase64Url(value)`** — Decodes a base64url string — base64 with `-`/`_` instead of `+`/`/`, and padding dropped. `decodeBase64Url("eyJhIjoxfQ") // '{"a":1}'`
@@ -568,12 +569,12 @@ maskString(cardNumber); // "••••••••••••4242"
 - **`extractNameFromSlug(slug)`** — Returns the name from a `name-id` slug — everything before the id, URL-decoded, with hyphens turned into spaces. `extractNameFromSlug("summer-fete-a1b2") // "summer fete"`
 - **`extractSocialUsername(value)`** — Pulls a handle out of whatever a user pasted into a "social link" field — a profile URL, a bare `@handle`, or the handle alone. `extractSocialUsername("https://instagram.com/timonwa/") // "timonwa"`
 - **`extractUuidFromPath(path)`** — Pulls the first UUID out of a path, URL or storage key, wherever it sits, in its original case. `extractUuidFromPath("/f/3f2504e0-4f89-11d3-9a0c-0305e82c3301/raw/a.jpg") // "3f2504e0-4f89-11d3-9a0c-0305e82c3301"`
-- **`formatCountWithNoun(count, forms, options)`** — A count with its noun in the plural form the locale's rules pick — "1 task", "3 tasks" — via `Intl.PluralRules`, with the number localized too ("1,200 tasks"). `formatCountWithNoun(1200, { one: "task", other: "tasks" }, { locale: "en-US" }) // "1,200 tasks"`
-- **`getInitialsFromName(name)`** — Up to two initials from a name — the first letter of its first and last words, uppercased. `getInitialsFromName("Ada King Lovelace") // "AL"`
-- **`humanizeConstant(value)`** — Turns a CONSTANT_NAME into a sentence-cased label: "ARTS_AND_CULTURE" → "Arts and culture". `humanizeConstant("ARTS_AND_CULTURE") // "Arts and culture"`
+- **`formatCountWithNoun(count, forms, options)`** — A count with its noun in the plural form the locale's rules pick — "1 task", "3 tasks" — with the number localized too ("1,200 tasks"). `formatCountWithNoun(1200, { one: "task", other: "tasks" }, { locale: "en-US" }) // "1,200 tasks"`
+- **`getInitialsFromName(name, options)`** — Up to two initials from a name — the first letter of its first and last words, uppercased. `getInitialsFromName("Ada King Lovelace") // "AL"`
+- **`humanizeConstant(value, options)`** — Turns a CONSTANT_NAME into a sentence-cased label: "ARTS_AND_CULTURE" → "Arts and culture". `humanizeConstant("ARTS_AND_CULTURE") // "Arts and culture"`
 - **`isStringPalindrome(value)`** — Whether a string reads the same both ways, ignoring case, accents and anything that is not a letter or digit in any script — so "A man, a plan, a canal: Panama" qualifies. `isStringPalindrome("racecar") // true`
 - **`joinFullName(firstName, lastName)`** — Joins a first and last name into one display name, trimming each part and collapsing inner whitespace — the inverse of `splitFullName`. `joinFullName(" Ada ", "Lovelace") // "Ada Lovelace"`
-- **`maskString(value, visibleCharacters = 4)`** — Hides all but the trailing characters of a sensitive value. `maskString("4242424242424242") // "••••••••••••4242"`
+- **`maskString(value, visibleCharacters = 4, options)`** — Hides all but the trailing characters of a sensitive value, one `maskCharacter` (default "•") per hidden character. `maskString("4242424242424242") // "••••••••••••4242"`
 - **`normalizeEmailAddress(email)`** — The form to store and compare an email address in: trimmed, NFKC-normalized and lowercased, so `Ada@Example.com` and `ada@example.com` are one account. `normalizeEmailAddress("  Ada.Lovelace@Example.COM ") // "ada.lovelace@example.com"`
 - **`normalizeStringWhitespace(value)`** — Collapses every run of whitespace into a single space and trims the ends; `null` and `undefined` read as `""`. `normalizeStringWhitespace("hello    world ") // "hello world"`
 - **`reverseString(value)`** — Reverses a string by user-perceived character, so emoji, flags and accented letters survive. `reverseString("hello") // "olleh"`
@@ -583,7 +584,7 @@ maskString(cardNumber); // "••••••••••••4242"
 - **`stripToAlphanumeric(value)`** — Reduces a string to lowercase ASCII letters and digits, for use as a comparison key. `stripToAlphanumeric("O'Brien-Smith") // "obriensmith"`
 - **`truncateString(value, maxLength, options)`** — Shortens a string to at most `maxLength` characters, ellipsis included, never splitting an emoji or accented letter. `truncateString("This is a long string", 10) // "This is a…"`
 
-Types: `CreateSlugFromStringOptions`, `PluralForms`, `FormatCountWithNounOptions`, `TruncateStringOptions`
+Types: `CapitalizeStringOptions`, `ConvertStringToTitleCaseOptions`, `CountWordsInStringOptions`, `CreateSlugFromStringOptions`, `PluralForms`, `FormatCountWithNounOptions`, `GetInitialsFromNameOptions`, `HumanizeConstantOptions`, `MaskStringOptions`, `TruncateStringOptions`
 
 </details>
 
@@ -603,18 +604,18 @@ formatTimeComponentsTo12Hour({ hours: 14, minutes: 30 }); // "2:30 PM"
 - **`floorDateTimeLocalToHour(value)`** — Floors a `YYYY-MM-DDTHH:mm` string — the value `<input type="datetime-local">` produces — to the top of its hour, for schedulers that only fire on the hour. `floorDateTimeLocalToHour("2026-09-23T10:42") // "2026-09-23T10:00"`
 - **`formatDateToTime(date, options)`** — The HH:MM:SS time of a Date on a 24-hour clock, in the runtime's local time zone or in `timeZone` when given. `formatDateToTime(new Date("2024-01-15T15:30:45Z"), { timeZone: "UTC" }) // "15:30:45"`
 - **`formatMillisToClockDuration(ms)`** — Formats a duration in milliseconds as HH:MM:SS, flooring partial seconds and letting hours pass 99 rather than wrap. `formatMillisToClockDuration(3661000) // "01:01:01"`
-- **`formatMillisToDuration(ms)`** — Formats a duration in milliseconds as words, naming each non-zero unit from days to seconds; English only, not localized. `formatMillisToDuration(90061000) // "1 day, 1 hour, 1 minute, 1 second"`
-- **`formatMillisToShortDuration(ms)`** — Formats a duration in milliseconds as hours and minutes (`"2h 30m"`) with English unit letters, not localized. `formatMillisToShortDuration(9000000) // "2h 30m"`
+- **`formatMillisToDuration(ms, options)`** — A duration in milliseconds as words through `Intl.DurationFormat`, naming each non-zero unit from days to seconds — "1 day, 1 hour, 1 minute, 1 second" with the defaults, `locale: "en"` and `style: "long"` (`"short"` and `"narrow"` abbreviate); an invalid locale falls back to the runtime's. `formatMillisToDuration(90061000) // "1 day, 1 hour, 1 minute, 1 second"`
+- **`formatMillisToShortDuration(ms, options)`** — A duration in milliseconds as hours and minutes through `Intl.DurationFormat` — "2h 30m" with the defaults, `locale: "en"` and `style: "narrow"`; `style: "long"` gives "2 hours, 30 minutes" for an `aria-label`. `formatMillisToShortDuration(9000000) // "2h 30m"`
 - **`formatSecondsToClockDuration(totalSeconds, includeHours = true)`** — Formats a duration in seconds as HH:MM:SS, or MM:SS when `includeHours` is `false` and there are no hours. `formatSecondsToClockDuration(3661) // "01:01:01"`
-- **`formatTimeComponentsTo12Hour(time)`** — Converts 24-hour components to a 12-hour string with AM/PM: midnight is `"12:00 AM"`, noon `"12:00 PM"`. `formatTimeComponentsTo12Hour({ hours: 14, minutes: 30 }) // "2:30 PM"`
-- **`formatTimeTo12Hour(time)`** — Formats an HH:MM or HH:MM:SS time on a 24-hour clock as a 12-hour string with AM/PM, dropping any seconds. `formatTimeTo12Hour("14:30") // "2:30 PM"`
+- **`formatTimeComponentsTo12Hour(time)`** — Converts 24-hour components to a localized 12-hour string: midnight is "12:00 AM", noon "12:00 PM" with the default `locale`, `"en-US"`; an invalid locale falls back to the runtime's. `formatTimeComponentsTo12Hour({ hours: 14, minutes: 30 }) // "2:30 PM"`
+- **`formatTimeTo12Hour(time, options)`** — Formats an HH:MM or HH:MM:SS time on a 24-hour clock as a localized 12-hour string, dropping any seconds — "2:30 PM" with the default `locale`, `"en-US"`; an invalid locale falls back to the runtime's. `formatTimeTo12Hour("14:30") // "2:30 PM"`
 - **`getTimeComponents(date)`** — The local hours, minutes and seconds of a Date, as numbers. `getTimeComponents(new Date(2024, 0, 15, 15, 30, 45)) // { hours: 15, minutes: 30, seconds: 45 }`
 - **`getTimeDifferenceInMillis(startTime, endTime)`** — The signed difference in milliseconds from one HH:MM or HH:MM:SS time to another on the same day — negative when `endTime` is earlier. `getTimeDifferenceInMillis("14:00", "16:30") // 9000000`
 - **`isTimeInRange(time, range)`** — Checks whether an HH:MM (or HH:MM:SS) time is within an inclusive range. `isTimeInRange("14:00", { start: "09:00", end: "17:00" }) // true`
 - **`isValidTimeString(timeString)`** — Checks whether a string is a valid HH:MM or HH:MM:SS time on a 24-hour clock (a one-digit hour is allowed). `isValidTimeString("25:00") // false`
 - **`parseTimeString(timeString)`** — Parses an HH:MM or HH:MM:SS time on a 24-hour clock (a one-digit hour is allowed) into numbers, with seconds `0` when absent. `parseTimeString("14:30") // { hours: 14, minutes: 30, seconds: 0 }`
 
-Types: `ConvertTimeTo24HourOptions`, `FormatDateToTimeOptions`, `FormatTimeComponentsTo12HourOptions`, `IsTimeInRangeOptions`
+Types: `ConvertTimeTo24HourOptions`, `FormatDateToTimeOptions`, `FormatMillisToDurationOptions`, `FormatMillisToShortDurationOptions`, `FormatTimeComponentsTo12HourOptions`, `FormatTimeTo12HourOptions`, `IsTimeInRangeOptions`
 
 </details>
 
@@ -647,7 +648,7 @@ Types: `QueryValue`, `QueryParams`, `BuildQueryStringOptions`, `SharePlatform`, 
 #### `validation`
 
 ```ts
-const result = validateEmail(input); // { valid: false, message: "Invalid email format" }
+const result = validateEmail("ada@"); // { valid: false, message: "Enter an email address in the correct format, like name@example.com" }
 const results = validateFiles(files, (file) =>
   validateImageFile(file, { allowedTypes: MY_TYPES }),
 );
@@ -655,34 +656,35 @@ if (hasValidationErrors(results)) show(results);
 ```
 
 <details>
-<summary>All 26 exports</summary>
+<summary>All 27 exports</summary>
 
 - **`hasValidationErrors(results)`** — Checks whether any result in a list of validation results is invalid; a `null` list, and `null` entries in it, count as no errors. `hasValidationErrors([{ valid: true }, { valid: false, message: "Name is required" }]) // true`
 - **`DEFAULT_DOCUMENT_TYPES`** — Word and PDF; pass your product's own list to change the policy.
-- **`validateDocumentFile(file, options)`** — Validates a file's MIME type against `allowedTypes`, defaulting to Word and PDF (`DEFAULT_DOCUMENT_TYPES`); a `null` file is invalid. `validateDocumentFile(new File([], "cv.pdf", { type: "application/pdf" })) // { valid: true }`
+- **`validateDocumentFile(file, options)`** — Validates a file's MIME type against `allowedTypes`, defaulting to Word and PDF (`DEFAULT_DOCUMENT_TYPES`), as `validateFileType` does — "Select a file" when it is missing, types named by `typeLabels` and wrapped in FSI/PDI (U+2068/U+2069). `validateDocumentFile(new File([], "cv.pdf", { type: "application/pdf" })) // { valid: true }`
 - **`DEFAULT_EMAIL_MESSAGES`** — The English messages `validateEmail` returns; pass `messages` to replace any of them.
-- **`validateEmail(email, options)`** — Format-level email check — `something@something.tld`, at most 254 characters. `validateEmail("test@example.com") // { valid: true }`
-- **`DEFAULT_FILE_SIZE_MESSAGES`** — The English messages the file-size validators return; pass `messages` to replace them.
+- **`validateEmail(email, options)`** — Format-level email check — `something@something.tld`, at most 254 characters. `validateEmail("ada@") // { valid: false, message: "Enter an email address in the correct format, like name@example.com" }`
+- **`DEFAULT_FILE_SIZE_MESSAGES`** — The English messages the file-size validators return; `maxSizeBytes` may be `NaN` when unset.
 - **`validateFileSize(file, options)`** — Validates that a file is no larger than `maxSizeBytes` bytes. `validateFileSize(new File(["hello"], "a.txt"), { maxSizeBytes: 1024 }) // { valid: true }`
-- **`DEFAULT_FILE_TYPE_MESSAGES`** — The English messages the file-type validators return; pass `messages` to replace them.
-- **`validateFileType(file, options)`** — Validates a file's MIME type against `allowedTypes`; a `null` file or list reads as empty, so it is invalid. `validateFileType(new File([], "a.gif", { type: "image/gif" }), { allowedTypes: ["image/png"] }) // { valid: false, message: "Invalid file type: image/gif. Allowed types: image/png" }`
+- **`DEFAULT_FILE_TYPE_LABELS`** — The names people know file types by, keyed by MIME type; `typeLabels` adds or overrides entries.
+- **`DEFAULT_FILE_TYPE_MESSAGES`** — The English messages the file-type validators return; labels arrive deduplicated.
+- **`validateFileType(file, options)`** — Validates a file's MIME type against `allowedTypes`; a missing file gives "Select a file" and a `null` list allows nothing. `validateFileType(null, { allowedTypes: ["image/png"] }) // { valid: false, message: "Select a file" }`
 - **`validateFiles(files, validator)`** — Runs one validator over a list of files, returning a result per file in the same order; a `null` list reads as `[]`. `validateFiles([new File([], "a.png", { type: "image/png" })], validateImageFile) // [{ valid: true }]`
 - **`DEFAULT_IMAGE_TYPES`** — The web-safe default; pass your product's own policy to narrow or widen it.
-- **`validateImageFile(file, options)`** — Validates a file's MIME type against `allowedTypes`, defaulting to the web-safe image set (`DEFAULT_IMAGE_TYPES`: JPEG, PNG, WebP, GIF); a `null` file is invalid. `validateImageFile(new File([], "a.png", { type: "image/png" })) // { valid: true }`
-- **`DEFAULT_NUMBER_RANGE_MESSAGES`** — The English messages `validateNumberRange` returns; pass `messages` to replace any of them.
-- **`validateNumberRange(value, options)`** — Validates that a number is within `min` and `max`, inclusive; `NaN` and infinities (a failed `Number("abc")`) are invalid. `validateNumberRange(12, { min: 1, max: 10, fieldName: "Guests" }) // { valid: false, message: "Guests must be no more than 10" }`
+- **`validateImageFile(file, options)`** — Validates a file's MIME type against `allowedTypes`, defaulting to the web-safe image set (`DEFAULT_IMAGE_TYPES`: JPEG, PNG, WebP, GIF), as `validateFileType` does — "Select a file" when it is missing, types named by `typeLabels` and wrapped in FSI/PDI (U+2068/U+2069). `validateImageFile(new File([], "a.png", { type: "image/png" })) // { valid: true }`
+- **`DEFAULT_NUMBER_RANGE_MESSAGES`** — The English messages `validateNumberRange` returns; `fieldName` arrives as `""` when none was given.
+- **`validateNumberRange(value, options)`** — Validates that a number is within `min` and `max`, inclusive; `NaN` and infinities (a failed `Number("abc")`) are invalid. `validateNumberRange(12, { min: 1, max: 10 }) // { valid: false, message: "Enter a number between 1 and 10" }`
 - **`DEFAULT_PASSWORD_MESSAGES`** — The English messages `validatePassword` returns; pass `messages` to replace any of them.
 - **`validatePassword(password, options)`** — Password rules, each toggleable, returning every failed rule in `messages` so a form can show the full checklist; `message` is the first. `validatePassword("Password123") // { valid: true, message: undefined, messages: [] }`
-- **`validatePdfFile(file, options)`** — Validates that a file's MIME type is `application/pdf`; a `null` file is invalid. `validatePdfFile(new File([], "cv.pdf", { type: "application/pdf" })) // { valid: true }`
-- **`DEFAULT_REQUIRED_MESSAGES`** — The English messages `validateRequired` returns; pass `messages` to replace them.
-- **`validateRequired(value, options)`** — Non-empty check across the shapes a form produces: `undefined`, `null`, a whitespace-only string and an empty array all fail. `validateRequired("  ", { fieldName: "Name" }) // { valid: false, message: "Name is required" }`
-- **`DEFAULT_STRING_LENGTH_MESSAGES`** — The English messages `validateStringLength` returns; pass `messages` to replace any of them.
-- **`validateStringLength(value, options)`** — Validates that a string's length is within `minLength` and `maxLength`, inclusive, counting user-perceived characters (`"👍👍👍"` is 3); `null` reads as `""`. `validateStringLength("Ada", { minLength: 5, fieldName: "Name" }) // { valid: false, message: "Name must be at least 5 characters" }`
+- **`validatePdfFile(file, options)`** — Validates that a file's MIME type is `application/pdf`, as `validateFileType` does — "Select a file" when it is missing, types named by `typeLabels` and wrapped in FSI/PDI (U+2068/U+2069). `validatePdfFile(new File([], "cv.pdf", { type: "application/pdf" })) // { valid: true }`
+- **`DEFAULT_REQUIRED_MESSAGES`** — The English messages `validateRequired` returns; `fieldName` arrives as `""` when none was given.
+- **`validateRequired(value, options)`** — Non-empty check across the shapes a form produces: `undefined`, `null`, a whitespace-only string and an empty array all fail. `validateRequired("  ") // { valid: false, message: "Complete this field" }`
+- **`DEFAULT_STRING_LENGTH_MESSAGES`** — The English messages `validateStringLength` returns; `fieldName` arrives as `""` when none was given.
+- **`validateStringLength(value, options)`** — Validates that a string's length is within `minLength` and `maxLength`, inclusive, counting user-perceived characters (`"👍👍👍"` is 3); `null` reads as `""`. `validateStringLength("Ada", { minLength: 5 }) // { valid: false, message: "Enter at least 5 characters" }`
 - **`DEFAULT_URL_MESSAGES`** — The English messages `validateUrl` returns; `protocols` arrive normalized (`"https:"`).
-- **`validateUrl(url, options)`** — Validates that a string is an absolute URL whose protocol is allowed — `http:` and `https:` unless `protocols` lists others — so a `javascript:`, `data:` or `file:` URL can't reach an `href`. `validateUrl("javascript:alert(1)") // { valid: false, message: "URL must use http or https" }`
+- **`validateUrl(url, options)`** — Validates that a string is an absolute URL whose protocol is allowed — `http:` and `https:` unless `protocols` lists others — so a `javascript:`, `data:` or `file:` URL can't reach an `href`. `validateUrl("javascript:alert(1)") // { valid: false, message: "Enter a web address that starts with http:// or https://" }`
 - **`DEFAULT_VIDEO_TYPES`** — The web-common defaults (MP4, WebM, Ogg, QuickTime); pass your own list to change the policy.
 - **`DEFAULT_VIDEO_FILE_MESSAGES`** — The English messages `validateVideoFile` returns; pass `messages` to replace any of them.
-- **`validateVideoFile(file, options)`** — Validates a video's MIME type against `allowedTypes` (`DEFAULT_VIDEO_TYPES`) and, when `maxSizeBytes` is given, its size as `validateFileSize` does (`0` allows only empty files, `NaN` fails every file). `validateVideoFile(new File([], "a.mp4", { type: "video/mp4" }), { maxSizeBytes: 50_000_000 }) // { valid: true }`
+- **`validateVideoFile(file, options)`** — Validates a video's MIME type against `allowedTypes` (`DEFAULT_VIDEO_TYPES`) as `validateFileType` does ("Select a file" when missing; types named by `typeLabels`, wrapped in FSI/PDI) and, given `maxSizeBytes`, its size as `validateFileSize` does (`NaN` fails every file). `validateVideoFile(new File([], "a.mp4", { type: "video/mp4" }), { maxSizeBytes: 50_000_000 }) // { valid: true }`
 
 Types: `ValidateDocumentFileOptions`, `ValidateEmailMessages`, `ValidateEmailOptions`, `ValidateFileSizeMessages`, `ValidateFileSizeOptions`, `ValidateFileTypeMessages`, `ValidateFileTypeOptions`, `ValidateImageFileOptions`, `ValidateNumberRangeMessages`, `ValidateNumberRangeOptions`, `ValidatePasswordMessages`, `ValidatePasswordOptions`, `ValidatePdfFileOptions`, `ValidateRequiredMessages`, `ValidateRequiredOptions`, `ValidateStringLengthMessages`, `ValidateStringLengthOptions`, `ValidateUrlMessages`, `ValidateUrlOptions`, `ValidateVideoFileMessages`, `ValidateVideoFileOptions`, `ValidationMessage`, `ValidationResult`
 
