@@ -13,26 +13,26 @@ const README = fileURLToPath(new URL("../README.md", import.meta.url));
  *  generated reference. Kept here so the whole section regenerates as one unit. */
 const MODULE_USAGE = {
   array: `const upcoming = getArraySortedByKey(events, "startDate");
-const visible = getArrayItemsBySearchTerm(upcoming, query, ["name", "venue"]);
-const chunks = getArrayChunks(visible, 20); // page-sized slices`,
+const visible = getArrayItemsBySearchTerm(upcoming, query, { fields: ["name", "venue"] });
+const pages = getArrayChunks(visible, 20); // page-sized slices`,
   async: `const data = await retryWithBackoff(() => fetchReport(id), { attempts: 4, shouldRetry: isFetchNetworkError });
 await waitForMillis(500, { signal: controller.signal }); // rejects if aborted`,
   bytes: `formatBytes(file.size); // "4.20 MB"
 const limit = parseSizeToBytes("50 MB"); // 52428800
-getUsageLevel(getStoragePercent(used, quota)); // "high" -> map to your own colors`,
-  cloudinary: `const url = buildCloudinaryUrl({ cloudName, publicId, transform: "w_800,q_auto,f_auto" });
-<img src={buildCloudinaryResizedUrl(url, 768)} srcSet={buildCloudinarySrcset(url)} />`,
+getUsageLevel(getStoragePercent(used, quota)); // "high" -> map to your own colours`,
+  cloudinary: `const url = buildCloudinaryUrl({ cloudName, publicId, version });
+<img src={buildCloudinaryResizedUrl(url, 1024)} srcSet={buildCloudinarySrcset(url)} sizes="(max-width: 768px) 100vw, 768px" />`,
   country: `getCountryByCode("NG")?.flag; // "🇳🇬"
-searchCountriesByName(query); // filter a country picker as the user types`,
+searchCountriesByName(query); // filter a country picker as the user types; accents ignored`,
   crypto: `if (!isTimingSafeEqual(providedToken, expectedToken)) return notFound(); // no timing leak
 const checksum = await hashTextToSha256Hex(payload); // node, browser, and edge`,
   csv: `const csv = buildCsvFromRows([["name", "email"], ...users.map((u) => [u.name, u.email])]); // formula cells neutralized
 const rows = parseCsvToRows(upload); // string[][] | null when malformed`,
   currency: `formatCurrencyFromMinorUnit(123450, "NGN", { locale: "en-NG" }); // "₦1,234.50"
 const amount = parseCurrencyString(input); // number | null — "free" is not 0`,
-  date: `formatDateToRelative(post.createdAt); // "2 hours ago"
+  date: `formatDateToRelative(post.createdAt, "en"); // "2 hours ago"
 const due = addMonthsToDate(new Date(), 1); // clamps: Jan 31 + 1mo = Feb 28/29
-getTodayISODate(); // local calendar date, never UTC-shifted
+getTodayIsoDate({ timeZone: "Africa/Lagos" }); // that zone's calendar date, never UTC-shifted
 const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" }); // Date | null`,
   error: `catch (error) {
   toast.error(formatError(error, { messageForCode: (c) => AUTH_MESSAGES[c] }));
@@ -40,10 +40,10 @@ const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" })
 }`,
   firestore: `const date = parseFirestoreTimestampToDate(doc.createdAt); // any wire/SDK shape, or null
 events.sort((a, b) => getFirestoreTimestampSortMillis(a.startsAt) - getFirestoreTimestampSortMillis(b.startsAt));
-<input type="datetime-local" value={convertFirestoreTimestampToDateTimeLocal(event.startsAt, { timeZone: "Africa/Lagos" })} />`,
+<input type="datetime-local" value={formatFirestoreTimestampToDateTimeLocal(event.startsAt, { timeZone: "Africa/Lagos" })} />`,
   form: `const message = findFirstErrorMessage(form.formState.errors); // works at any depth
 const email = getFormDataString(formData, "email"); // undefined when blank or a file`,
-  number: `formatCompactNumber(followers); // "1.5M", localized
+  number: `formatCompactNumber(followers, "en-US"); // "1.5M"
 const price = parseStringToNumber(input); // null for "", never 0`,
   random: `const code = generateReadableCode(); // "K3F7-9TXM", crypto-random, no ambiguous chars
 const otp = generateNumericCode(6); // crypto-random too — users redeem these`,
@@ -52,21 +52,21 @@ const otp = generateNumericCode(6); // crypto-random too — users redeem these`
 truncateString(title, 60); // never exceeds 60, ellipsis included
 maskString(cardNumber); // "••••••••••••4242"`,
   time: `formatMillisToShortDuration(runtime); // "2h 30m"
-convertTimeTo12Hour(14, 30); // "2:30 PM"`,
-  url: `router.push(safeRedirectPath(searchParams.get("redirect"), "/")); // open-redirect safe
+formatTimeComponentsTo12Hour({ hours: 14, minutes: 30 }); // "2:30 PM"`,
+  url: `router.push(getSafeRedirectPath(searchParams.get("redirect"), "/")); // open-redirect safe
 getOgImageUrl({ siteUrl, title: post.title }); // cover image or generated OG endpoint
 fetch(joinUrlPath(apiBase, "/users") + buildQueryString({ page, tag: tags }, { prefix: true }));`,
   validation: `const result = validateEmail(input); // { valid: false, message: "Invalid email format" }
-const results = validateFiles(files, (f) => validateImageFile(f, MY_TYPES));
+const results = validateFiles(files, (file) => validateImageFile(file, { allowedTypes: MY_TYPES }));
 if (hasValidationErrors(results)) show(results);`,
   clipboard: `const copied = await copyTextToClipboard(inviteCode);
 setLabel(copied ? "Copied" : "Press ⌘C");`,
   file: `downloadBlobAsFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), "orders.csv");`,
   image: `const upload = await compressImage(file, { maxWidth: 1920, quality: 0.8 });
-// never wider than 1920 px; an unresized image that re-encodes larger comes back as the original`,
+// never wider than 1920 px; without \`type\`, an unresized image that re-encodes larger comes back as the original`,
   storage: `// Any script on the page can read web storage: never store tokens or personal data in it.
-setLocalStorageItemWithExpiry("dismissed-banner", true, 86_400_000); // hide it for a day
-const isBannerDismissed = getLocalStorageItemWithExpiry<boolean>("dismissed-banner") ?? false; // false once expired or on the server`,
+setLocalStorageItemWithExpiry("dismissed-banner", true, { expiryMillis: 86_400_000 }); // hide it for a day
+const isBannerDismissed = getLocalStorageItemWithExpiry("dismissed-banner", { defaultValue: false }); // false once expired or on the server`,
 };
 
 function collapse(text) {
@@ -128,6 +128,15 @@ function parseModule(dir) {
           .slice(match.index)
           .match(/export (?:async )?function [A-Za-z0-9_]+(<[^(]+>)?\(([\s\S]*?)\)(?::|\s*\{)/);
         signature = `\`${name}(${sigMatch ? displayParams(collapse(sigMatch[2])) : ""})\``;
+      }
+      // An overloaded function declares its name several times; list it once, from
+      // whichever declaration carries the docblock.
+      const existing = entries.find((entry) => entry.name === name);
+      if (existing) {
+        if (!existing.description && description) {
+          Object.assign(existing, { signature, description, example });
+        }
+        continue;
       }
       entries.push({ name, kind, signature, description, example });
     }

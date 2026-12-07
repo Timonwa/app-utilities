@@ -4,11 +4,11 @@ Bug reports, fixes, and new functions are all welcome. For anything bigger than 
 
 ## Setup
 
-You need Node 20+ and pnpm (run `corepack enable` to get the version the repo pins). Then install and run the full quality gate:
+You need Node 22 or later (`.nvmrc` pins the version CI uses) and pnpm (run `corepack enable` to get the version the repo pins). Then install and run the full quality gate:
 
 ```bash
 pnpm install
-pnpm verify   # typecheck, lint, test, build, publint, attw, README freshness — the same gate CI runs
+pnpm verify   # typecheck, lint, Markdown format, test, build, publint, attw, README freshness — the same gate CI runs
 ```
 
 ## What gets accepted
