@@ -3,6 +3,7 @@ interface SocialHostRule {
   isPrefixRequired?: boolean;
   reservedSegments?: readonly string[];
   profileIdSegment?: string;
+  acceptsDid?: boolean;
 }
 
 const X_RULE: SocialHostRule = {
@@ -55,7 +56,7 @@ const SOCIAL_HOST_RULES: Readonly<Record<string, SocialHostRule>> = {
   },
   "threads.net": THREADS_RULE,
   "threads.com": THREADS_RULE,
-  "bsky.app": { handlePrefixes: ["profile"], isPrefixRequired: true },
+  "bsky.app": { handlePrefixes: ["profile"], isPrefixRequired: true, acceptsDid: true },
   "github.com": {
     handlePrefixes: ["orgs", "sponsors"],
     reservedSegments: [
@@ -82,6 +83,10 @@ const SOCIAL_HOST_RULES: Readonly<Record<string, SocialHostRule>> = {
 };
 
 const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
+// Letters in any script, digits, "." (Bluesky domains), "_", "-" and YouTube's "·"; 253 fits a Bluesky domain handle.
+const HANDLE = /^[\p{L}\p{M}\p{N}._\u00B7-]{1,253}$/u;
+// Bluesky profile URLs can name the account by its DID instead of its handle.
+const BLUESKY_DID = /^did:(?:plc|web):[a-z0-9._-]{1,253}$/i;
 // The subdomains a platform serves the same profiles from: www., m., mobile. and countries (uk.linkedin.com).
 const ALIAS_SUBDOMAIN = /^(?:www|m|mobile|[a-z]{2})\.(.+)$/;
 
@@ -115,7 +120,13 @@ function readHandleFromUrl(text: string): string {
   }
   const rule = findSocialHostRule(url.hostname);
   if (!rule) return "";
+  const handle = readHandleFromPath(url, rule);
+  return HANDLE.test(handle) || (rule.acceptsDid && BLUESKY_DID.test(handle))
+    ? handle
+    : "";
+}
 
+function readHandleFromPath(url: URL, rule: SocialHostRule): string {
   const [firstSegment = "", secondSegment = ""] = url.pathname
     .split("/")
     .filter(Boolean)
@@ -138,7 +149,8 @@ function readHandleFromUrl(text: string): string {
  *
  * Reads Instagram, X/Twitter, Facebook, TikTok, LinkedIn, Threads, Bluesky, GitHub and YouTube
  * URLs, with or without the scheme or a `www.`, `m.`, `mobile.` or country subdomain. Returns
- * `undefined` for another site or a URL that names no profile (an Instagram post, a YouTube `/channel/` id).
+ * `undefined` for another site, a URL naming no profile (an Instagram post, a YouTube `/channel/`),
+ * or anything but 1–253 letters, digits, `.`, `_`, `-` or `·` ("jane doe", "mailto:a@b.com").
  *
  * @example extractSocialUsername("https://instagram.com/timonwa/") // "timonwa"
  * @example extractSocialUsername("@timonwa") // "timonwa"
@@ -155,5 +167,6 @@ export function extractSocialUsername(
     queryStartIndex === -1 ? text : text.slice(0, queryStartIndex),
   );
   // A bare host such as "instagram.com" is a link with no handle, not a handle.
-  return findSocialHostRule(handle.toLowerCase()) ? undefined : handle || undefined;
+  if (findSocialHostRule(handle.toLowerCase())) return undefined;
+  return HANDLE.test(handle) ? handle : undefined;
 }

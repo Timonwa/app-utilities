@@ -36,17 +36,19 @@ describe("slug round trip", () => {
   });
 
   // A missing id was written into the URL as "x-undefined" or "x-null".
-  it("adds nothing for a null or undefined id or name", () => {
-    expect(createSlugFromNameAndId("x", undefined)).toBe("x");
-    expect(createSlugFromNameAndId("Summer Fete", null)).toBe("summer-fete");
+  it("gives the bare id for a null or undefined name", () => {
     expect(createSlugFromNameAndId(null, "a1b2")).toBe("a1b2");
-    expect(createSlugFromNameAndId(undefined, undefined)).toBe("");
+    expect(createSlugFromNameAndId(undefined, UUID)).toBe(UUID);
   });
 
-  // An empty id left a dangling hyphen ("x-").
-  it("adds nothing for an empty-string id", () => {
-    expect(createSlugFromNameAndId("x", "")).toBe("x");
+  // "hello-world" came back, and extractIdFromSlug then read "world" as the id.
+  it("returns an empty string for a missing or empty id, so no id is ever misread", () => {
+    expect(createSlugFromNameAndId("Hello World", "")).toBe("");
+    expect(createSlugFromNameAndId("Summer Fete", null)).toBe("");
+    expect(createSlugFromNameAndId("x", undefined)).toBe("");
     expect(createSlugFromNameAndId("", "")).toBe("");
+    expect(createSlugFromNameAndId(undefined, undefined)).toBe("");
+    expect(extractIdFromSlug(createSlugFromNameAndId("Hello World", ""))).toBeUndefined();
   });
 
   // The name had its own weaker folding, so "Straße" became "stra-e" and "Don't" "don-t".

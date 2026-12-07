@@ -36,4 +36,12 @@ describe("humanizeConstant", () => {
   it("runs in linear time on a long underscore run", () => {
     expect(humanizeConstant(`a${"_".repeat(200_000)}b`)).toBe("A b");
   });
+
+  it("applies a locale's casing rules when given one", () => {
+    expect(humanizeConstant("İZMİR_İLİ", { locale: "tr" })).toBe("İzmir ili");
+    expect(humanizeConstant("IRMAK", { locale: "tr" })).toBe("Irmak");
+    expect(humanizeConstant("ISTANBUL")).toBe("Istanbul");
+    expect(humanizeConstant("ISTANBUL", null)).toBe("Istanbul");
+    expect(humanizeConstant("ISTANBUL", { locale: "not a locale!!" })).toBe("Istanbul");
+  });
 });

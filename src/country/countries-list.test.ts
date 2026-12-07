@@ -61,6 +61,17 @@ describe("COUNTRIES_LIST", () => {
     expect(nameByCode.get("VE")).toBe("Venezuela");
   });
 
+  // These kept ISO's long forms, so getCountryByName("Syria") found nothing.
+  it("uses CLDR's English name where the list used ISO's long form", () => {
+    const nameByCode = new Map(COUNTRIES_LIST.map((c) => [c.code, c.name]));
+    const regionNames = new Intl.DisplayNames("en", { type: "region" });
+    for (const code of ["SY", "BN", "VA", "VG", "VI", "FK", "BQ", "PN"] as const) {
+      expect(nameByCode.get(code), code).toBe(regionNames.of(code));
+    }
+    expect(nameByCode.get("SY")).toBe("Syria");
+    expect(nameByCode.get("VI")).toBe("U.S. Virgin Islands");
+  });
+
   it("every entry is complete", () => {
     for (const country of COUNTRIES_LIST) {
       expect(country.name).toBeTruthy();

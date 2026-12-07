@@ -1,10 +1,16 @@
-export { capitalizeString } from "./capitalize-string.js";
+export { type CapitalizeStringOptions, capitalizeString } from "./capitalize-string.js";
 export { convertStringToCamelCase } from "./convert-string-to-camel-case.js";
 export { convertStringToKebabCase } from "./convert-string-to-kebab-case.js";
 export { convertStringToSnakeCase } from "./convert-string-to-snake-case.js";
-export { convertStringToTitleCase } from "./convert-string-to-title-case.js";
+export {
+  type ConvertStringToTitleCaseOptions,
+  convertStringToTitleCase,
+} from "./convert-string-to-title-case.js";
 export { convertStringToUpperSnakeCase } from "./convert-string-to-upper-snake-case.js";
-export { countWordsInString } from "./count-words-in-string.js";
+export {
+  type CountWordsInStringOptions,
+  countWordsInString,
+} from "./count-words-in-string.js";
 export { createSlugFromNameAndId } from "./create-slug-from-name-and-id.js";
 export {
   type CreateSlugFromStringOptions,
@@ -23,11 +29,14 @@ export {
   formatCountWithNoun,
   type PluralForms,
 } from "./format-count-with-noun.js";
-export { getInitialsFromName } from "./get-initials-from-name.js";
-export { humanizeConstant } from "./humanize-constant.js";
+export {
+  type GetInitialsFromNameOptions,
+  getInitialsFromName,
+} from "./get-initials-from-name.js";
+export { type HumanizeConstantOptions, humanizeConstant } from "./humanize-constant.js";
 export { isStringPalindrome } from "./is-string-palindrome.js";
 export { joinFullName } from "./join-full-name.js";
-export { maskString } from "./mask-string.js";
+export { type MaskStringOptions, maskString } from "./mask-string.js";
 export { normalizeEmailAddress } from "./normalize-email-address.js";
 export { normalizeStringWhitespace } from "./normalize-string-whitespace.js";
 export { reverseString } from "./reverse-string.js";

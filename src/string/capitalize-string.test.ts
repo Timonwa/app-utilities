@@ -38,4 +38,22 @@ describe("capitalizeString", () => {
     expect(capitalizeString("1st")).toBe("1st");
     expect(capitalizeString("👍 ok")).toBe("👍 ok");
   });
+
+  it("applies a locale's casing rules when given one", () => {
+    expect(capitalizeString("istanbul", { locale: "tr" })).toBe("İstanbul");
+    expect(capitalizeString("ırmak", { locale: "tr-TR" })).toBe("Irmak");
+    expect(capitalizeString("istanbul", { locale: "en" })).toBe("Istanbul");
+    expect(capitalizeString("ijssel", { locale: "nl" })).toBe("Ijssel");
+  });
+
+  it("keeps locale-independent casing without a locale or with an invalid one", () => {
+    expect(capitalizeString("istanbul")).toBe("Istanbul");
+    expect(capitalizeString("istanbul", null)).toBe("Istanbul");
+    expect(capitalizeString("istanbul", { locale: "not a locale!!" })).toBe("Istanbul");
+  });
+
+  it("leaves right-to-left and CJK text, which has no case, alone", () => {
+    expect(capitalizeString("שלום", { locale: "he" })).toBe("שלום");
+    expect(capitalizeString("東京", { locale: "ja" })).toBe("東京");
+  });
 });

@@ -1,9 +1,20 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatCountWithNoun } from "./index.js";
+
+// Spreading Intl copies nothing (its members are non-enumerable), so copy every own property.
+function stubIntlWithout(...members: string[]): void {
+  const intl = Object.defineProperties({}, Object.getOwnPropertyDescriptors(Intl));
+  for (const member of members) Reflect.deleteProperty(intl, member);
+  vi.stubGlobal("Intl", intl);
+}
 
 const taskForms = { one: "task", other: "tasks" };
 
 describe("formatCountWithNoun", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("picks the form the locale's rules choose", () => {
     expect(formatCountWithNoun(1, taskForms, { locale: "en-US" })).toBe("1 task");
     expect(formatCountWithNoun(0, taskForms, { locale: "en-US" })).toBe("0 tasks");
@@ -56,6 +67,59 @@ describe("formatCountWithNoun", () => {
         includeCount: false,
       }),
     ).toBe("");
+  });
+
+  // React Native's Hermes ships no Intl.PluralRules, and it threw "is not a constructor".
+  it("falls back to English's rule where Intl.PluralRules is missing", () => {
+    stubIntlWithout("PluralRules");
+    expect(formatCountWithNoun(1, taskForms, { locale: "en-US" })).toBe("1 task");
+    expect(formatCountWithNoun(-1, taskForms, { locale: "en-US" })).toBe("-1 task");
+    expect(formatCountWithNoun(3, taskForms, { locale: "en-US" })).toBe("3 tasks");
+    expect(formatCountWithNoun(0, taskForms, { locale: "en-US" })).toBe("0 tasks");
+    expect(formatCountWithNoun(1.5, taskForms, { locale: "en-US" })).toBe("1.5 tasks");
+    expect(formatCountWithNoun(1200, taskForms, { locale: "en-US" })).toBe("1,200 tasks");
+  });
+
+  it("prints the bare number where Intl.NumberFormat is missing too", () => {
+    stubIntlWithout("PluralRules", "NumberFormat");
+    expect(formatCountWithNoun(1200, taskForms, { locale: "en-US" })).toBe("1200 tasks");
+  });
+
+  // It always built "3 個"; Japanese puts no space between a number and its counter.
+  it("puts the number where a form has a #", () => {
+    expect(formatCountWithNoun(3, { other: "#個" }, { locale: "ja" })).toBe("3個");
+    expect(formatCountWithNoun(1200, { other: "#件" }, { locale: "ja-JP" })).toBe(
+      `${new Intl.NumberFormat("ja-JP").format(1200)}件`,
+    );
+    expect(
+      formatCountWithNoun(
+        2,
+        { one: "# task left", other: "# tasks left" },
+        { locale: "en-US" },
+      ),
+    ).toBe("2 tasks left");
+    expect(formatCountWithNoun(3, { other: "#/#" }, { locale: "en-US" })).toBe("3/3");
+  });
+
+  it("drops the # when the count is left out", () => {
+    expect(
+      formatCountWithNoun(3, { other: "#個" }, { locale: "ja", includeCount: false }),
+    ).toBe("個");
+    expect(
+      formatCountWithNoun(
+        2,
+        { other: "# tasks left" },
+        { locale: "en-US", includeCount: false },
+      ),
+    ).toBe("tasks left");
+  });
+
+  it("formats an Arabic count in the locale's digits", () => {
+    const forms = { one: "ملف", other: "ملفات" };
+    const expected = `${new Intl.NumberFormat("ar-EG").format(3)} ${
+      new Intl.PluralRules("ar-EG").select(3) === "one" ? "ملف" : "ملفات"
+    }`;
+    expect(formatCountWithNoun(3, forms, { locale: "ar-EG" })).toBe(expected);
   });
 
   it("reads null options as the defaults", () => {

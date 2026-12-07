@@ -7,27 +7,47 @@ export interface FormatCountWithNounOptions {
   includeCount?: boolean;
 }
 
-function createPluralRules(locale: string | undefined): Intl.PluralRules {
+// English's rule, for runtimes such as React Native's Hermes that ship no `Intl.PluralRules`.
+function selectEnglishPluralCategory(count: number): Intl.LDMLPluralRule {
+  return Math.abs(count) === 1 ? "one" : "other";
+}
+
+function selectPluralCategory(
+  count: number,
+  locale: string | undefined,
+): Intl.LDMLPluralRule {
+  if (typeof Intl.PluralRules !== "function") return selectEnglishPluralCategory(count);
   try {
-    return new Intl.PluralRules(locale);
+    return new Intl.PluralRules(locale).select(count);
   } catch {
-    return new Intl.PluralRules();
+    try {
+      return new Intl.PluralRules().select(count);
+    } catch {
+      return selectEnglishPluralCategory(count);
+    }
   }
 }
 
-function createNumberFormat(locale: string | undefined): Intl.NumberFormat {
+function formatNumber(count: number, locale: string | undefined): string {
+  if (typeof Intl.NumberFormat !== "function") return String(count);
   try {
-    return new Intl.NumberFormat(locale);
+    return new Intl.NumberFormat(locale).format(count);
   } catch {
-    return new Intl.NumberFormat();
+    try {
+      return new Intl.NumberFormat().format(count);
+    } catch {
+      return String(count);
+    }
   }
 }
 
 /**
- * A count with its noun in the plural form the locale's rules pick — "1 task", "3 tasks" —
- * via `Intl.PluralRules`, with the number localized too ("1,200 tasks"). A missing form
- * falls back to `other`; `locale` defaults to the runtime's, which an invalid one also
- * falls back to. `includeCount: false` returns the noun alone; a non-finite or missing count returns `""`.
+ * A count with its noun in the plural form the locale's rules pick — "1 task", "3 tasks" — with the number localized too ("1,200 tasks").
+ *
+ * A form containing `#` gets the number there instead of before it (`{ other: "#個" }` → "3個").
+ * A missing form falls back to `other`; `locale` defaults to the runtime's, which an invalid
+ * one also falls back to, and English's rule is used where `Intl.PluralRules` is missing
+ * (Hermes). `includeCount: false` returns the noun alone; a non-finite count returns `""`.
  *
  * @example formatCountWithNoun(1200, { one: "task", other: "tasks" }, { locale: "en-US" }) // "1,200 tasks"
  */
@@ -38,8 +58,20 @@ export function formatCountWithNoun(
 ): string {
   if (typeof count !== "number" || !Number.isFinite(count)) return "";
   const { locale, includeCount = true } = options ?? {};
-  const category = createPluralRules(locale).select(count);
+  const category = selectPluralCategory(count, locale);
   const noun = forms?.[category] ?? forms?.other ?? "";
+  if (noun.includes("#")) {
+    if (!includeCount) {
+      return noun
+        .split("#")
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .join(" ");
+    }
+    const formattedCount = formatNumber(count, locale);
+    // A function, so a `$` in the formatted number is never read as a replacement pattern.
+    return noun.replaceAll("#", () => formattedCount);
+  }
   if (!includeCount) return noun;
-  return `${createNumberFormat(locale).format(count)} ${noun}`.trimEnd();
+  return `${formatNumber(count, locale)} ${noun}`.trimEnd();
 }

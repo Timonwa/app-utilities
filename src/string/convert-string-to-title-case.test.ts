@@ -37,3 +37,23 @@ describe("convertStringToTitleCase covers dotted identifiers", () => {
     expect(convertStringToTitleCase("...")).toBe("");
   });
 });
+
+// Turkish dotted and dotless i upper-case differently: "istanbul" is "İstanbul" in Turkish.
+describe("convertStringToTitleCase with a locale", () => {
+  it("applies the locale's casing rules", () => {
+    expect(convertStringToTitleCase("istanbul izmir", { locale: "tr" })).toBe(
+      "İstanbul İzmir",
+    );
+    // Capital I lower-cases to dotless ı in Turkish.
+    expect(convertStringToTitleCase("ISPARTA_ILI", { locale: "tr" })).toBe("Isparta Ilı");
+    expect(convertStringToTitleCase("İSTANBUL", { locale: "tr" })).toBe("İstanbul");
+  });
+
+  it("keeps locale-independent casing without a locale or with an invalid one", () => {
+    expect(convertStringToTitleCase("istanbul izmir")).toBe("Istanbul Izmir");
+    expect(convertStringToTitleCase("istanbul izmir", null)).toBe("Istanbul Izmir");
+    expect(convertStringToTitleCase("istanbul", { locale: "not a locale!!" })).toBe(
+      "Istanbul",
+    );
+  });
+});

@@ -64,7 +64,7 @@ describe("extractSocialUsername", () => {
     expect(extractSocialUsername("https://youtube.com/channel/UCabc123")).toBeUndefined();
   });
 
-  it("returns an empty string for a page that names no profile", () => {
+  it("returns undefined for a page that names no profile", () => {
     expect(extractSocialUsername("https://instagram.com/p/Cx1y2z")).toBeUndefined();
     expect(extractSocialUsername("https://x.com/i/flow/login")).toBeUndefined();
     expect(extractSocialUsername("https://github.com/")).toBeUndefined();
@@ -77,7 +77,7 @@ describe("extractSocialUsername", () => {
   });
 
   // An unknown host used to come back as its own domain.
-  it("returns an empty string for a site it does not know", () => {
+  it("returns undefined for a site it does not know", () => {
     expect(extractSocialUsername("https://example.com/timonwa")).toBeUndefined();
     expect(extractSocialUsername("example.com/timonwa")).toBeUndefined();
     expect(
@@ -94,7 +94,48 @@ describe("extractSocialUsername", () => {
 
   it("runs in linear time on long input", () => {
     expect(extractSocialUsername(`${"?".repeat(200_000)}\n`)).toBeUndefined();
-    expect(extractSocialUsername(`x.com/${"a".repeat(200_000)}`)).toHaveLength(200_000);
+    expect(extractSocialUsername(`x.com/${"a".repeat(200_000)}`)).toBeUndefined();
+    expect(extractSocialUsername("a".repeat(200_000))).toBeUndefined();
+    expect(extractSocialUsername(`${"a.".repeat(100_000)}!`)).toBeUndefined();
+    expect(
+      extractSocialUsername(`bsky.app/profile/did:plc:${"a".repeat(200_000)}`),
+    ).toBeUndefined();
+  });
+
+  // Anything typed into the field came back as a "handle", ready to be rendered into a link.
+  it("returns undefined for text that is not a handle", () => {
+    expect(extractSocialUsername("javascript:alert(1)")).toBeUndefined();
+    expect(extractSocialUsername("mailto:a@b.com")).toBeUndefined();
+    expect(extractSocialUsername("<script>")).toBeUndefined();
+    expect(extractSocialUsername("jane doe")).toBeUndefined();
+    expect(extractSocialUsername("@jane@mastodon.social")).toBeUndefined();
+    expect(extractSocialUsername("https://x.com/%3Cscript%3E")).toBeUndefined();
+    expect(extractSocialUsername("https://instagram.com/jane%20doe")).toBeUndefined();
+    expect(extractSocialUsername("jane\u200Bdoe")).toBeUndefined();
+  });
+
+  it("accepts handles up to 253 characters, the longest a Bluesky domain handle can be", () => {
+    expect(extractSocialUsername("a".repeat(253))).toBe("a".repeat(253));
+    expect(extractSocialUsername("a".repeat(254))).toBeUndefined();
+  });
+
+  it("accepts handles in any script, with dots, underscores, hyphens and middle dots", () => {
+    expect(extractSocialUsername("@josé_núñez")).toBe("josé_núñez");
+    expect(extractSocialUsername("https://youtube.com/@ana·lia")).toBe("ana·lia");
+    expect(extractSocialUsername("https://youtube.com/@%E5%B1%B1%E7%94%B0")).toBe("山田");
+    expect(extractSocialUsername("@محمد")).toBe("محمد");
+    expect(extractSocialUsername("@नमस्ते")).toBe("नमस्ते");
+    expect(extractSocialUsername("linkedin.com/in/jane-doe-1a2b3c")).toBe(
+      "jane-doe-1a2b3c",
+    );
+  });
+
+  it("reads a Bluesky profile named by its DID", () => {
+    expect(
+      extractSocialUsername("https://bsky.app/profile/did:plc:z72i7hdynmk6r22z27h6tvur"),
+    ).toBe("did:plc:z72i7hdynmk6r22z27h6tvur");
+    expect(extractSocialUsername("https://x.com/did:plc:abc")).toBeUndefined();
+    expect(extractSocialUsername("did:plc:abc")).toBeUndefined();
   });
 
   // An `extract*` returns undefined for "not there"; it returned "".

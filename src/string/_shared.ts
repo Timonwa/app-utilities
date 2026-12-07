@@ -76,6 +76,30 @@ export function* iterateStringGraphemes(value: string): Generator<string> {
   for (const { segment } of graphemeSegmenter.segment(value)) yield segment;
 }
 
+/**
+ * Upper-cases with a locale's rules ("i" → "İ" in Turkish), or with the locale-independent
+ * rules when none is given, so the runtime's own locale never changes the result.
+ */
+export function toUpperCaseForLocale(value: string, locale: string | undefined): string {
+  if (!locale) return value.toUpperCase();
+  try {
+    return value.toLocaleUpperCase(locale);
+  } catch {
+    // An invalid tag throws a RangeError; a casing helper is not worth a crash.
+    return value.toUpperCase();
+  }
+}
+
+/** Lower-cases with a locale's rules ("I" → "ı" in Turkish), like `toUpperCaseForLocale`. */
+export function toLowerCaseForLocale(value: string, locale: string | undefined): string {
+  if (!locale) return value.toLowerCase();
+  try {
+    return value.toLocaleLowerCase(locale);
+  } catch {
+    return value.toLowerCase();
+  }
+}
+
 /** The first user-perceived character, or `""` for an empty string. */
 export function getFirstGrapheme(value: string): string {
   for (const grapheme of iterateStringGraphemes(value)) return grapheme;

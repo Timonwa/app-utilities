@@ -34,4 +34,16 @@ describe("getInitialsFromName", () => {
   it("keeps a letter's combining accent with it", () => {
     expect(getInitialsFromName("q\u0301uinn z\u0327ola")).toBe("Q\u0301Z\u0327");
   });
+
+  it("applies a locale's casing rules when given one", () => {
+    expect(getInitialsFromName("isil ince", { locale: "tr" })).toBe("İİ");
+    expect(getInitialsFromName("ışıl ince", { locale: "tr" })).toBe("Iİ");
+    expect(getInitialsFromName("isil ince")).toBe("II");
+    expect(getInitialsFromName("isil ince", null)).toBe("II");
+    expect(getInitialsFromName("isil ince", { locale: "not a locale!!" })).toBe("II");
+  });
+
+  it("reads right-to-left names", () => {
+    expect(getInitialsFromName("محمد علي", { locale: "ar" })).toBe("مع");
+  });
 });
