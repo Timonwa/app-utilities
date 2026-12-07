@@ -22,4 +22,10 @@ describe("parseTimeString", () => {
   it("parses zero-padded midnight", () => {
     expect(parseTimeString("00:00:00")).toEqual({ hours: 0, minutes: 0, seconds: 0 });
   });
+
+  // `null.split` used to throw.
+  it("reads null and undefined as the zero time instead of throwing", () => {
+    expect(parseTimeString(null)).toEqual({ hours: 0, minutes: 0, seconds: 0 });
+    expect(parseTimeString(undefined)).toEqual({ hours: 0, minutes: 0, seconds: 0 });
+  });
 });

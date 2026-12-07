@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { INVALID_TIMESTAMP_INPUTS } from "./_test-helpers.js";
 import { convertFirestoreTimestampToDateTimeLocal } from "./index.js";
 
 describe("convertFirestoreTimestampToDateTimeLocal", () => {
@@ -16,5 +17,34 @@ describe("convertFirestoreTimestampToDateTimeLocal", () => {
     expect(convertFirestoreTimestampToDateTimeLocal(local.getTime())).toBe(
       "2026-01-05T09:05",
     );
+  });
+
+  // Without a zone the result depends on the runtime, so the server and browser disagreed.
+  it("formats on the given time zone's wall clock, whatever the runtime zone", () => {
+    const value = { _seconds: 1789459200 };
+    expect(
+      convertFirestoreTimestampToDateTimeLocal(value, { timeZone: "Africa/Lagos" }),
+    ).toBe("2026-09-15T09:00");
+    expect(
+      convertFirestoreTimestampToDateTimeLocal(value, { timeZone: "America/New_York" }),
+    ).toBe("2026-09-15T04:00");
+    expect(convertFirestoreTimestampToDateTimeLocal(value, { timeZone: "UTC" })).toBe(
+      "2026-09-15T08:00",
+    );
+  });
+
+  it("returns an empty string for an unknown zone or an invalid timestamp", () => {
+    expect(
+      convertFirestoreTimestampToDateTimeLocal(
+        { _seconds: 1789459200 },
+        { timeZone: "Mars/Base" },
+      ),
+    ).toBe("");
+    for (const value of INVALID_TIMESTAMP_INPUTS) {
+      expect(convertFirestoreTimestampToDateTimeLocal(value)).toBe("");
+      expect(convertFirestoreTimestampToDateTimeLocal(value, { timeZone: "UTC" })).toBe(
+        "",
+      );
+    }
   });
 });

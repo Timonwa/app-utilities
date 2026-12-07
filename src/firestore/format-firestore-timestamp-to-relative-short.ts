@@ -1,5 +1,5 @@
 import { formatDateToRelativeShort } from "../date/format-date-to-relative-short.js";
-import { parseFirestoreTimestampToDate } from "./parse-firestore-timestamp-to-date.js";
+import { formatParsedFirestoreTimestamp } from "./_shared.js";
 
 /**
  * Compact relative time for tight UI ("5m ago", "in 3d") from any timestamp
@@ -11,6 +11,5 @@ export function formatFirestoreTimestampToRelativeShort(
   value: unknown,
   fallback = "—",
 ): string {
-  const date = parseFirestoreTimestampToDate(value);
-  return date ? formatDateToRelativeShort(date) : fallback;
+  return formatParsedFirestoreTimestamp(value, formatDateToRelativeShort) || fallback;
 }

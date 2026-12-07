@@ -1,5 +1,5 @@
 import { formatDateToShortDate } from "../date/format-date-to-short-date.js";
-import { parseFirestoreTimestampToDate } from "./parse-firestore-timestamp-to-date.js";
+import { formatParsedFirestoreTimestamp } from "./_shared.js";
 
 /**
  * A localized numeric date ("1/15/24" in en-US) from any timestamp shape, with
@@ -11,6 +11,10 @@ export function formatFirestoreTimestampToShortDate(
   value: unknown,
   options?: { locale?: string; fallback?: string },
 ): string {
-  const date = parseFirestoreTimestampToDate(value);
-  return date ? formatDateToShortDate(date, options?.locale) : (options?.fallback ?? "—");
+  return (
+    formatParsedFirestoreTimestamp(value, (date) =>
+      formatDateToShortDate(date, options?.locale),
+    ) ||
+    (options?.fallback ?? "—")
+  );
 }

@@ -1,5 +1,5 @@
 import { formatDateToReadableDate } from "../date/format-date-to-readable-date.js";
-import { parseFirestoreTimestampToDate } from "./parse-firestore-timestamp-to-date.js";
+import { formatParsedFirestoreTimestamp } from "./_shared.js";
 
 /**
  * A localized long date ("January 15, 2024") from any timestamp shape, with a
@@ -11,8 +11,10 @@ export function formatFirestoreTimestampToReadableDate(
   value: unknown,
   options?: { locale?: string; fallback?: string },
 ): string {
-  const date = parseFirestoreTimestampToDate(value);
-  return date
-    ? formatDateToReadableDate(date, options?.locale)
-    : (options?.fallback ?? "—");
+  return (
+    formatParsedFirestoreTimestamp(value, (date) =>
+      formatDateToReadableDate(date, options?.locale),
+    ) ||
+    (options?.fallback ?? "—")
+  );
 }

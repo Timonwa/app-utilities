@@ -1,35 +1,42 @@
+// The largest distance from the epoch a Date can hold, in either direction.
+const MAX_DATE_MILLIS = 8.64e15;
+const NANOSECONDS_PER_SECOND = 1_000_000_000;
+
 /**
- * Best-effort parse of any Firestore timestamp representation into a JS Date.
- * Accepts the shapes a timestamp actually arrives in: a Timestamp instance
- * (admin or client SDK — `{ seconds, nanoseconds }`), the `{ _seconds, _nanoseconds }`
- * JSON-serialized shape REST responses produce, a JS Date (pass-through), or a
- * number (unix milliseconds). Returns `null` for anything else — a parse never
+ * Best-effort parse of any Firestore timestamp representation into a new JS Date: a Timestamp
+ * instance or `{ seconds, nanoseconds }`, the `{ _seconds, _nanoseconds }` REST shape, a valid
+ * Date (copied) or unix milliseconds. Returns `null` for anything else — non-finite seconds,
+ * nanoseconds outside `[0, 1e9)`, a moment outside the Date range, an Invalid Date — and never
  * guesses. No Firebase dependency: the shapes are duck-typed.
  *
- * @example parseFirestoreTimestampToDate({ _seconds: 1705276800, _nanoseconds: 0 }) // Date
+ * @example parseFirestoreTimestampToDate({ _seconds: 1705276800, _nanoseconds: 0 })?.toISOString() // "2024-01-15T00:00:00.000Z"
  */
 export function parseFirestoreTimestampToDate(value: unknown): Date | null {
   if (value == null) return null;
-  if (value instanceof Date) return value;
-  if (typeof value === "number") return Number.isFinite(value) ? new Date(value) : null;
+  if (value instanceof Date) return createDateInRange(value.getTime());
+  if (typeof value === "number") return createDateInRange(value);
+  if (typeof value !== "object") return null;
 
-  if (typeof value === "object") {
-    const timestamp = value as Record<string, unknown>;
-    const seconds =
-      typeof timestamp.seconds === "number"
-        ? timestamp.seconds
-        : typeof timestamp._seconds === "number"
-          ? timestamp._seconds
-          : null;
-    if (seconds === null) return null;
-    const nanoseconds =
-      typeof timestamp.nanoseconds === "number"
-        ? timestamp.nanoseconds
-        : typeof timestamp._nanoseconds === "number"
-          ? timestamp._nanoseconds
-          : 0;
-    return new Date(seconds * 1000 + Math.floor(nanoseconds / 1_000_000));
-  }
+  const seconds =
+    readNumberProperty(value, "seconds") ?? readNumberProperty(value, "_seconds");
+  if (seconds === undefined || !Number.isFinite(seconds)) return null;
 
-  return null;
+  const nanoseconds =
+    readNumberProperty(value, "nanoseconds") ??
+    readNumberProperty(value, "_nanoseconds") ??
+    0;
+  if (!(nanoseconds >= 0 && nanoseconds < NANOSECONDS_PER_SECOND)) return null;
+
+  return createDateInRange(seconds * 1000 + Math.floor(nanoseconds / 1_000_000));
+}
+
+function readNumberProperty(value: object, key: string): number | undefined {
+  const property: unknown = Reflect.get(value, key);
+  return typeof property === "number" ? property : undefined;
+}
+
+function createDateInRange(millis: number): Date | null {
+  return Number.isFinite(millis) && Math.abs(millis) <= MAX_DATE_MILLIS
+    ? new Date(millis)
+    : null;
 }

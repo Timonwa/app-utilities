@@ -1,5 +1,5 @@
 import { formatDateToRelative } from "../date/format-date-to-relative.js";
-import { parseFirestoreTimestampToDate } from "./parse-firestore-timestamp-to-date.js";
+import { formatParsedFirestoreTimestamp } from "./_shared.js";
 
 /**
  * Relative time ("2 hours ago", "in 3 days") from any timestamp shape, with a
@@ -11,6 +11,10 @@ export function formatFirestoreTimestampToRelative(
   value: unknown,
   options?: { locale?: string; fallback?: string },
 ): string {
-  const date = parseFirestoreTimestampToDate(value);
-  return date ? formatDateToRelative(date, options?.locale) : (options?.fallback ?? "—");
+  return (
+    formatParsedFirestoreTimestamp(value, (date) =>
+      formatDateToRelative(date, options?.locale),
+    ) ||
+    (options?.fallback ?? "—")
+  );
 }

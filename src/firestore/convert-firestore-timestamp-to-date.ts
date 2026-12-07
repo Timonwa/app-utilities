@@ -17,6 +17,6 @@ export type FirestoreTimestampInput =
 export function convertFirestoreTimestampToDate(
   timestamp: FirestoreTimestampInput,
 ): Date {
-  // Non-null by construction: every FirestoreTimestampInput shape parses.
-  return parseFirestoreTimestampToDate(timestamp) as Date;
+  // A typed input can still hold NaN seconds; keep returning the Invalid Date it always did.
+  return parseFirestoreTimestampToDate(timestamp) ?? new Date(Number.NaN);
 }

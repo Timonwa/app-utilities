@@ -11,5 +11,8 @@ export function createSerializedFirestoreTimestampFromMillis(millis: number): {
   nanoseconds: number;
 } {
   const seconds = Math.floor(millis / 1000);
-  return { seconds, nanoseconds: Math.round((millis - seconds * 1000) * 1_000_000) };
+  const nanoseconds = Math.round((millis - seconds * 1000) * 1_000_000);
+  // Rounding a fraction just under the next second gives 1e9, which no Timestamp accepts.
+  if (nanoseconds === 1_000_000_000) return { seconds: seconds + 1, nanoseconds: 0 };
+  return { seconds, nanoseconds };
 }

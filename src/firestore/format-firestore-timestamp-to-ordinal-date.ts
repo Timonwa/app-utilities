@@ -1,5 +1,5 @@
 import { formatISOToOrdinalDate } from "../date/format-iso-to-ordinal-date.js";
-import { parseFirestoreTimestampToDate } from "./parse-firestore-timestamp-to-date.js";
+import { formatParsedFirestoreTimestamp } from "./_shared.js";
 
 /**
  * An ordinal date ("22nd Jun, 2023") from any timestamp shape, with a fallback
@@ -11,6 +11,9 @@ export function formatFirestoreTimestampToOrdinalDate(
   value: unknown,
   fallback = "—",
 ): string {
-  const date = parseFirestoreTimestampToDate(value);
-  return date ? formatISOToOrdinalDate(date.toISOString()) : fallback;
+  return (
+    formatParsedFirestoreTimestamp(value, (date) =>
+      formatISOToOrdinalDate(date.toISOString()),
+    ) || fallback
+  );
 }

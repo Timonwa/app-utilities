@@ -17,4 +17,9 @@ describe("parsing and ranges", () => {
     expect(isValidTimeString("14:60")).toBe(false);
     expect(isValidTimeString("")).toBe(false);
   });
+
+  it("is false for null and undefined", () => {
+    expect(isValidTimeString(null)).toBe(false);
+    expect(isValidTimeString(undefined)).toBe(false);
+  });
 });

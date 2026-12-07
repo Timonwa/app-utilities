@@ -30,4 +30,12 @@ describe("exact converters", () => {
       convertFirestoreTimestampToMillis({ seconds: SECONDS, nanoseconds: 500_000_000 }),
     ).toBe(MILLIS + 500);
   });
+
+  // The parser now returns null for these; the typed converter still returns a Date.
+  it("returns an Invalid Date, never null, for a typed input holding NaN", () => {
+    const date = convertFirestoreTimestampToDate({ seconds: Number.NaN, nanoseconds: 0 });
+    expect(date).toBeInstanceOf(Date);
+    expect(Number.isNaN(date.getTime())).toBe(true);
+    expect(convertFirestoreTimestampToMillis({ seconds: Number.NaN })).toBeNaN();
+  });
 });

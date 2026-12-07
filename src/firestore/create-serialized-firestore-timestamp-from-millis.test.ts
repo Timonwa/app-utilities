@@ -23,4 +23,10 @@ describe("serialized creators", () => {
       nanoseconds: 0,
     });
   });
+
+  it("carries a fraction that rounds up to a whole second, so the parser accepts it", () => {
+    const shape = createSerializedFirestoreTimestampFromMillis(999.9999999996);
+    expect(shape).toEqual({ seconds: 1, nanoseconds: 0 });
+    expect(parseFirestoreTimestampToDate(shape)?.getTime()).toBe(1000);
+  });
 });

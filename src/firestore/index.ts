@@ -3,7 +3,10 @@ export {
   convertFirestoreTimestampToDate,
   type FirestoreTimestampInput,
 } from "./convert-firestore-timestamp-to-date.js";
-export { convertFirestoreTimestampToDateTimeLocal } from "./convert-firestore-timestamp-to-date-time-local.js";
+export {
+  type ConvertFirestoreTimestampToDateTimeLocalOptions,
+  convertFirestoreTimestampToDateTimeLocal,
+} from "./convert-firestore-timestamp-to-date-time-local.js";
 export { convertFirestoreTimestampToISOString } from "./convert-firestore-timestamp-to-iso-string.js";
 export { convertFirestoreTimestampToMillis } from "./convert-firestore-timestamp-to-millis.js";
 export { createSerializedFirestoreTimestampFromDate } from "./create-serialized-firestore-timestamp-from-date.js";

@@ -1,5 +1,5 @@
 import { formatDateToIsoDate } from "../date/format-date-to-iso-date.js";
-import { parseFirestoreTimestampToDate } from "./parse-firestore-timestamp-to-date.js";
+import { formatParsedFirestoreTimestamp } from "./_shared.js";
 
 /**
  * The LOCAL calendar date of any timestamp shape as YYYY-MM-DD — not the UTC
@@ -12,6 +12,5 @@ export function formatFirestoreTimestampToIsoDate(
   value: unknown,
   fallback = "—",
 ): string {
-  const date = parseFirestoreTimestampToDate(value);
-  return date ? formatDateToIsoDate(date) : fallback;
+  return formatParsedFirestoreTimestamp(value, formatDateToIsoDate) || fallback;
 }
