@@ -1,25 +1,11 @@
-import { getBrowserStorage } from "./_shared.js";
+import { getBrowserStorageSize } from "./_shared.js";
 
 /**
- * Gets the approximate size of localStorage in bytes (UTF-16 estimate), or `0` outside
- * a browser.
- * @example getLocalStorageSize() // 1024
+ * Estimates the bytes localStorage holds, counting two per UTF-16 character of every key and value
+ * (empty values included); `0` outside a browser and where the browser blocks storage.
+ *
+ * @example getLocalStorageSize() // 22 when it holds only setLocalStorageItem("theme", "dark")
  */
 export function getLocalStorageSize(): number {
-  const storage = getBrowserStorage("local");
-  if (!storage) return 0;
-  try {
-    let totalSize = 0;
-    for (const key in storage) {
-      if (Object.hasOwn(storage, key)) {
-        const value = storage.getItem(key);
-        if (value) {
-          totalSize += key.length + value.length;
-        }
-      }
-    }
-    return totalSize * 2;
-  } catch {
-    return 0;
-  }
+  return getBrowserStorageSize("local");
 }

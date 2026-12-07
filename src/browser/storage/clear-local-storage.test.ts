@@ -45,4 +45,13 @@ describe("clearLocalStorage", () => {
     clearLocalStorage();
     expect(local.getItem("other-request")).toBe("1");
   });
+
+  it("logs nothing when the browser refuses the clear", () => {
+    vi.spyOn(localStorage, "clear").mockImplementation(() => {
+      throw new DOMException("The operation is insecure.", "SecurityError");
+    });
+    const consoleError = vi.spyOn(console, "error");
+    expect(() => clearLocalStorage()).not.toThrow();
+    expect(consoleError).not.toHaveBeenCalled();
+  });
 });

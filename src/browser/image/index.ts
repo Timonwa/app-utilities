@@ -1,2 +1,1 @@
-export type { CompressImageOptionsProps } from "./compress-image.js";
-export { compressImage } from "./compress-image.js";
+export { type CompressImageOptions, compressImage } from "./compress-image.js";

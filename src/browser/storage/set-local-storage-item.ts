@@ -1,17 +1,15 @@
-import { getBrowserStorage } from "./_shared.js";
+import { writeStorageJson } from "./_shared.js";
 
 /**
- * Sets an item in localStorage with JSON serialization. Does nothing outside a browser.
- * Any script on the page can read web storage, so never store tokens or personal data in it.
- * @example setLocalStorageItem("theme", "dark")
+ * Sets an item in localStorage as JSON, returning `true` when written. Returns `false` outside a
+ * browser, for a `null` key, when storage is full or blocked, or for a value JSON can't serialize;
+ * `undefined` removes the key. Never store tokens or personal data: any script on the page can read it.
+ *
+ * @example setLocalStorageItem("theme", "dark") // true
  */
-export function setLocalStorageItem<T>(key: string, value: T): void {
-  const storage = getBrowserStorage("local");
-  if (!storage) return;
-  try {
-    const serialized = JSON.stringify(value);
-    storage.setItem(key, serialized);
-  } catch (error: unknown) {
-    console.error(`Error setting localStorage key "${key}":`, error);
-  }
+export function setLocalStorageItem<T>(
+  key: string | null | undefined,
+  value: T,
+): boolean {
+  return writeStorageJson("local", key, value);
 }

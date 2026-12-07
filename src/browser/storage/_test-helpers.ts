@@ -1,8 +1,7 @@
 import { vi } from "vitest";
 
 // A Map-backed Storage stand-in — enough surface for these helpers, no DOM dependency.
-// Proxied so stored keys surface as own enumerable props, the way the keys/size
-// helpers enumerate a real Storage via Object.keys.
+// Proxied so stored keys surface as own enumerable props, as on a real Storage.
 function createStorageMock(): Storage {
   const map = new Map<string, string>();
   const api = {
@@ -18,9 +17,10 @@ function createStorageMock(): Storage {
   return new Proxy(api, {
     get: (target, prop) =>
       prop in target ? target[prop as keyof typeof target] : map.get(prop as string),
-    ownKeys: () => [...map.keys()],
+    // Like a browser, a key named like a Storage member (`length`) is not an own property.
+    ownKeys: () => [...map.keys()].filter((k) => !(k in api)),
     getOwnPropertyDescriptor: (_target, prop) =>
-      map.has(prop as string)
+      map.has(prop as string) && !(prop in api)
         ? { enumerable: true, configurable: true, value: map.get(prop as string) }
         : undefined,
   }) as Storage;
@@ -61,4 +61,11 @@ export function installServerStorage(): { local: Storage; session: Storage } {
   vi.stubGlobal("sessionStorage", session);
   vi.stubGlobal("window", undefined);
   return { local, session };
+}
+
+// A browser's full store: every write throws the QuotaExceededError DOMException, reads still work.
+export function makeStorageFull(storage: Storage): void {
+  vi.spyOn(storage, "setItem").mockImplementation(() => {
+    throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+  });
 }

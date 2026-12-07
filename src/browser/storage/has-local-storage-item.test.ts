@@ -33,3 +33,12 @@ describe("hasLocalStorageItem", () => {
     expect(hasLocalStorageItem("theme")).toBe(false);
   });
 });
+
+describe("hasLocalStorageItem with a missing key", () => {
+  it('is false for null and undefined even when the text "null" is a key', () => {
+    localStorage.setItem("null", "1");
+    localStorage.setItem("undefined", "1");
+    expect(hasLocalStorageItem(null)).toBe(false);
+    expect(hasLocalStorageItem(undefined)).toBe(false);
+  });
+});

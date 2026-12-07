@@ -2,14 +2,16 @@
 const REVOKE_AFTER_MILLIS = 40_000;
 
 /**
- * Saves a Blob as a file through the browser's download flow, for CSV exports and
- * generated images. Returns `false` instead of throwing outside a browser or before
- * `document.body` exists, so a stray server-side call degrades. An empty file name
- * becomes "download".
+ * Saves a Blob as a file through the browser's download flow, for CSV exports and generated
+ * images. Returns `false` instead of throwing outside a browser, before `document.body` exists or
+ * for a missing Blob; an empty or missing file name becomes "download".
  *
- * @example downloadBlobAsFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), "orders.csv") // true
+ * @example downloadBlobAsFile(new Blob(["id,total\n1,9.99"], { type: "text/csv" }), "orders.csv") // true; saves orders.csv
  */
-export function downloadBlobAsFile(blob: Blob, fileName: string): boolean {
+export function downloadBlobAsFile(
+  blob: Blob | null | undefined,
+  fileName: string | null | undefined,
+): boolean {
   if (
     typeof document === "undefined" ||
     !document.body ||

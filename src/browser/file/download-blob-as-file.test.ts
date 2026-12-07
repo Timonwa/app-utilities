@@ -56,6 +56,16 @@ describe("downloadBlobAsFile", () => {
     expect(createObjectURL).not.toHaveBeenCalled();
   });
 
+  it("reads a null Blob as missing and a null name as empty", () => {
+    vi.useFakeTimers();
+    const { link, createObjectURL } = installDocument();
+    expect(downloadBlobAsFile(null, "a.txt")).toBe(false);
+    expect(downloadBlobAsFile(undefined, "a.txt")).toBe(false);
+    expect(createObjectURL).not.toHaveBeenCalled();
+    expect(downloadBlobAsFile(new Blob(["x"]), null)).toBe(true);
+    expect(link.download).toBe("download");
+  });
+
   it("returns false outside a browser or for a non-Blob", () => {
     expect(downloadBlobAsFile(new Blob(["x"]), "a.txt")).toBe(false);
     installDocument();

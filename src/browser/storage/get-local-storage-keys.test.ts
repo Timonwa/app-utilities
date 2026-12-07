@@ -34,3 +34,11 @@ describe("getLocalStorageKeys", () => {
     expect(getLocalStorageKeys()).toEqual([]);
   });
 });
+
+describe("getLocalStorageKeys with member-named keys", () => {
+  it("includes keys named like a Storage member, which Object.keys misses", () => {
+    localStorage.setItem("length", "1");
+    localStorage.setItem("key", "2");
+    expect(getLocalStorageKeys().sort()).toEqual(["key", "length"]);
+  });
+});

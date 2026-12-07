@@ -1,15 +1,11 @@
-import { getBrowserStorage } from "./_shared.js";
+import { removeStorageItem } from "./_shared.js";
 
 /**
- * Removes an item from sessionStorage. Does nothing outside a browser.
- * @example removeSessionStorageItem("checkout-step")
+ * Removes an item from sessionStorage. Does nothing for a `null` key, outside a browser or where the
+ * browser blocks storage.
+ *
+ * @example removeSessionStorageItem("checkout-step") // hasSessionStorageItem("checkout-step") is now false
  */
-export function removeSessionStorageItem(key: string): void {
-  const storage = getBrowserStorage("session");
-  if (!storage) return;
-  try {
-    storage.removeItem(key);
-  } catch (error: unknown) {
-    console.error(`Error removing sessionStorage key "${key}":`, error);
-  }
+export function removeSessionStorageItem(key: string | null | undefined): void {
+  removeStorageItem("session", key);
 }

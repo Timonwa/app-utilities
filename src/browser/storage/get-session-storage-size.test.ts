@@ -38,4 +38,16 @@ describe("getSessionStorageSize", () => {
     session.setItem("ab", "cdef");
     expect(getSessionStorageSize()).toBe(0);
   });
+
+  it("counts an entry whose value is empty, key included", () => {
+    sessionStorage.setItem("flag", "");
+    expect(getSessionStorageSize()).toBe((4 + 0) * 2);
+  });
+});
+
+describe("getSessionStorageSize docs", () => {
+  it("matches the documented example", () => {
+    setSessionStorageItem("checkout-step", 2);
+    expect(getSessionStorageSize()).toBe(28);
+  });
 });

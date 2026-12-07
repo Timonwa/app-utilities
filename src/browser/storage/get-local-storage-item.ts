@@ -1,19 +1,32 @@
-import { getBrowserStorage } from "./_shared.js";
+import {
+  readStorageJson,
+  resolveStoredValue,
+  type StorageItemReadOptions,
+} from "./_shared.js";
+
+export interface GetLocalStorageItemOptions<T> {
+  defaultValue?: T;
+  validate?: (value: unknown) => value is T;
+}
 
 /**
- * Gets an item from localStorage with JSON parsing. Returns `defaultValue` when the key
- * is missing or unparseable, and outside a browser.
- * @example getLocalStorageItem<string>("theme", "light") // "dark"
+ * Gets a JSON item from localStorage, or `defaultValue` when it is missing, unparseable or fails
+ * `validate`, outside a browser and for a `null` key. Without `validate` the stored JSON is trusted
+ * as `T`, so a `Date` comes back as a string; a stored `null` is returned as `null`.
+ *
+ * @example getLocalStorageItem("theme", { defaultValue: "light" }) // "dark" when stored, "light" when unset
  */
-export function getLocalStorageItem<T>(key: string, defaultValue?: T): T | undefined {
-  const storage = getBrowserStorage("local");
-  if (!storage) return defaultValue;
-  try {
-    const item = storage.getItem(key);
-    if (item === null) return defaultValue;
-    return JSON.parse(item) as T;
-  } catch (error: unknown) {
-    console.error(`Error getting localStorage key "${key}":`, error);
-    return defaultValue;
-  }
+export function getLocalStorageItem<T = unknown>(
+  key: string | null | undefined,
+  options: GetLocalStorageItemOptions<T> & { defaultValue: T },
+): T;
+export function getLocalStorageItem<T = unknown>(
+  key: string | null | undefined,
+  options?: GetLocalStorageItemOptions<T> | null,
+): T | undefined;
+export function getLocalStorageItem(
+  key: string | null | undefined,
+  options?: StorageItemReadOptions<unknown> | null,
+): unknown {
+  return resolveStoredValue(readStorageJson("local", key), options);
 }

@@ -1,15 +1,11 @@
-import { getBrowserStorage } from "./_shared.js";
+import { getBrowserStorageKeys } from "./_shared.js";
 
 /**
- * Gets all keys from sessionStorage, or `[]` outside a browser.
+ * Gets every key in sessionStorage, including ones named like a Storage member (`length`), or `[]`
+ * outside a browser and where the browser blocks storage.
+ *
  * @example getSessionStorageKeys() // ["checkout-step"]
  */
 export function getSessionStorageKeys(): string[] {
-  const storage = getBrowserStorage("session");
-  if (!storage) return [];
-  try {
-    return Object.keys(storage);
-  } catch {
-    return [];
-  }
+  return getBrowserStorageKeys("session");
 }

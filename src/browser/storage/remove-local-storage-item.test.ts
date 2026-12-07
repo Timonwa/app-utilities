@@ -41,4 +41,22 @@ describe("removeLocalStorageItem", () => {
     removeLocalStorageItem("theme");
     expect(local.getItem("theme")).toBe('"dark"');
   });
+
+  it("logs nothing when the browser refuses the removal", () => {
+    vi.spyOn(localStorage, "removeItem").mockImplementation(() => {
+      throw new DOMException("The operation is insecure.", "SecurityError");
+    });
+    const consoleError = vi.spyOn(console, "error");
+    expect(() => removeLocalStorageItem("k")).not.toThrow();
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+});
+
+describe("removeLocalStorageItem with a missing key", () => {
+  it('leaves the key named "null" alone', () => {
+    localStorage.setItem("null", "1");
+    removeLocalStorageItem(null);
+    removeLocalStorageItem(undefined);
+    expect(localStorage.getItem("null")).toBe("1");
+  });
 });

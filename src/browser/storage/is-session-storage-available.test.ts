@@ -3,6 +3,7 @@ import {
   installServerStorage,
   installStorageMocks,
   installThrowingStorageMocks,
+  makeStorageFull,
 } from "./_test-helpers.js";
 import { isSessionStorageAvailable } from "./index.js";
 
@@ -34,4 +35,25 @@ describe("isSessionStorageAvailable", () => {
     expect(isSessionStorageAvailable()).toBe(false);
     expect(setItem).not.toHaveBeenCalled();
   });
+
+  it("reports available when the store is full but holds data, as MDN advises", () => {
+    sessionStorage.setItem("existing", "1");
+    makeStorageFull(sessionStorage);
+    expect(isSessionStorageAvailable()).toBe(true);
+  });
+
+  it("reports unavailable when an empty store rejects every write", () => {
+    makeStorageFull(sessionStorage);
+    expect(isSessionStorageAvailable()).toBe(false);
+  });
+
+  it.each(["__storage_test__", "__app_utilities_storage_probe__"])(
+    "never overwrites or removes a stored key named %s",
+    (key) => {
+      sessionStorage.setItem(key, "kept");
+      expect(isSessionStorageAvailable()).toBe(true);
+      expect(sessionStorage.getItem(key)).toBe("kept");
+      expect(sessionStorage.length).toBe(1);
+    },
+  );
 });

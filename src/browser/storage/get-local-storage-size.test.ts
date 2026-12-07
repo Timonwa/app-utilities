@@ -4,7 +4,7 @@ import {
   installStorageMocks,
   installThrowingStorageMocks,
 } from "./_test-helpers.js";
-import { getLocalStorageSize } from "./index.js";
+import { getLocalStorageSize, setLocalStorageItem } from "./index.js";
 
 beforeEach(installStorageMocks);
 
@@ -37,5 +37,17 @@ describe("getLocalStorageSize", () => {
     const { local } = installServerStorage();
     local.setItem("ab", "cdef");
     expect(getLocalStorageSize()).toBe(0);
+  });
+
+  it("counts an entry whose value is empty, key included", () => {
+    localStorage.setItem("flag", "");
+    expect(getLocalStorageSize()).toBe((4 + 0) * 2);
+  });
+});
+
+describe("getLocalStorageSize docs", () => {
+  it("matches the documented example", () => {
+    setLocalStorageItem("theme", "dark");
+    expect(getLocalStorageSize()).toBe(22);
   });
 });

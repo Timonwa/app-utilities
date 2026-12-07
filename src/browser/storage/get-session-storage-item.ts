@@ -1,19 +1,32 @@
-import { getBrowserStorage } from "./_shared.js";
+import {
+  readStorageJson,
+  resolveStoredValue,
+  type StorageItemReadOptions,
+} from "./_shared.js";
+
+export interface GetSessionStorageItemOptions<T> {
+  defaultValue?: T;
+  validate?: (value: unknown) => value is T;
+}
 
 /**
- * Gets an item from sessionStorage with JSON parsing. Returns `defaultValue` when the
- * key is missing or unparseable, and outside a browser.
- * @example getSessionStorageItem<number>("checkout-step", 1) // 2
+ * Gets a JSON item from sessionStorage, or `defaultValue` when it is missing, unparseable or fails
+ * `validate`, outside a browser and for a `null` key. Without `validate` the stored JSON is trusted
+ * as `T`, so a `Date` comes back as a string; a stored `null` is returned as `null`.
+ *
+ * @example getSessionStorageItem("checkout-step", { defaultValue: 1 }) // 2 when stored, 1 when unset
  */
-export function getSessionStorageItem<T>(key: string, defaultValue?: T): T | undefined {
-  const storage = getBrowserStorage("session");
-  if (!storage) return defaultValue;
-  try {
-    const item = storage.getItem(key);
-    if (item === null) return defaultValue;
-    return JSON.parse(item) as T;
-  } catch (error: unknown) {
-    console.error(`Error getting sessionStorage key "${key}":`, error);
-    return defaultValue;
-  }
+export function getSessionStorageItem<T = unknown>(
+  key: string | null | undefined,
+  options: GetSessionStorageItemOptions<T> & { defaultValue: T },
+): T;
+export function getSessionStorageItem<T = unknown>(
+  key: string | null | undefined,
+  options?: GetSessionStorageItemOptions<T> | null,
+): T | undefined;
+export function getSessionStorageItem(
+  key: string | null | undefined,
+  options?: StorageItemReadOptions<unknown> | null,
+): unknown {
+  return resolveStoredValue(readStorageJson("session", key), options);
 }

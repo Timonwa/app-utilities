@@ -1,15 +1,11 @@
-import { getBrowserStorage } from "./_shared.js";
+import { removeStorageItem } from "./_shared.js";
 
 /**
- * Removes an item from localStorage. Does nothing outside a browser.
- * @example removeLocalStorageItem("dismissed-banner")
+ * Removes an item from localStorage. Does nothing for a `null` key, outside a browser or where the
+ * browser blocks storage.
+ *
+ * @example removeLocalStorageItem("dismissed-banner") // hasLocalStorageItem("dismissed-banner") is now false
  */
-export function removeLocalStorageItem(key: string): void {
-  const storage = getBrowserStorage("local");
-  if (!storage) return;
-  try {
-    storage.removeItem(key);
-  } catch (error: unknown) {
-    console.error(`Error removing localStorage key "${key}":`, error);
-  }
+export function removeLocalStorageItem(key: string | null | undefined): void {
+  removeStorageItem("local", key);
 }

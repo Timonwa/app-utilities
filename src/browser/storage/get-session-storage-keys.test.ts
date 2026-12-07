@@ -34,3 +34,11 @@ describe("getSessionStorageKeys", () => {
     expect(getSessionStorageKeys()).toEqual([]);
   });
 });
+
+describe("getSessionStorageKeys with member-named keys", () => {
+  it("includes keys named like a Storage member, which Object.keys misses", () => {
+    sessionStorage.setItem("length", "1");
+    sessionStorage.setItem("key", "2");
+    expect(getSessionStorageKeys().sort()).toEqual(["key", "length"]);
+  });
+});

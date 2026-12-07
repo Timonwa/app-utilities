@@ -33,3 +33,12 @@ describe("hasSessionStorageItem", () => {
     expect(hasSessionStorageItem("checkout-step")).toBe(false);
   });
 });
+
+describe("hasSessionStorageItem with a missing key", () => {
+  it('is false for null and undefined even when the text "null" is a key', () => {
+    sessionStorage.setItem("null", "1");
+    sessionStorage.setItem("undefined", "1");
+    expect(hasSessionStorageItem(null)).toBe(false);
+    expect(hasSessionStorageItem(undefined)).toBe(false);
+  });
+});

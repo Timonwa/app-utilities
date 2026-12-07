@@ -41,4 +41,13 @@ describe("clearSessionStorage", () => {
     clearSessionStorage();
     expect(session.getItem("other-request")).toBe("1");
   });
+
+  it("logs nothing when the browser refuses the clear", () => {
+    vi.spyOn(sessionStorage, "clear").mockImplementation(() => {
+      throw new DOMException("The operation is insecure.", "SecurityError");
+    });
+    const consoleError = vi.spyOn(console, "error");
+    expect(() => clearSessionStorage()).not.toThrow();
+    expect(consoleError).not.toHaveBeenCalled();
+  });
 });
