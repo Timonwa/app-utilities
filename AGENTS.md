@@ -1,135 +1,160 @@
 # AGENTS.md — @timonwa/app-utilities
 
-A public npm library of typed helper functions for app work — formatting, parsing and small data plumbing JavaScript doesn't ship — used by other packages (including @timonwa/react-hooks) and apps.
+A public npm library of typed helper functions for app work (formatting, dates and time zones, strings, money, files, validation). It has a universal entry and a `/browser` entry, and `date-fns` is its one runtime dependency.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before adding a function. If `_private/DESIGN.md` exists locally, it holds the full rationale behind the rules below; this file states the rules themselves, because `_private/` is not in the repo.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for the contributor workflow; this file adds what an agent needs on top of it.
 
 ## Commands
 
+Install with the Node version in `.nvmrc` (26); `engineStrict` in `pnpm-workspace.yaml` fails the install on a Node a dev tool doesn't support:
+
 ```bash
-corepack enable          # gets the pnpm version package.json pins
+corepack enable          # pnpm 11, as pinned in packageManager
 pnpm install
-pnpm test                # vitest run
-pnpm test:watch
+pnpm test                # vitest, every test under TZ=UTC and TZ=America/New_York, shuffled
 pnpm typecheck           # tsc --noEmit
-pnpm lint                # biome check .
-pnpm lint:fix            # biome check --write . (formats and sorts barrels)
+pnpm lint                # Biome for code and JSON; pnpm lint:fix applies fixes and sorts barrels
 pnpm format:md           # Prettier for Markdown; pnpm format:md:check only checks
-pnpm build               # tsdown → dist/ (esm + cjs, two entries)
-pnpm docs:api            # regenerates the API reference in README.md from JSDoc, then formats it
-pnpm verify              # the full CI gate: typecheck, lint, Markdown format, test, build, publint, attw, README freshness
-pnpm changeset           # records a version bump for anything that affects the published package
+pnpm build               # tsdown → dist/ (ESM and CJS, two entries)
+pnpm docs:generate       # regenerates docs/ from the source; pnpm docs:check fails when it's stale
+pnpm verify              # typecheck, lint, format:md:check, test, build, publint, attw, docs:check; CI runs the same
+pnpm changeset           # records a release note
 ```
 
-Before committing: `pnpm verify`.
+Run `pnpm verify` before committing. The pre-commit hook only runs Biome on staged `.ts` and `.json` files and Prettier on staged `.md` files.
 
 ## Structure
 
 ```txt
 src/
-  index.ts               universal entry — composes the module barrels with export *
+  index.ts               universal entry: composes the module barrels with export *
   <module>/              one folder per subject (array, date, string, url, …)
-    <function-name>.ts   one exported function, its options type, its JSDoc
+    <function-name>.ts   one exported function, its options type and its JSDoc
     <function-name>.test.ts
-    _shared.ts           helpers the module shares; never exported from the barrel
-    index.ts             one explicit export line per file, alphabetical
+    _shared.ts           helpers the module shares; no barrel exports it
+    _test-helpers.ts     test-only fakes; no barrel exports it
+    index.ts             one explicit export line per file, alphabetical, types inline
   browser/
-    index.ts             /browser entry — anything touching window, document, navigator or localStorage
-    <module>/            same layout as above
-scripts/generate-readme-api.mjs   builds README's API reference; holds one usage snippet per module (MODULE_USAGE)
-.changeset/              pending version bumps
+    index.ts             /browser entry: anything touching window, document, navigator or storage
+    <module>/            same layout
+docs/                    generated API reference, shipped in the package; never edited by hand
+scripts/generate-docs.mjs   builds docs/ through the TypeScript compiler; holds each module's summary and usage snippet
+.changeset/              pending release notes
 ```
 
-- A function goes in `src/<module>/` unless it touches a browser global; only then does it go in `src/browser/<module>/`, and it still guards for the global being absent so a server import degrades instead of throwing.
-- A new module needs a line in the entry barrel (`src/index.ts` or `src/browser/index.ts`) and a `MODULE_USAGE` snippet in `scripts/generate-readme-api.mjs`.
-- `export *` appears only in the two entry barrels. Module barrels list each export by name, types inline (`export { type FooOptions, foo } from "./foo.js";`), and `pnpm lint:fix` keeps them sorted.
+- A function goes in `src/<module>/` unless it touches a browser global; only then in `src/browser/<module>/`, where it still checks the API exists so a server render returns a safe value.
+- A new module needs a line in its entry barrel and an entry in `MODULES` in `scripts/generate-docs.mjs`.
+- `export *` appears only in the two entry barrels.
 
 ## Conventions
 
+### Scope
+
+- A helper solves a problem that keeps coming up in real apps and stays generic: ids, paths, thresholds, allowed types and copy are options with public defaults, never values from one product.
+- Before adding one, check the platform (Intl, `URL`, Web Crypto, `structuredClone`) and the established libraries (date-fns, es-toolkit) for an existing answer. Add a runtime dependency only where hand-rolling would be a mistake, such as calendar maths.
+
+### Code
+
+- More than two parameters means an options object: `fn(value, options)` or `fn(value, required, options)`.
+- `null` and `undefined` are accepted everywhere, including a `null` options argument, and read as empty. Inputs are never mutated.
+- Output a person reads takes a `locale`; anything calendar-dependent takes a `timeZone`. English-only output keeps English as its default; Intl formatters default to the runtime's locale. An invalid locale falls back to the runtime's.
+- Feature-detect Intl APIs inside the function, never at module load (`sideEffects: false`), and fall back to English where one is missing: React Native's Hermes has no `PluralRules`, `RelativeTimeFormat`, `DurationFormat`, `Segmenter` or `DisplayNames`.
+- Return semantic values (`"critical"`, `{ from, to }`), never class names, components or UI copy.
+- Regexes on user input are linear: anchored, bounded, no nested or overlapping repeats. Trim a run of one character with a loop, not `/x+$/`.
+- Objects built from user keys use `Map` or `Object.hasOwn`, so `__proto__` can't reach the prototype.
+- Write invisible characters (U+2028, U+2029, U+2068, U+2069, U+FEFF, U+00A0, U+00AD) as `\u` escapes.
+
 ### Naming
 
-- Every export starts with a verb and then names its subject: `convertBytesToMegabytes`, `waitForMillis`, `parseCsvToRows`. A bare verb (`delay`, `parse`) is not a name.
-- Full words, except the package's established `Millis`; acronyms are camel-cased (`Url`, `Iso`, `Uuid`, `Ip`, `Hmac`, `Csv`).
-- File names are the function name in kebab-case: `getClientIpFromHeaders` → `get-client-ip-from-headers.ts`.
-- Options types are named `<FunctionName>Options`.
-- Name a function as the mirror of its sibling when one exists: `buildCsvFromRows` / `parseCsvToRows`, `splitFullName` / `joinFullName`, `parseDateTimeLocal` / `formatDateToDateTimeLocal`.
+- Every export starts with a verb, then its subject: `convertBytesToMegabytes`, `waitForMillis`. Full words, except `Millis`; acronyms are camel-cased (`Url`, `Iso`, `Csv`, `Hmac`).
+- Files are the function name in kebab case: `getClientIpFromHeaders` → `get-client-ip-from-headers.ts`.
+- Options types are `interface <FunctionName>Options`; validator copy types are `<FunctionName>Messages`.
+- Mirror a sibling's name where one exists: `buildCsvFromRows` / `parseCsvToRows`.
+- The verb is a contract:
 
-### Verb contracts
-
-| Verb                           | Contract                                                                                                                                       |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `parse<X>`                     | string to typed value; returns `T \| null` and never guesses — an ambiguous input is `null` unless an option opts into a choice                |
-| `format<X>`                    | for display; returns a string, degrades to `""` or a fallback, never throws                                                                    |
-| `convert<X>To<Y>`              | exact and lossless; never rounds — except `convertCurrencyToMinorUnit`, which rounds half away from zero because minor units are whole numbers |
-| `build<X>` / `create<X>`       | constructs a composite (URL, slug, CSV, query string)                                                                                          |
-| `get<X>` / `extract<X>From<Y>` | synchronous derive; `extract` returns `T \| undefined`                                                                                         |
-| `is<X>` / `has<X>`             | boolean predicate, never throws                                                                                                                |
-| `validate<X>`                  | form-grade check returning `{ valid, message? }`                                                                                               |
-| `verify<X>`                    | security check returning `false` on any failure, never throws                                                                                  |
-
-### Function design
-
-- More than two parameters means an options object (`fn(value, options)` or `fn(value, required, options)`).
-- `null` and `undefined` inputs are tolerated everywhere and read as empty. Inputs are never mutated.
-- Locale and time zone are explicit parameters. A locale may default to the runtime's; a new function whose result depends on a time zone requires it (the older local-time functions keep their runtime default).
-- Product choices (ids, paths, thresholds, allowed types, copy) are parameters with public defaults, never hardcoded. No product nouns in names.
-- Return semantic values (`"critical"`, `{ from, to }`), never class names, components or UI copy.
-- Regexes on user input must be linear: anchored, bounded quantifiers, no nested or overlapping repeats. Trim runs of a character with a loop, not `/x+$/`.
-- Objects built from user keys use `Map` or `Object.hasOwn`, never bare property lookup, so `__proto__` and `constructor` can't reach the prototype.
-- Write invisible characters (U+2028, U+2029, U+FEFF, U+00A0, U+00AD) as `\u` escapes in source, never as the raw character.
-
-### JSDoc and comments
-
-- Every export has a JSDoc block. `pnpm docs:api` turns it into README: the first sentence becomes the description and the first `@example` line becomes the example, so the first sentence must stand alone and every `@example` fits on one line.
-- The prose part of a docblock is 5 lines at most; state defaults and edge behaviour there.
-- No comments on individual option fields or type members — the function's docblock covers them.
-- Inline comments explain a non-obvious why in one line; never restate the code.
-- Never edit README between `<!-- api:start -->` and `<!-- api:end -->`; change the JSDoc or `MODULE_USAGE` and run `pnpm docs:api`.
+| Verb                           | Contract                                                                           |
+| ------------------------------ | ---------------------------------------------------------------------------------- |
+| `parse<X>`                     | text to a typed value; returns `T \| null` and never guesses                       |
+| `format<X>`                    | display text; degrades to `""` or a fallback and never throws                      |
+| `convert<X>To<Y>`              | exact and lossless; `convertCurrencyToMinorUnit` alone rounds, half away from zero |
+| `build<X>` / `create<X>`       | constructs a composite (URL, slug, CSV, query string)                              |
+| `get<X>` / `extract<X>From<Y>` | synchronous derive; `extract` returns `T \| undefined`                             |
+| `is<X>` / `has<X>`             | boolean predicate, never throws                                                    |
+| `validate<X>`                  | form-grade check returning `{ valid, message? }`, with a `messages` option         |
+| `verify<X>`                    | security check returning `false` on any failure, never throws                      |
 
 ### Tests
 
 - One `<function-name>.test.ts` beside each file, importing through `./index.js`.
-- Cover the edges, not only the happy path: empty, `null`, `NaN`, negative, zero, huge values, unicode and invalid input.
-- Deterministic by construction: fake timers for anything that waits, `Math.random` mocked, an explicit locale, and no real network or file I/O.
-- Every test runs twice, under `TZ=UTC` and `TZ=America/New_York` (the two projects in `vitest.config.ts`), so a test must pass in both — that is what catches date-only strings read as UTC and DST mistakes.
-- Prove a parser of untrusted strings is linear with an input a quadratic regex would never finish (e.g. 200 000 repeated characters), never with a wall-clock bound — the test timeout catches the regression.
-- Tests run in random order (`sequence.shuffle` in `vitest.config.ts`), so each one must be order-independent; reproduce an order-dependent failure with `pnpm vitest run --sequence.seed=<n>`.
+- Cover the edges: empty, `null`, `NaN`, negative, zero, huge values, emoji, other scripts and invalid input.
+- Deterministic: fake timers for anything that waits, mocked `Math.random`, an explicit locale, no network or file I/O. Compute expected non-English Intl output with Intl itself rather than pinning bytes.
+- A test must pass under both time-zone projects in `vitest.config.ts` and in any order: the suite runs shuffled.
+- Prove a parser of untrusted text is linear with an input a quadratic regex would never finish (200,000 repeated characters), never with a wall-clock bound.
+- Simulate a missing Intl API by copying `Intl`'s property descriptors and deleting one member (`stubIntlWithout` in `src/date/_test-helpers.ts`). `{ ...Intl }` copies nothing: its members aren't enumerable.
 
-### Dependencies
+### Docs
 
-- `date-fns` is the only runtime dependency. Add one only when hand-rolling would be a mistake (calendar maths), never for a one-line wrapper. Prefer the platform: Intl, URL, Web Crypto, `structuredClone`.
+- Every export has a JSDoc block directly above it. Its first sentence stands alone, because `docs/README.md` shows only that sentence; the rest states defaults and edge behaviour. Each `@example` shows its output in a comment.
+- Give an option or type member a doc comment when its name and type don't say everything (a default, a unit, an edge case); the generated tables and editors show it.
+- Inline comments explain a non-obvious why in one line and never restate the code.
+- `docs/` is generated by `pnpm docs:generate`; never edit it by hand. Hand-written docs are `README.md`, `CONTRIBUTING.md` and the summaries and snippets in `scripts/generate-docs.mjs`.
+- Write to the reader as "you", in the present tense; put a sentence before every code block; never hard-wrap Markdown.
+
+### Release notes
+
+- Any change to the published package needs a changeset, written from the user's side. Below 1.0, a breaking change is a minor bump and says it breaks.
+- Spell out every behaviour change, rename and removal as before → after, with what the user must change. There are no deprecated aliases: a rename removes the old name.
 
 ## Language
 
-- Oxford spelling: `-ize` endings in identifiers and prose (`normalize`, `serialized`, `localized`), British otherwise (`colour`, `behaviour`, `honours`, `labelled`).
+- Oxford spelling: `-ize` endings in identifiers and prose (`normalize`, `localized`), British otherwise (`colour`, `behaviour`, `honours`).
+- "Entry" means one of the two published entry points, `@timonwa/app-utilities` and `/browser`. "Module" is a folder under `src/`.
+
+## Recorded choices
+
+- File naming: one kebab-case file per function, the layout es-toolkit and date-fns use, so each function tree-shakes on its own.
+- Object types: options and argument shapes are `interface`, so every public options type reads the same. Unions and aliases are `type`.
+- Comments: option fields and type members carry doc comments where their name and type don't say everything, because editors and the generated reference show them.
+- CI: one `verify` job runs the whole gate in order, plus `test-oldest-node` and `changeset`.
+- Branches: `main` is the only long-lived branch; work goes `type/short-description` → pull request into `main`.
 
 ## Workflow
 
-- Branch from `main`; open a PR against `main`.
-- Commits follow Conventional Commits: `type(scope): subject`, with types `feat`, `fix`, `docs`, `test`, `chore`, `ci`.
-- The pre-commit hook runs lint-staged: Biome on staged `.ts` and `.json` files, Prettier on staged `.md` files.
-- Any change to the published package needs a changeset: patch for a fix, minor for a new function or option, major for a breaking change. A behaviour change is called out in the changeset text.
-- Every check runs before a merge, never after. CI runs two checks on a pull request: `verify`, the same steps as `pnpm verify`, which the `main` ruleset requires on a branch up to date with `main`; and `changeset`, which fails when published source in `src/` changes without a changeset (an internal-only change passes with `pnpm changeset --empty`).
-- Merging a pull request with changesets makes the Release workflow open a "chore(release): version packages" pull request. GitHub starts no workflow from a pull request a workflow token opened, so the Release workflow dispatches CI on it; merge it once `verify` passes.
-- On merge, the Release workflow publishes to npm through Trusted Publishing, with provenance. It restores no cache and persists no git credential. Never publish with `npm publish` by hand.
+- Branch from `main` and open a pull request. A ruleset on `main` requires a pull request and a passing `verify` check on a branch that's up to date with `main`, and blocks force-pushes.
+- Commits follow Conventional Commits: `type(scope): subject`, with types `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci` or `chore`; lowercase imperative subject, no full stop, at most three body lines, every line under 100 characters.
+- Commit a function with its tests and the regenerated `docs/`, so each commit builds and can be reverted on its own.
 
-## Deviations from the house standards
+A pull request needs:
 
-- File naming: one kebab-case file per function (`format-bytes.ts`), not the house `<domain>.<kind>.ts` suffixes — the es-toolkit and date-fns layout a tree-shakeable library needs.
-- CI: one `verify` job runs the whole gate in order, plus a `changeset` reminder, instead of the house split into parallel format/lint/build/test jobs — a single small package gains nothing from the split.
-- Branches: `main` is the only long-lived branch; work goes `type/short-description` → PR into `main`, with no `dev`/`staging` tiers.
-- Object types: options and argument shapes are `interface` (`FormatErrorOptions`, `ParseDateTimeLocalOptions`), not the house `type` preference — every existing export uses `interface`, and switching one by one would make the public types inconsistent. Unions and aliases stay `type`.
+- `pnpm verify` passing.
+- A changeset for any change consumers will notice.
+- Tests for the edges, not only the main path.
+
+Every check runs before a merge, never after. CI runs `verify` (the same steps as `pnpm verify`), `test-oldest-node` (the tests on Node 24) and `changeset` (fails when published source in `src/` changes without a changeset; tests and `_test-helpers.ts` don't count).
+
+### Releases (maintainers)
+
+- Merging a pull request with changesets makes the Release workflow open a "chore(release): version packages" pull request. GitHub starts no workflow from a pull request a workflow's token opened, so the Release workflow dispatches CI on it; merge it once `verify` passes.
+- On merge, the Release workflow publishes to npm through Trusted Publishing, with provenance. It restores no cache and persists no git credential.
+- Every export is public API that other projects depend on: a rename, removal or behaviour change is a breaking change, and its changeset says what to write instead.
 
 ## Never
 
-- Never ship a rename, removal or behaviour change without a changeset line that says what changed (before → after) — @timonwa/react-hooks imports `copyTextToClipboard` and `findFirstErrorMessage`, and apps import the rest.
-- Never touch `window`, `document`, `navigator` or `localStorage` outside `src/browser/`.
-- Never add a top-level side effect; `package.json` declares `"sideEffects": false`.
-- Never export a module's `_shared.ts` from its barrel.
-- Never commit `_private/`.
+- Touch `window`, `document`, `navigator` or web storage outside `src/browser/`.
+- Add a top-level side effect; `package.json` declares `"sideEffects": false`.
+- Export a module's `_shared.ts` or `_test-helpers.ts` from its barrel.
+- Edit `docs/` by hand.
+- Commit to `main`, force-push, or skip hooks with `--no-verify`.
+- Publish with `npm publish` by hand; releases go only through the Release workflow.
+- Merge with a repository admin's bypass, or change the repository's settings or rulesets.
 
 ## Troubleshooting
 
+- `pnpm docs:check` fails → run `pnpm docs:generate` and commit `docs/`.
+- A function is missing from `docs/` → its JSDoc isn't directly above `export function`, or it isn't exported from its module's `index.ts`.
+- A test fails only sometimes → rerun with the seed the failing run printed: `pnpm vitest run --sequence.seed=<seed>`.
+- A test passes in UTC and fails in New York → a date-only string is being read as UTC, or the code ignores daylight saving time.
+- `pnpm install` fails with an engine error → switch to the Node version in `.nvmrc`.
 - The version pull request shows `verify` pending → check that the Release workflow's dispatch step ran.
-- `pnpm verify` fails at its last step, `git diff --exit-code README.md`, whenever README has uncommitted changes — expected before you commit. Confirm freshness by running `pnpm docs:api` twice and checking the second run changes nothing.
-- A function missing from README's API reference: its JSDoc block isn't directly above `export function`, or it lives in `_shared.ts`.
+- A security advisory in a transitive dev dependency → `pnpm update --depth Infinity <package>`; if it stays, report it in the pull request.
+- Editing a file with non-ASCII text (the country list) → use the Edit tool or Node with UTF-8; `perl` and `sed -i` in byte mode corrupt it.
