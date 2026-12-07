@@ -58,7 +58,8 @@
     "provenance": true
   },
   "files": [
-    "dist"
+    "dist",
+    "docs"
   ],
   "sideEffects": false,
   "engines": {
@@ -77,10 +78,11 @@
     "format:md:check": "prettier --check \"**/*.md\"",
     "check:exports": "attw --pack . --profile node16",
     "check:publish": "publint",
-    "verify": "pnpm typecheck && pnpm lint && pnpm format:md:check && pnpm test && pnpm build && pnpm check:publish && pnpm check:exports && pnpm docs:api && git diff --exit-code README.md",
+    "verify": "pnpm typecheck && pnpm lint && pnpm format:md:check && pnpm test && pnpm build && pnpm check:publish && pnpm check:exports && pnpm docs:check",
     "release": "pnpm build && changeset publish",
     "prepare": "husky",
-    "docs:api": "node scripts/generate-readme-api.mjs && prettier --write README.md"
+    "docs:generate": "node scripts/generate-docs.mjs",
+    "docs:check": "node scripts/generate-docs.mjs --check"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",

@@ -39,9 +39,8 @@ jobs:
       - run: pnpm check:publish
       - run: pnpm check:exports
 
-      # The generated API reference has to match the source it documents.
-      - run: pnpm docs:api
-      - run: git diff --exit-code README.md
+      # The generated reference in docs/ has to match the source it documents.
+      - run: pnpm docs:check
 
   # `engines` promises Node 24 and later, so the tests also run on the oldest Node it allows.
   test-oldest-node:
