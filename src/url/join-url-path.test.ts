@@ -28,7 +28,7 @@ describe("joinUrlPath", () => {
   it("handles root and empty bases", () => {
     expect(joinUrlPath("/", "about")).toBe("/about");
     expect(joinUrlPath("", "about", "team")).toBe("about/team");
-    expect(joinUrlPath(null as unknown as string, "x")).toBe("x");
+    expect(joinUrlPath(null, "x")).toBe("x");
   });
 
   it("does not encode, so a query or hash on the last segment survives", () => {

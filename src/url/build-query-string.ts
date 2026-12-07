@@ -27,9 +27,9 @@ function formatQueryValue(value: QueryValue | null | undefined): string | undefi
 }
 
 /**
- * A URL query string from a plain object: `undefined`, `null`, `NaN`, infinities and
- * invalid dates skipped, arrays as repeated keys, dates as ISO strings. Encoded by `URLSearchParams`, so a space
- * is `+`. `prefix: true` adds "?" when non-empty; `omitEmptyStrings: true` drops "" too.
+ * A URL query string from a plain object: `undefined`, `null`, `NaN`, infinities and invalid
+ * dates skipped, arrays as repeated keys, dates as ISO strings. Encoded by `URLSearchParams`, so
+ * a space is `+`. `prefix: true` adds "?" when non-empty; `omitEmptyStrings: true` drops "" too.
  *
  * @example buildQueryString({ q: "tea cups", page: 2, tag: ["a", "b"], sort: undefined }) // "q=tea+cups&page=2&tag=a&tag=b"
  */

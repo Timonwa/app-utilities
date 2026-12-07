@@ -6,9 +6,12 @@
  *
  * @example isExternalUrl("https://github.com/timonwa", "https://timonwa.com") // true
  */
-export function isExternalUrl(href: string, origin: string): boolean {
+export function isExternalUrl(
+  href: string | null | undefined,
+  origin: string | null | undefined,
+): boolean {
   try {
-    const base = new URL(origin);
+    const base = new URL(String(origin ?? ""));
     return new URL(String(href ?? ""), base).origin !== base.origin;
   } catch {
     return false;

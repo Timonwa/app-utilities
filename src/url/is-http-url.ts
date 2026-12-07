@@ -5,7 +5,7 @@
  *
  * @example isHttpUrl("https://example.com/a?b=1") // true
  */
-export function isHttpUrl(value: string): boolean {
+export function isHttpUrl(value: string | null | undefined): boolean {
   if (typeof value !== "string" || value === "") return false;
   try {
     const { protocol } = new URL(value);

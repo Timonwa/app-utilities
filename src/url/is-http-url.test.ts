@@ -24,6 +24,6 @@ describe("isHttpUrl", () => {
 
   it("tolerates empty and non-string input", () => {
     expect(isHttpUrl("")).toBe(false);
-    expect(isHttpUrl(null as unknown as string)).toBe(false);
+    expect(isHttpUrl(null)).toBe(false);
   });
 });

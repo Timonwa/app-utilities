@@ -21,6 +21,6 @@ describe("isExternalUrl", () => {
 
   it("returns false when the origin cannot be parsed", () => {
     expect(isExternalUrl("https://x.com", "not a url")).toBe(false);
-    expect(isExternalUrl(null as unknown as string, origin)).toBe(false);
+    expect(isExternalUrl(null, origin)).toBe(false);
   });
 });

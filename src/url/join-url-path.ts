@@ -19,7 +19,10 @@ function trimTrailingSlashes(text: string): string {
  *
  * @example joinUrlPath("https://api.example.com/v1/", "/users/", "42") // "https://api.example.com/v1/users/42"
  */
-export function joinUrlPath(base: string, ...segments: string[]): string {
+export function joinUrlPath(
+  base: string | null | undefined,
+  ...segments: ReadonlyArray<string | null | undefined>
+): string {
   const baseText = String(base ?? "");
   let url = trimTrailingSlashes(baseText);
   const isRootBase = baseText !== "" && url === "";

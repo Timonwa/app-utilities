@@ -87,3 +87,105 @@ describe("extractPublicIdFromCloudinaryUrl", () => {
     ).toBeUndefined();
   });
 });
+
+describe("extractPublicIdFromCloudinaryUrl delivery types", () => {
+  it("reads authenticated and private URLs like upload ones", () => {
+    expect(
+      extractPublicIdFromCloudinaryUrl(
+        `${HOST}/d/image/authenticated/s--AbCd1234--/v1/docs/a.jpg`,
+      ),
+    ).toBe("docs/a");
+    expect(
+      extractPublicIdFromCloudinaryUrl(
+        `${HOST}/d/image/private/s--AbCd1234--/w_300/a.jpg`,
+      ),
+    ).toBe("a");
+    expect(
+      extractPublicIdFromCloudinaryUrl(`${HOST}/d/raw/authenticated/v1/docs/report.pdf`),
+    ).toBe("docs/report.pdf");
+  });
+
+  // A fetch URL has no public id; the remote URL's /upload/ used to yield a wrong one.
+  it("is undefined for a fetch URL", () => {
+    expect(
+      extractPublicIdFromCloudinaryUrl(
+        `${HOST}/d/image/fetch/https://example.com/upload/a.jpg`,
+      ),
+    ).toBeUndefined();
+    expect(
+      extractPublicIdFromCloudinaryUrl(
+        `${HOST}/d/image/fetch/w_300/https://example.com/a.jpg`,
+      ),
+    ).toBeUndefined();
+  });
+
+  it("is undefined for other delivery types and a folder named upload inside them", () => {
+    expect(
+      extractPublicIdFromCloudinaryUrl(`${HOST}/d/image/list/upload/a.jpg`),
+    ).toBeUndefined();
+  });
+
+  it("reads the delivery type by position, not by the first /upload/", () => {
+    expect(extractPublicIdFromCloudinaryUrl(`${HOST}/upload/image/upload/a.jpg`)).toBe(
+      "a",
+    );
+    expect(
+      extractPublicIdFromCloudinaryUrl(`${HOST}/d/image/upload/v1/upload/a.jpg`),
+    ).toBe("upload/a");
+  });
+
+  it("is undefined for a URL with nothing after the delivery type", () => {
+    expect(extractPublicIdFromCloudinaryUrl(`${HOST}/d/image/upload/`)).toBeUndefined();
+    expect(extractPublicIdFromCloudinaryUrl(`${HOST}/d/image/upload`)).toBeUndefined();
+    expect(extractPublicIdFromCloudinaryUrl("")).toBeUndefined();
+  });
+
+  it("round-trips a versioned buildCloudinaryUrl", () => {
+    const url = buildCloudinaryUrl({ cloudName: "d", publicId: "a/b", version: 12 });
+    expect(extractPublicIdFromCloudinaryUrl(url)).toBe("a/b");
+  });
+});
+
+describe("extractPublicIdFromCloudinaryUrl decoding", () => {
+  it("round-trips every character buildCloudinaryUrl encodes", () => {
+    for (const publicId of [
+      "my folder/a b",
+      "a?b#c\\d",
+      "tab\there",
+      "line\nbreak",
+      "del\u007fx",
+    ]) {
+      const url = buildCloudinaryUrl({ cloudName: "demo", publicId, version: 1 });
+      expect(extractPublicIdFromCloudinaryUrl(url)).toBe(publicId);
+    }
+  });
+
+  // `%26` is an escape Cloudinary allows in a stored id; decoding it would change the id.
+  it("keeps escapes buildCloudinaryUrl doesn't write, and unicode, as they are", () => {
+    for (const publicId of ["a%26b/c", "café/x,y:z@w", "100%25"]) {
+      const url = buildCloudinaryUrl({ cloudName: "demo", publicId });
+      expect(extractPublicIdFromCloudinaryUrl(url)).toBe(publicId);
+    }
+  });
+
+  it("decodes lowercase escapes of the same characters", () => {
+    expect(
+      extractPublicIdFromCloudinaryUrl(`${HOST}/d/image/upload/v1/my%20folder/a%3fb.jpg`),
+    ).toBe("my folder/a?b");
+  });
+
+  it("is undefined for null", () => {
+    expect(extractPublicIdFromCloudinaryUrl(null)).toBeUndefined();
+    expect(extractPublicIdFromCloudinaryUrl(undefined)).toBeUndefined();
+  });
+});
+
+describe("extractPublicIdFromCloudinaryUrl on long input", () => {
+  // A quadratic pattern would never finish on this; the test timeout catches a regression.
+  it("decodes and splits a 200 000-character path in linear time", () => {
+    const folder = "%2".repeat(200_000);
+    expect(
+      extractPublicIdFromCloudinaryUrl(`${HOST}/d/image/upload/v1/${folder}/a.jpg`),
+    ).toBe(`${folder}/a`);
+  });
+});

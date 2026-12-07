@@ -1,30 +1,41 @@
 import {
   countTransformSegments,
+  hasCloudinaryHost,
+  isUrlBreakingCharacterCode,
   SIGNATURE_SEGMENT,
-  UPLOAD_MARKER,
+  splitCloudinaryDeliveryUrl,
   VERSION_SEGMENT,
 } from "./_shared.js";
-import { isCloudinaryUrl } from "./is-cloudinary-url.js";
+
+const DELIVERY_TYPES_WITH_PUBLIC_ID = new Set(["upload", "private", "authenticated"]);
+const PERCENT_ESCAPE = /%([0-9a-f]{2})/gi;
+
+// Only what buildCloudinaryUrl encodes, so `%26` and other escapes in a stored id survive.
+function decodePublicId(path: string): string {
+  return path.replace(PERCENT_ESCAPE, (percentEscape, hex: string) => {
+    const code = Number.parseInt(hex, 16);
+    return isUrlBreakingCharacterCode(code) ? String.fromCharCode(code) : percentEscape;
+  });
+}
 
 /**
- * Recovers the `public_id` from a delivery URL — the inverse of `buildCloudinaryUrl`.
- * Everything after the version (`v123`) is the id; without one, the signature and leading
- * components made of known transformation parameters are skipped, so a first folder that reads
- * as one (`c_x/`) is ambiguous. Drops an image or video extension; keeps a `/raw/` one.
+ * Recovers the `public_id` from an `upload`, `private` or `authenticated` delivery URL, the
+ * inverse of {@link buildCloudinaryUrl}; `undefined` for `fetch` and other URLs. Everything after
+ * the version (`v123`) is the id; without one, a signature and leading transformation components
+ * are skipped, so a first folder that reads as one (`c_x/`) is ambiguous. Drops an image or video
+ * extension, keeps a `/raw/` one, and decodes only the escapes `buildCloudinaryUrl` writes.
  *
- * @example extractPublicIdFromCloudinaryUrl("https://res.cloudinary.com/demo/image/upload/w_300/v1712345/events/e1/p2.jpg") // "events/e1/p2"
+ * @example extractPublicIdFromCloudinaryUrl("https://res.cloudinary.com/demo/image/upload/c_limit,w_800/v1712345678/blog%20covers/post-42.jpg") // "blog covers/post-42"
  */
-export function extractPublicIdFromCloudinaryUrl(url: string): string | undefined {
-  if (!isCloudinaryUrl(url)) return undefined;
+export function extractPublicIdFromCloudinaryUrl(
+  url: string | null | undefined,
+): string | undefined {
+  if (!hasCloudinaryHost(url)) return undefined;
 
-  const markerIndex = url.indexOf(UPLOAD_MARKER);
-  if (markerIndex === -1) return undefined;
+  const parts = splitCloudinaryDeliveryUrl(url);
+  if (!parts || !DELIVERY_TYPES_WITH_PUBLIC_ID.has(parts.deliveryType)) return undefined;
 
-  const segments = url
-    .slice(markerIndex + UPLOAD_MARKER.length)
-    .split(/[?#]/)[0] // query and fragment are not part of the id
-    ?.split("/")
-    .filter(Boolean);
+  const segments = parts.tail.split(/[?#]/, 1)[0]?.split("/").filter(Boolean);
   if (!segments?.length) return undefined;
 
   const versionIndex = segments
@@ -41,6 +52,6 @@ export function extractPublicIdFromCloudinaryUrl(url: string): string | undefine
   if (!path) return undefined;
 
   // A raw asset's extension is part of its public id; an image's or video's is the format.
-  if (url.slice(0, markerIndex).endsWith("/raw")) return path;
-  return path.replace(/\.[a-z0-9]+$/i, "");
+  const publicId = parts.assetType === "raw" ? path : path.replace(/\.[a-z0-9]+$/i, "");
+  return decodePublicId(publicId);
 }

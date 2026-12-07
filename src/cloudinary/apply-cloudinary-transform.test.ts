@@ -91,3 +91,114 @@ describe("applyCloudinaryTransform", () => {
     expect(applyCloudinaryTransform(relativeLookAlike, "w_40")).toBe(relativeLookAlike);
   });
 });
+
+describe("applyCloudinaryTransform on fetch URLs", () => {
+  it("inserts the transform right after /fetch/, before the remote URL", () => {
+    expect(
+      applyCloudinaryTransform(`${HOST}/d/image/fetch/https://example.com/a.jpg`, "w_40"),
+    ).toBe(`${HOST}/d/image/fetch/w_40/https://example.com/a.jpg`);
+    expect(
+      applyCloudinaryTransform(
+        `${HOST}/d/image/fetch/https%3A%2F%2Fexample.com%2Fa.jpg`,
+        "w_40",
+      ),
+    ).toBe(`${HOST}/d/image/fetch/w_40/https%3A%2F%2Fexample.com%2Fa.jpg`);
+  });
+
+  it("chains after a fetch URL's existing transforms, before its f_auto/q_auto", () => {
+    expect(
+      applyCloudinaryTransform(
+        `${HOST}/d/image/fetch/c_fill,w_300/f_auto/q_auto/https://example.com/a.jpg`,
+        "e_grayscale",
+      ),
+    ).toBe(
+      `${HOST}/d/image/fetch/c_fill,w_300/e_grayscale/f_auto/q_auto/https://example.com/a.jpg`,
+    );
+  });
+
+  // The remote URL's own /upload/ used to be read as the delivery type, corrupting it.
+  it("never inserts a step inside the remote URL", () => {
+    expect(
+      applyCloudinaryTransform(
+        `${HOST}/d/image/fetch/https://example.com/upload/v1/a.jpg`,
+        "w_40",
+      ),
+    ).toBe(`${HOST}/d/image/fetch/w_40/https://example.com/upload/v1/a.jpg`);
+  });
+
+  it("returns a signed fetch URL unchanged", () => {
+    const url = `${HOST}/d/image/fetch/s--AbCd1234--/w_300/https://example.com/a.jpg`;
+    expect(applyCloudinaryTransform(url, "w_40")).toBe(url);
+  });
+});
+
+describe("applyCloudinaryTransform delivery types", () => {
+  it("reads the delivery type by position, not by the first /upload/", () => {
+    expect(applyCloudinaryTransform(`${HOST}/upload/image/upload/a.jpg`, "w_40")).toBe(
+      `${HOST}/upload/image/upload/w_40/a.jpg`,
+    );
+  });
+
+  // A step inserted into a signed URL no longer matches its signature, so Cloudinary refuses it.
+  it("returns a signed upload URL unchanged", () => {
+    for (const url of [
+      `${HOST}/d/image/upload/s--AbCd1234--/v1/a.jpg`,
+      `${HOST}/d/image/upload/s--AbCd1234--/c_fill,w_300/v1/a.jpg`,
+    ]) {
+      expect(applyCloudinaryTransform(url, "w_40")).toBe(url);
+    }
+  });
+
+  it("leaves private, authenticated and other delivery types alone", () => {
+    for (const url of [
+      `${HOST}/d/image/authenticated/s--AbCd1234--/v1/upload/a.jpg`,
+      `${HOST}/d/image/private/s--AbCd1234--/upload/a.jpg`,
+      `${HOST}/d/image/list/upload.json`,
+    ]) {
+      expect(applyCloudinaryTransform(url, "w_40")).toBe(url);
+    }
+  });
+
+  it("leaves a URL with no asset after the delivery type alone", () => {
+    for (const url of [
+      `${HOST}/d/image/upload`,
+      `${HOST}/d/image/upload/`,
+      `${HOST}/d/image/upload/?a=1`,
+      `${HOST}/d`,
+      HOST,
+      "",
+    ]) {
+      expect(applyCloudinaryTransform(url, "w_40")).toBe(url);
+    }
+  });
+});
+
+describe("applyCloudinaryTransform edges", () => {
+  it("keeps a trailing f_auto/q_auto last", () => {
+    expect(
+      applyCloudinaryTransform(
+        `${HOST}/d/image/upload/c_fill,w_300/f_auto/q_auto:good/v1/a.jpg`,
+        "e_grayscale",
+      ),
+    ).toBe(`${HOST}/d/image/upload/c_fill,w_300/e_grayscale/f_auto/q_auto:good/v1/a.jpg`);
+  });
+
+  it("returns the URL for an empty transform and reads a null URL as empty", () => {
+    const url = `${HOST}/d/image/upload/v1/a.jpg`;
+    expect(applyCloudinaryTransform(url, "")).toBe(url);
+    expect(applyCloudinaryTransform(url, "  ")).toBe(url);
+    expect(applyCloudinaryTransform(url, null)).toBe(url);
+    expect(applyCloudinaryTransform(null, "w_40")).toBe("");
+    expect(applyCloudinaryTransform(undefined, "w_40")).toBe("");
+  });
+});
+
+describe("applyCloudinaryTransform on long input", () => {
+  it("handles a 200 000-component chain in linear time", () => {
+    const chain = "f_auto/".repeat(200_000);
+    const url = `${HOST}/d/image/upload/${chain}a.jpg`;
+    expect(applyCloudinaryTransform(url, "w_40")).toBe(
+      `${HOST}/d/image/upload/w_40/${chain}a.jpg`,
+    );
+  });
+});
