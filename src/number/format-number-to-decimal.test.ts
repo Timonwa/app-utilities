@@ -56,3 +56,19 @@ describe("formatNumberToDecimal negative zero", () => {
     expect(formatNumberToDecimal(-0.005, 2)).toBe("-0.01");
   });
 });
+
+describe("formatNumberToDecimal locale", () => {
+  it("uses the locale's decimal mark, still ungrouped", () => {
+    expect(formatNumberToDecimal(1234.5, 2, { locale: "de-DE" })).toBe("1234,50");
+    expect(formatNumberToDecimal(-0.001, 2, { locale: "de-DE" })).toBe("0,00");
+  });
+
+  it("stays en-US by default and for null options", () => {
+    expect(formatNumberToDecimal(1234.5, 2, null)).toBe("1234.50");
+  });
+
+  it("returns an empty string for a missing value whatever the locale", () => {
+    expect(formatNumberToDecimal(null, 2, { locale: "de-DE" })).toBe("");
+    expect(formatNumberToDecimal(Number.NaN, 2, { locale: "de-DE" })).toBe("");
+  });
+});

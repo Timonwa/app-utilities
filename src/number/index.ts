@@ -4,12 +4,30 @@ export {
   calculateNumberPercentage,
 } from "./calculate-number-percentage.js";
 export { type ClampNumberOptions, clampNumber } from "./clamp-number.js";
-export { formatCompactNumber } from "./format-compact-number.js";
-export { formatDecimalInputWithCommas } from "./format-decimal-input-with-commas.js";
-export { formatNumberAsOrdinal } from "./format-number-as-ordinal.js";
-export { formatNumberAsPercent } from "./format-number-as-percent.js";
-export { formatNumberToDecimal } from "./format-number-to-decimal.js";
-export { formatNumberWithCommas } from "./format-number-with-commas.js";
+export {
+  type FormatCompactNumberOptions,
+  formatCompactNumber,
+} from "./format-compact-number.js";
+export {
+  type FormatDecimalInputWithGroupingOptions,
+  formatDecimalInputWithGrouping,
+} from "./format-decimal-input-with-grouping.js";
+export {
+  type FormatNumberAsOrdinalOptions,
+  formatNumberAsOrdinal,
+} from "./format-number-as-ordinal.js";
+export {
+  type FormatNumberAsPercentOptions,
+  formatNumberAsPercent,
+} from "./format-number-as-percent.js";
+export {
+  type FormatNumberToDecimalOptions,
+  formatNumberToDecimal,
+} from "./format-number-to-decimal.js";
+export {
+  type FormatNumberWithGroupingOptions,
+  formatNumberWithGrouping,
+} from "./format-number-with-grouping.js";
 export {
   type FormatNumberWithLocaleOptions,
   formatNumberWithLocale,
@@ -25,5 +43,8 @@ export { type MapNumberToRangeOptions, mapNumberToRange } from "./map-number-to-
 export { parseStringToNumber } from "./parse-string-to-number.js";
 export { roundNumberToDecimal } from "./round-number-to-decimal.js";
 export { roundNumberToNearest } from "./round-number-to-nearest.js";
-export { sanitizeDecimalInput } from "./sanitize-decimal-input.js";
+export {
+  type SanitizeDecimalInputOptions,
+  sanitizeDecimalInput,
+} from "./sanitize-decimal-input.js";
 export { stripNumberLeadingZeros } from "./strip-number-leading-zeros.js";

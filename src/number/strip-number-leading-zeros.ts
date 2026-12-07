@@ -6,7 +6,8 @@
  * @example stripNumberLeadingZeros("0045") // "45"
  */
 export function stripNumberLeadingZeros(value: string | null | undefined): string {
-  const text = value ?? "";
+  // String(), so a number from an untyped caller reads as its digits instead of throwing.
+  const text = String(value ?? "");
   if (!/^\d+$/.test(text)) return text;
   let start = 0;
   while (start < text.length - 1 && text[start] === "0") start += 1;

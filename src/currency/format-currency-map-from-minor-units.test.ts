@@ -64,13 +64,33 @@ describe("formatCurrencyMapFromMinorUnits edges", () => {
     ).toEqual(["$1.00"]);
   });
 
-  it("sorts a NaN total last when hideZero is off", () => {
+  // An unknown total showed as an empty string beside the real ones.
+  it("drops non-finite totals when hideZero is off", () => {
     expect(
       formatCurrencyMapFromMinorUnits(
         { GBP: Number.NaN, USD: 100, EUR: 200 },
         { locale: "en-US", hideZero: false },
       ),
-    ).toEqual(["€2.00", "$1.00", ""]);
+    ).toEqual(["€2.00", "$1.00"]);
+    expect(
+      formatCurrencyMapFromMinorUnits(
+        { USD: Number.NaN, EUR: 0, GBP: Number.POSITIVE_INFINITY },
+        { locale: "en-US", hideZero: false },
+      ),
+    ).toEqual(["€0.00"]);
+  });
+
+  // { constructor: 1 } gave ["1"], a bare minor-unit amount.
+  it("drops codes Intl rejects instead of showing bare minor units", () => {
+    expect(
+      formatCurrencyMapFromMinorUnits({ constructor: 1 }, { locale: "en-US" }),
+    ).toEqual([]);
+    expect(
+      formatCurrencyMapFromMinorUnits(
+        { NOPE: 500, USD: 100, "": 300 },
+        { locale: "en-US", hideZero: false },
+      ),
+    ).toEqual(["$1.00"]);
   });
 
   it("reads null values and null options as empty", () => {

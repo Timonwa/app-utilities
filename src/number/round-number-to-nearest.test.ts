@@ -60,3 +60,12 @@ describe("roundNumberToNearest", () => {
     expect(roundNumberToNearest(1e300, 0.1)).toBe(1e300);
   });
 });
+
+describe("roundNumberToNearest non-numbers", () => {
+  // null read as 0 and came back as a multiple of the step.
+  it("returns NaN for a missing value or step", () => {
+    expect(roundNumberToNearest(null, 5)).toBeNaN();
+    expect(roundNumberToNearest(undefined, 5)).toBeNaN();
+    expect(roundNumberToNearest(7, null)).toBeNaN();
+  });
+});

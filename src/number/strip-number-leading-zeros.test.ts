@@ -29,3 +29,10 @@ describe("stripNumberLeadingZeros", () => {
     expect(stripNumberLeadingZeros("0".repeat(200_000))).toBe("0");
   });
 });
+
+describe("stripNumberLeadingZeros non-strings", () => {
+  // `.slice` on a number threw a TypeError.
+  it("reads a number from an untyped caller as its digits", () => {
+    expect(stripNumberLeadingZeros(45 as unknown as string)).toBe("45");
+  });
+});

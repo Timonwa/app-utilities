@@ -11,19 +11,20 @@ export interface FormatCurrencyFromMinorUnitOptions {
  * Formats a minor-unit amount (kobo, cents) as a currency string, exact at any size:
  * it moves the decimal point by the ISO 4217 minor units and shows Intl's display digits,
  * so 12345 HUF fillér is 123 forints, and never shows `"-$0.00"`. Returns `""` for a
- * missing or non-finite amount and the bare amount for an unknown currency. The locale
- * defaults to the runtime's; pass one for server rendering.
+ * missing or non-finite amount and for a missing currency or one Intl rejects, never the
+ * bare minor units. The locale defaults to the runtime's; pass one for server rendering.
  *
  * @example formatCurrencyFromMinorUnit(123450, "NGN", { locale: "en-NG" }) // "₦1,234.50"
  */
 export function formatCurrencyFromMinorUnit(
   minorUnitAmount: number | bigint | null | undefined,
-  currency: string,
+  currency: string | null | undefined,
   options?: FormatCurrencyFromMinorUnitOptions | null,
 ): string {
   if (typeof minorUnitAmount !== "bigint" && !isNumber(minorUnitAmount)) return "";
+  if (!currency) return "";
   const formatter = createNumberFormat(options?.locale, { style: "currency", currency });
-  if (!formatter) return String(minorUnitAmount);
+  if (!formatter) return "";
   const digits = getCurrencyFractionDigits(currency);
   // Dividing a number past ~3.5e13 by 100 drops the last cent, so whole minor units
   // become an exact decimal string; BigInt(-0) is 0n, which drops the sign as well.

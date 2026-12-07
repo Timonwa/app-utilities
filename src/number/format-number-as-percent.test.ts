@@ -61,3 +61,21 @@ describe("formatNumberAsPercent negative zero", () => {
     expect(formatNumberAsPercent(-0.006, 0)).toBe("-1%");
   });
 });
+
+describe("formatNumberAsPercent locale", () => {
+  // "de" gave "12.3%"; German writes "12,3 %".
+  it("uses the locale's decimal mark and percent pattern", () => {
+    const expected = new Intl.NumberFormat("de", {
+      style: "percent",
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(0.123);
+    expect(formatNumberAsPercent(0.123, 1, { locale: "de" })).toBe(expected);
+    expect(expected.replace(/[\u00a0\u202f]/g, " ")).toBe("12,3 %");
+  });
+
+  it("stays en-US by default and for null options", () => {
+    expect(formatNumberAsPercent(0.123, 1, null)).toBe("12.3%");
+    expect(formatNumberAsPercent(12.345, 0, { locale: "en-US" })).toBe("1235%");
+  });
+});

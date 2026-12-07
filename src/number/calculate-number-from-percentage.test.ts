@@ -30,3 +30,27 @@ describe("calculateNumberFromPercentage", () => {
     expect(calculateNumberFromPercentage(Number.NaN, 100)).toBeNaN();
   });
 });
+
+describe("calculateNumberFromPercentage exact decimals", () => {
+  // (4.1 * 15) / 100 is 0.6149999999999999 in floats.
+  it("gives the exact decimal product", () => {
+    expect(calculateNumberFromPercentage(15, 4.1)).toBe(0.615);
+    expect(calculateNumberFromPercentage(8.25, 19.99)).toBe(1.649175);
+    expect(calculateNumberFromPercentage(7.5, 9.99)).toBe(0.74925);
+    expect(calculateNumberFromPercentage(-15, 4.1)).toBe(-0.615);
+  });
+
+  it("keeps tiny and huge values in range", () => {
+    expect(calculateNumberFromPercentage(50, 1e-7)).toBe(5e-8);
+    expect(calculateNumberFromPercentage(10, 1e300)).toBe(1e299);
+    expect(calculateNumberFromPercentage(10, Number.POSITIVE_INFINITY)).toBe(
+      Number.POSITIVE_INFINITY,
+    );
+    expect(calculateNumberFromPercentage(Number.NaN, 100)).toBeNaN();
+  });
+
+  it("returns NaN for a missing percentage or total", () => {
+    expect(calculateNumberFromPercentage(null as unknown as number, 100)).toBeNaN();
+    expect(calculateNumberFromPercentage(10, undefined as unknown as number)).toBeNaN();
+  });
+});

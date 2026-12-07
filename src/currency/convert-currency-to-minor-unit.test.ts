@@ -56,3 +56,11 @@ describe("convertCurrencyToMinorUnit rounding is symmetric", () => {
     expect(convertCurrencyToMinorUnit(-1.2345, "KWD")).toBe(-1235);
   });
 });
+
+describe("convertCurrencyToMinorUnit non-numbers", () => {
+  it("returns NaN for a missing or non-number amount", () => {
+    expect(convertCurrencyToMinorUnit(undefined)).toBeNaN();
+    expect(convertCurrencyToMinorUnit(null, "USD")).toBeNaN();
+    expect(convertCurrencyToMinorUnit("12" as unknown as number)).toBeNaN();
+  });
+});

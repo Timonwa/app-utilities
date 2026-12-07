@@ -67,3 +67,13 @@ describe("roundNumberToDecimal", () => {
     expect(roundNumberToDecimal(1.256, 1.9)).toBe(1.3);
   });
 });
+
+describe("roundNumberToDecimal non-numbers", () => {
+  // null came back as null, typed as a number.
+  it("returns NaN for a missing value or places", () => {
+    expect(roundNumberToDecimal(null, 2)).toBeNaN();
+    expect(roundNumberToDecimal(undefined, 2)).toBeNaN();
+    expect(roundNumberToDecimal("1.5" as unknown as number, 2)).toBeNaN();
+    expect(roundNumberToDecimal(1.5, null)).toBeNaN();
+  });
+});

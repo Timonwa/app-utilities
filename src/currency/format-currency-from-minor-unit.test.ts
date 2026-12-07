@@ -25,8 +25,15 @@ describe("formatCurrencyFromMinorUnit", () => {
     );
   });
 
-  it("falls back to the raw amount for an unknown currency", () => {
-    expect(formatCurrencyFromMinorUnit(500, "NOPE", { locale: "en-US" })).toBe("500");
+  // The bare minor units ("1050" for $10.50) read as an amount 100 times too large.
+  it("returns an empty string for a missing currency or one Intl rejects", () => {
+    expect(formatCurrencyFromMinorUnit(500, "NOPE", { locale: "en-US" })).toBe("");
+    expect(formatCurrencyFromMinorUnit(1050, "", { locale: "en-US" })).toBe("");
+    expect(formatCurrencyFromMinorUnit(1050, null, { locale: "en-US" })).toBe("");
+    expect(formatCurrencyFromMinorUnit(1050, undefined, { locale: "en-US" })).toBe("");
+    expect(formatCurrencyFromMinorUnit(1050, "constructor", { locale: "en-US" })).toBe(
+      "",
+    );
   });
 });
 
@@ -111,10 +118,8 @@ describe("formatCurrencyFromMinorUnit with bigint past 2^53", () => {
     );
   });
 
-  it("falls back to the raw amount for an unknown currency", () => {
-    expect(formatCurrencyFromMinorUnit(9_007_199_254_740_993n, "NOPE")).toBe(
-      "9007199254740993",
-    );
+  it("returns an empty string for an unknown currency", () => {
+    expect(formatCurrencyFromMinorUnit(9_007_199_254_740_993n, "NOPE")).toBe("");
   });
 });
 

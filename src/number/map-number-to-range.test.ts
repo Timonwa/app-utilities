@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapNumberToRange } from "./index.js";
+import { type MapNumberToRangeOptions, mapNumberToRange } from "./index.js";
 
 const PERCENT_OF_TEN = { fromMin: 0, fromMax: 10, toMin: 0, toMax: 100 };
 
@@ -43,5 +43,29 @@ describe("mapNumberToRange", () => {
 
   it("propagates NaN", () => {
     expect(mapNumberToRange(Number.NaN, PERCENT_OF_TEN)).toBeNaN();
+  });
+});
+
+describe("mapNumberToRange missing input", () => {
+  // Destructuring null options threw a TypeError.
+  it("returns NaN for null options or a missing bound", () => {
+    expect(mapNumberToRange(5, null)).toBeNaN();
+    expect(mapNumberToRange(5, undefined)).toBeNaN();
+    expect(
+      mapNumberToRange(5, {
+        fromMin: 0,
+        fromMax: 10,
+        toMin: 0,
+      } as MapNumberToRangeOptions),
+    ).toBeNaN();
+  });
+
+  it("returns NaN for a missing value", () => {
+    expect(
+      mapNumberToRange(null, { fromMin: 0, fromMax: 10, toMin: 0, toMax: 100 }),
+    ).toBeNaN();
+    expect(
+      mapNumberToRange(undefined, { fromMin: 0, fromMax: 10, toMin: 0, toMax: 100 }),
+    ).toBeNaN();
   });
 });

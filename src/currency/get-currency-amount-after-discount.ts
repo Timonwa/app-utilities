@@ -1,3 +1,4 @@
+import { addDecimals } from "../number/_shared.js";
 import { getCurrencyDiscountAmount } from "./get-currency-discount-amount.js";
 
 /**
@@ -11,5 +12,8 @@ export function getCurrencyAmountAfterDiscount(
   originalPrice: number,
   discountPercentage: number,
 ): number {
-  return originalPrice - getCurrencyDiscountAmount(originalPrice, discountPercentage);
+  return addDecimals(
+    originalPrice,
+    0 - getCurrencyDiscountAmount(originalPrice, discountPercentage),
+  );
 }

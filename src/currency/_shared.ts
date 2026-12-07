@@ -192,12 +192,18 @@ export function buildDecimalStringFromMinorUnits(
   return `${sign}${padded.slice(0, -digits)}.${padded.slice(-digits)}`;
 }
 
-/** Formats a decimal string exactly, as ES2023 Intl does; an older engine reads it as a
- *  number instead. Reflect.apply because a built string can't be proven a `${number}` type. */
+// A sign, digits and at most one decimal point: the strings Intl formats as exact decimals.
+const PLAIN_DECIMAL = /^-?\d+(?:\.\d+)?$/;
+
+function isPlainDecimal(value: string): value is `${number}` {
+  return PLAIN_DECIMAL.test(value);
+}
+
+/** Formats a decimal string exactly, as ES2023 Intl does (an older engine reads it as a
+ *  number instead); `""` for anything that isn't a plain decimal. */
 export function formatDecimalString(
   formatter: Intl.NumberFormat,
   decimal: string,
 ): string {
-  const formatted: unknown = Reflect.apply(formatter.format, formatter, [decimal]);
-  return typeof formatted === "string" ? formatted : "";
+  return isPlainDecimal(decimal) ? formatter.format(decimal) : "";
 }

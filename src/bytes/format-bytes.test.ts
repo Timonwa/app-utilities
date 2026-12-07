@@ -65,3 +65,34 @@ describe("formatBytes unit boundaries", () => {
     expect(formatBytes(Number.MAX_VALUE)).toMatch(/^\d+\.00 PB$/);
   });
 });
+
+describe("formatBytes options", () => {
+  it("formats the number with the locale's decimal mark", () => {
+    expect(formatBytes(1_572_864, 2, { locale: "de-DE" })).toBe("1,50 MB");
+    expect(formatBytes(-5, 2, { locale: "de-DE" })).toBe("0,00 B");
+    expect(formatBytes(1_048_575, 2, { locale: "de-DE" })).toBe("1,00 MB");
+  });
+
+  it("renames units, keeping the default for any it leaves out", () => {
+    const iec = { KB: "KiB", MB: "MiB", GB: "GiB" };
+    expect(formatBytes(1_572_864, 2, { unitLabels: iec })).toBe("1.50 MiB");
+    expect(formatBytes(512, 0, { unitLabels: iec })).toBe("512 B");
+    const french = { B: "o", KB: "Ko", MB: "Mo" };
+    expect(formatBytes(2048, 1, { locale: "fr-FR", unitLabels: french })).toBe("2,0 Ko");
+    expect(formatBytes(0, 0, { unitLabels: french })).toBe("0 o");
+  });
+
+  it("ignores inherited keys in unitLabels", () => {
+    const labels = Object.create({ KB: "inherited" }) as Record<string, string>;
+    expect(formatBytes(2048, 0, { unitLabels: labels })).toBe("2 KB");
+  });
+
+  it("stays en-US with the default labels for null options", () => {
+    expect(formatBytes(1_572_864, 2, null)).toBe("1.50 MB");
+    expect(formatBytes(1_572_864, 2, { unitLabels: null })).toBe("1.50 MB");
+  });
+
+  it("returns an empty string for a missing size whatever the options", () => {
+    expect(formatBytes(null, 2, { locale: "de-DE" })).toBe("");
+  });
+});

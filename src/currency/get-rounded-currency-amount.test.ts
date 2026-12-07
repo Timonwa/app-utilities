@@ -49,3 +49,16 @@ describe("getRoundedCurrencyAmount fraction digits", () => {
     expect(getRoundedCurrencyAmount(12.3456, Number.POSITIVE_INFINITY)).toBeNaN();
   });
 });
+
+describe("getRoundedCurrencyAmount non-numbers", () => {
+  // undefined came back as undefined, typed as a number.
+  it("returns NaN for a missing amount", () => {
+    expect(getRoundedCurrencyAmount(undefined)).toBeNaN();
+    expect(getRoundedCurrencyAmount(null)).toBeNaN();
+    expect(getRoundedCurrencyAmount("12.5" as unknown as number)).toBeNaN();
+  });
+
+  it("reads null digits as the default 2", () => {
+    expect(getRoundedCurrencyAmount(12.3456, null)).toBe(12.35);
+  });
+});

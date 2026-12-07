@@ -1,3 +1,4 @@
+import { addDecimals } from "../number/_shared.js";
 import { getCurrencyTaxAmount } from "./get-currency-tax-amount.js";
 
 /**
@@ -8,5 +9,5 @@ import { getCurrencyTaxAmount } from "./get-currency-tax-amount.js";
  * @example getCurrencyAmountWithTax(100, 7.5) // 107.5
  */
 export function getCurrencyAmountWithTax(price: number, taxRate: number): number {
-  return price + getCurrencyTaxAmount(price, taxRate);
+  return addDecimals(price, getCurrencyTaxAmount(price, taxRate));
 }

@@ -28,3 +28,11 @@ describe("convertCurrencyFromMinorUnit with ISO 4217 minor units", () => {
     expect(convertCurrencyFromMinorUnit(100_000, "huf")).toBe(1000);
   });
 });
+
+describe("convertCurrencyFromMinorUnit non-numbers", () => {
+  it("returns NaN for a missing or non-number amount", () => {
+    expect(convertCurrencyFromMinorUnit(undefined)).toBeNaN();
+    expect(convertCurrencyFromMinorUnit(null, "USD")).toBeNaN();
+    expect(convertCurrencyFromMinorUnit("12" as unknown as number)).toBeNaN();
+  });
+});

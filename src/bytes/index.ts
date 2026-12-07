@@ -8,7 +8,7 @@ export { convertKilobytesToBytes } from "./convert-kilobytes-to-bytes.js";
 export { convertMegabytesToBytes } from "./convert-megabytes-to-bytes.js";
 export { convertMegabytesToGigabytes } from "./convert-megabytes-to-gigabytes.js";
 export { convertTerabytesToBytes } from "./convert-terabytes-to-bytes.js";
-export { type ByteUnit, formatBytes } from "./format-bytes.js";
+export { type ByteUnit, type FormatBytesOptions, formatBytes } from "./format-bytes.js";
 export {
   type GetStoragePercentOptions,
   getStoragePercent,
