@@ -116,6 +116,22 @@ export function readMillis(value: unknown): Date | null {
   return typeof value === "number" ? readValidDate(new Date(value)) : null;
 }
 
+/** A Date for Unix seconds a Date can hold, else `null`. Rounds to the millisecond, because
+ *  a time such as 2151836262.925 multiplies to a hair off the whole millis it came from. */
+export function readUnixSeconds(value: unknown): Date | null {
+  return typeof value === "number" ? readMillis(Math.round(value * 1000)) : null;
+}
+
+/** Millis from now until a date, 0 once it has passed; `NaN` for `null`. */
+export function getMillisLeft(date: Date | null): number {
+  return date ? Math.max(0, date.getTime() - Date.now()) : Number.NaN;
+}
+
+/** Millis from a date until now, 0 while it is still ahead; `NaN` for `null`. */
+export function getMillisElapsed(date: Date | null): number {
+  return date ? Math.max(0, Date.now() - date.getTime()) : Number.NaN;
+}
+
 /** YYYY-MM-DD from LOCAL calendar components, `""` for an invalid date. Going through
  *  `toISOString()` converts to UTC first, which shifts the date near midnight — in Lagos
  *  at 00:30, "today" via UTC is yesterday. */

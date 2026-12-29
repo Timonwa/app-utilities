@@ -29,14 +29,21 @@ export { compareDates } from "./compare-dates.js";
 export { compareIsoDates } from "./compare-iso-dates.js";
 export { convertDateToIsoString } from "./convert-date-to-iso-string.js";
 export { convertDateToMillis } from "./convert-date-to-millis.js";
+export { convertDateToUnixSeconds } from "./convert-date-to-unix-seconds.js";
 export { convertIsoStringToDate } from "./convert-iso-string-to-date.js";
 export { convertIsoStringToMillis } from "./convert-iso-string-to-millis.js";
+export { convertIsoStringToUnixSeconds } from "./convert-iso-string-to-unix-seconds.js";
 export { convertMillisToDate } from "./convert-millis-to-date.js";
 export { convertMillisToIsoString } from "./convert-millis-to-iso-string.js";
+export { convertMillisToUnixSeconds } from "./convert-millis-to-unix-seconds.js";
+export { convertUnixSecondsToDate } from "./convert-unix-seconds-to-date.js";
+export { convertUnixSecondsToIsoString } from "./convert-unix-seconds-to-iso-string.js";
+export { convertUnixSecondsToMillis } from "./convert-unix-seconds-to-millis.js";
 export {
   type CreateDateFromComponentsOptions,
   createDateFromComponents,
 } from "./create-date-from-components.js";
+export { DAYS_PER_WEEK } from "./days-constants.js";
 export { extractDateFromIsoString } from "./extract-date-from-iso-string.js";
 export { extractTimeFromIsoString } from "./extract-time-from-iso-string.js";
 export {
@@ -118,6 +125,7 @@ export {
 export { getCurrentDate } from "./get-current-date.js";
 export { getCurrentIsoString } from "./get-current-iso-string.js";
 export { getCurrentMillis } from "./get-current-millis.js";
+export { getCurrentUnixSeconds } from "./get-current-unix-seconds.js";
 export { getCurrentYear } from "./get-current-year.js";
 export { getDaysBetweenDates } from "./get-days-between-dates.js";
 export { getDaysBetweenIsoDates } from "./get-days-between-iso-dates.js";
@@ -139,7 +147,19 @@ export {
   type GetMillisDifferenceOptions,
   getMillisDifference,
 } from "./get-millis-difference.js";
+export { getMillisSinceDate } from "./get-millis-since-date.js";
+export { getMillisSinceIsoDate } from "./get-millis-since-iso-date.js";
+export { getMillisSinceMillis } from "./get-millis-since-millis.js";
+export { getMillisUntilDate } from "./get-millis-until-date.js";
+export { getMillisUntilIsoDate } from "./get-millis-until-iso-date.js";
+export { getMillisUntilMillis } from "./get-millis-until-millis.js";
 export { getNextWeekdayDate } from "./get-next-weekday-date.js";
+export { getSecondsSinceDate } from "./get-seconds-since-date.js";
+export { getSecondsSinceIsoDate } from "./get-seconds-since-iso-date.js";
+export { getSecondsSinceMillis } from "./get-seconds-since-millis.js";
+export { getSecondsUntilDate } from "./get-seconds-until-date.js";
+export { getSecondsUntilIsoDate } from "./get-seconds-until-iso-date.js";
+export { getSecondsUntilMillis } from "./get-seconds-until-millis.js";
 export { getStartOfDay } from "./get-start-of-day.js";
 export {
   type GetStartOfDayMillisOptions,
@@ -156,6 +176,7 @@ export {
 } from "./get-start-of-today-millis.js";
 export { getTimeZoneOffsetInMinutes } from "./get-time-zone-offset-in-minutes.js";
 export { type GetTodayIsoDateOptions, getTodayIsoDate } from "./get-today-iso-date.js";
+export { HOURS_PER_DAY, HOURS_PER_WEEK } from "./hours-constants.js";
 export { isDateInFuture } from "./is-date-in-future.js";
 export { isDateInPast } from "./is-date-in-past.js";
 export { type IsDateTodayOptions, isDateToday } from "./is-date-today.js";
@@ -167,10 +188,17 @@ export { type IsIsoDateTodayOptions, isIsoDateToday } from "./is-iso-date-today.
 export { isMillisInFuture } from "./is-millis-in-future.js";
 export { isMillisInPast } from "./is-millis-in-past.js";
 export { type IsMillisTodayOptions, isMillisToday } from "./is-millis-today.js";
+export { isUnixSecondsInFuture } from "./is-unix-seconds-in-future.js";
+export { isUnixSecondsInPast } from "./is-unix-seconds-in-past.js";
+export {
+  type IsUnixSecondsTodayOptions,
+  isUnixSecondsToday,
+} from "./is-unix-seconds-today.js";
 export { isValidDate, type ValidDate } from "./is-valid-date.js";
 export { isValidIsoDate } from "./is-valid-iso-date.js";
 export { isValidIsoDateTime } from "./is-valid-iso-date-time.js";
 export { isValidMillis, type ValidMillis } from "./is-valid-millis.js";
+export { isValidUnixSeconds, type ValidUnixSeconds } from "./is-valid-unix-seconds.js";
 export {
   MILLIS_PER_DAY,
   MILLIS_PER_HOUR,
@@ -179,9 +207,21 @@ export {
   MILLIS_PER_WEEK,
 } from "./millis-constants.js";
 export {
+  MINUTES_PER_DAY,
+  MINUTES_PER_HOUR,
+  MINUTES_PER_WEEK,
+} from "./minutes-constants.js";
+export { MONTHS_PER_YEAR } from "./months-constants.js";
+export {
   type ParseDateTimeLocalOptions,
   parseDateTimeLocal,
 } from "./parse-date-time-local.js";
+export {
+  SECONDS_PER_DAY,
+  SECONDS_PER_HOUR,
+  SECONDS_PER_MINUTE,
+  SECONDS_PER_WEEK,
+} from "./seconds-constants.js";
 export { subtractDaysFromDate } from "./subtract-days-from-date.js";
 export {
   type SubtractDaysFromIsoDateOptions,
