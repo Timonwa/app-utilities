@@ -29,10 +29,16 @@ export { compareDates } from "./compare-dates.js";
 export { compareIsoDates } from "./compare-iso-dates.js";
 export { convertDateToIsoString } from "./convert-date-to-iso-string.js";
 export { convertDateToMillis } from "./convert-date-to-millis.js";
+export { convertDateToUnixSeconds } from "./convert-date-to-unix-seconds.js";
 export { convertIsoStringToDate } from "./convert-iso-string-to-date.js";
 export { convertIsoStringToMillis } from "./convert-iso-string-to-millis.js";
+export { convertIsoStringToUnixSeconds } from "./convert-iso-string-to-unix-seconds.js";
 export { convertMillisToDate } from "./convert-millis-to-date.js";
 export { convertMillisToIsoString } from "./convert-millis-to-iso-string.js";
+export { convertMillisToUnixSeconds } from "./convert-millis-to-unix-seconds.js";
+export { convertUnixSecondsToDate } from "./convert-unix-seconds-to-date.js";
+export { convertUnixSecondsToIsoString } from "./convert-unix-seconds-to-iso-string.js";
+export { convertUnixSecondsToMillis } from "./convert-unix-seconds-to-millis.js";
 export {
   type CreateDateFromComponentsOptions,
   createDateFromComponents,
@@ -119,6 +125,7 @@ export {
 export { getCurrentDate } from "./get-current-date.js";
 export { getCurrentIsoString } from "./get-current-iso-string.js";
 export { getCurrentMillis } from "./get-current-millis.js";
+export { getCurrentUnixSeconds } from "./get-current-unix-seconds.js";
 export { getCurrentYear } from "./get-current-year.js";
 export { getDaysBetweenDates } from "./get-days-between-dates.js";
 export { getDaysBetweenIsoDates } from "./get-days-between-iso-dates.js";
@@ -169,10 +176,17 @@ export { type IsIsoDateTodayOptions, isIsoDateToday } from "./is-iso-date-today.
 export { isMillisInFuture } from "./is-millis-in-future.js";
 export { isMillisInPast } from "./is-millis-in-past.js";
 export { type IsMillisTodayOptions, isMillisToday } from "./is-millis-today.js";
+export { isUnixSecondsInFuture } from "./is-unix-seconds-in-future.js";
+export { isUnixSecondsInPast } from "./is-unix-seconds-in-past.js";
+export {
+  type IsUnixSecondsTodayOptions,
+  isUnixSecondsToday,
+} from "./is-unix-seconds-today.js";
 export { isValidDate, type ValidDate } from "./is-valid-date.js";
 export { isValidIsoDate } from "./is-valid-iso-date.js";
 export { isValidIsoDateTime } from "./is-valid-iso-date-time.js";
 export { isValidMillis, type ValidMillis } from "./is-valid-millis.js";
+export { isValidUnixSeconds, type ValidUnixSeconds } from "./is-valid-unix-seconds.js";
 export {
   MILLIS_PER_DAY,
   MILLIS_PER_HOUR,

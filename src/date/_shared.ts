@@ -116,6 +116,12 @@ export function readMillis(value: unknown): Date | null {
   return typeof value === "number" ? readValidDate(new Date(value)) : null;
 }
 
+/** A Date for Unix seconds a Date can hold, else `null`. Rounds to the millisecond, because
+ *  a time such as 2151836262.925 multiplies to a hair off the whole millis it came from. */
+export function readUnixSeconds(value: unknown): Date | null {
+  return typeof value === "number" ? readMillis(Math.round(value * 1000)) : null;
+}
+
 /** YYYY-MM-DD from LOCAL calendar components, `""` for an invalid date. Going through
  *  `toISOString()` converts to UTC first, which shifts the date near midnight — in Lagos
  *  at 00:30, "today" via UTC is yesterday. */
