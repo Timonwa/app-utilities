@@ -11,11 +11,12 @@ formatDateToRelative(post.createdAt, { locale: "en" }); // "2 hours ago"
 const due = addMonthsToDate(new Date(), 1); // clamps: Jan 31 + 1mo = Feb 28/29
 getTodayIsoDate({ timeZone: "Africa/Lagos" }); // that zone's calendar date, never UTC-shifted
 const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" }); // Date | null
+const maxAge = getSecondsUntilIsoDate(session.expiresAt); // for a cookie; 0 once it has expired
 ```
 
 ## Functions
 
-[`addDaysToDate`](#adddaystodate) · [`addDaysToIsoDate`](#adddaystoisodate) · [`addDaysToMillis`](#adddaystomillis) · [`addHoursToDate`](#addhourstodate) · [`addHoursToIsoDate`](#addhourstoisodate) · [`addHoursToMillis`](#addhourstomillis) · [`addMinutesToDate`](#addminutestodate) · [`addMinutesToIsoDate`](#addminutestoisodate) · [`addMinutesToMillis`](#addminutestomillis) · [`addMonthsToDate`](#addmonthstodate) · [`addMonthsToIsoDate`](#addmonthstoisodate) · [`addMonthsToMillis`](#addmonthstomillis) · [`addYearsToDate`](#addyearstodate) · [`addYearsToIsoDate`](#addyearstoisodate) · [`addYearsToMillis`](#addyearstomillis) · [`compareDates`](#comparedates) · [`compareIsoDates`](#compareisodates) · [`convertDateToIsoString`](#convertdatetoisostring) · [`convertDateToMillis`](#convertdatetomillis) · [`convertDateToUnixSeconds`](#convertdatetounixseconds) · [`convertIsoStringToDate`](#convertisostringtodate) · [`convertIsoStringToMillis`](#convertisostringtomillis) · [`convertIsoStringToUnixSeconds`](#convertisostringtounixseconds) · [`convertMillisToDate`](#convertmillistodate) · [`convertMillisToIsoString`](#convertmillistoisostring) · [`convertMillisToUnixSeconds`](#convertmillistounixseconds) · [`convertUnixSecondsToDate`](#convertunixsecondstodate) · [`convertUnixSecondsToIsoString`](#convertunixsecondstoisostring) · [`convertUnixSecondsToMillis`](#convertunixsecondstomillis) · [`createDateFromComponents`](#createdatefromcomponents) · [`extractDateFromIsoString`](#extractdatefromisostring) · [`extractTimeFromIsoString`](#extracttimefromisostring) · [`formatDateToDateTimeLocal`](#formatdatetodatetimelocal) · [`formatDateToIsoDate`](#formatdatetoisodate) · [`formatDateToReadableDate`](#formatdatetoreadabledate) · [`formatDateToReadableDateTime`](#formatdatetoreadabledatetime) · [`formatDateToRelative`](#formatdatetorelative) · [`formatDateToRelativeShort`](#formatdatetorelativeshort) · [`formatDateToShortDate`](#formatdatetoshortdate) · [`formatIsoToOrdinalDate`](#formatisotoordinaldate) · [`formatIsoToReadableDate`](#formatisotoreadabledate) · [`formatIsoToReadableDateTime`](#formatisotoreadabledatetime) · [`formatIsoToRelative`](#formatisotorelative) · [`formatIsoToRelativeShort`](#formatisotorelativeshort) · [`formatIsoToShortDate`](#formatisotoshortdate) · [`formatMillisToIsoDate`](#formatmillistoisodate) · [`formatMillisToReadableDate`](#formatmillistoreadabledate) · [`formatMillisToReadableDateTime`](#formatmillistoreadabledatetime) · [`formatMillisToRelative`](#formatmillistorelative) · [`formatMillisToRelativeShort`](#formatmillistorelativeshort) · [`formatMillisToShortDate`](#formatmillistoshortdate) · [`getCurrentDate`](#getcurrentdate) · [`getCurrentIsoString`](#getcurrentisostring) · [`getCurrentMillis`](#getcurrentmillis) · [`getCurrentUnixSeconds`](#getcurrentunixseconds) · [`getCurrentYear`](#getcurrentyear) · [`getDaysBetweenDates`](#getdaysbetweendates) · [`getDaysBetweenIsoDates`](#getdaysbetweenisodates) · [`getEndOfDay`](#getendofday) · [`getEndOfDayMillis`](#getendofdaymillis) · [`getEndOfMonth`](#getendofmonth) · [`getEndOfMonthMillis`](#getendofmonthmillis) · [`getEndOfTodayMillis`](#getendoftodaymillis) · [`getMillisDifference`](#getmillisdifference) · [`getNextWeekdayDate`](#getnextweekdaydate) · [`getStartOfDay`](#getstartofday) · [`getStartOfDayMillis`](#getstartofdaymillis) · [`getStartOfMonth`](#getstartofmonth) · [`getStartOfMonthMillis`](#getstartofmonthmillis) · [`getStartOfTodayMillis`](#getstartoftodaymillis) · [`getTimeZoneOffsetInMinutes`](#gettimezoneoffsetinminutes) · [`getTodayIsoDate`](#gettodayisodate) · [`isDateInFuture`](#isdateinfuture) · [`isDateInPast`](#isdateinpast) · [`isDateToday`](#isdatetoday) · [`isIsoDateAfter`](#isisodateafter) · [`isIsoDateBefore`](#isisodatebefore) · [`isIsoDateInFuture`](#isisodateinfuture) · [`isIsoDateInPast`](#isisodateinpast) · [`isIsoDateToday`](#isisodatetoday) · [`isMillisInFuture`](#ismillisinfuture) · [`isMillisInPast`](#ismillisinpast) · [`isMillisToday`](#ismillistoday) · [`isUnixSecondsInFuture`](#isunixsecondsinfuture) · [`isUnixSecondsInPast`](#isunixsecondsinpast) · [`isUnixSecondsToday`](#isunixsecondstoday) · [`isValidDate`](#isvaliddate) · [`isValidIsoDate`](#isvalidisodate) · [`isValidIsoDateTime`](#isvalidisodatetime) · [`isValidMillis`](#isvalidmillis) · [`isValidUnixSeconds`](#isvalidunixseconds) · [`parseDateTimeLocal`](#parsedatetimelocal) · [`subtractDaysFromDate`](#subtractdaysfromdate) · [`subtractDaysFromIsoDate`](#subtractdaysfromisodate) · [`subtractDaysFromMillis`](#subtractdaysfrommillis) · [`subtractHoursFromDate`](#subtracthoursfromdate) · [`subtractHoursFromIsoDate`](#subtracthoursfromisodate) · [`subtractHoursFromMillis`](#subtracthoursfrommillis) · [`subtractMinutesFromDate`](#subtractminutesfromdate) · [`subtractMinutesFromIsoDate`](#subtractminutesfromisodate) · [`subtractMinutesFromMillis`](#subtractminutesfrommillis) · [`subtractMonthsFromDate`](#subtractmonthsfromdate) · [`subtractMonthsFromIsoDate`](#subtractmonthsfromisodate) · [`subtractMonthsFromMillis`](#subtractmonthsfrommillis) · [`subtractYearsFromDate`](#subtractyearsfromdate) · [`subtractYearsFromIsoDate`](#subtractyearsfromisodate) · [`subtractYearsFromMillis`](#subtractyearsfrommillis)
+[`addDaysToDate`](#adddaystodate) · [`addDaysToIsoDate`](#adddaystoisodate) · [`addDaysToMillis`](#adddaystomillis) · [`addHoursToDate`](#addhourstodate) · [`addHoursToIsoDate`](#addhourstoisodate) · [`addHoursToMillis`](#addhourstomillis) · [`addMinutesToDate`](#addminutestodate) · [`addMinutesToIsoDate`](#addminutestoisodate) · [`addMinutesToMillis`](#addminutestomillis) · [`addMonthsToDate`](#addmonthstodate) · [`addMonthsToIsoDate`](#addmonthstoisodate) · [`addMonthsToMillis`](#addmonthstomillis) · [`addYearsToDate`](#addyearstodate) · [`addYearsToIsoDate`](#addyearstoisodate) · [`addYearsToMillis`](#addyearstomillis) · [`compareDates`](#comparedates) · [`compareIsoDates`](#compareisodates) · [`convertDateToIsoString`](#convertdatetoisostring) · [`convertDateToMillis`](#convertdatetomillis) · [`convertDateToUnixSeconds`](#convertdatetounixseconds) · [`convertIsoStringToDate`](#convertisostringtodate) · [`convertIsoStringToMillis`](#convertisostringtomillis) · [`convertIsoStringToUnixSeconds`](#convertisostringtounixseconds) · [`convertMillisToDate`](#convertmillistodate) · [`convertMillisToIsoString`](#convertmillistoisostring) · [`convertMillisToUnixSeconds`](#convertmillistounixseconds) · [`convertUnixSecondsToDate`](#convertunixsecondstodate) · [`convertUnixSecondsToIsoString`](#convertunixsecondstoisostring) · [`convertUnixSecondsToMillis`](#convertunixsecondstomillis) · [`createDateFromComponents`](#createdatefromcomponents) · [`extractDateFromIsoString`](#extractdatefromisostring) · [`extractTimeFromIsoString`](#extracttimefromisostring) · [`formatDateToDateTimeLocal`](#formatdatetodatetimelocal) · [`formatDateToIsoDate`](#formatdatetoisodate) · [`formatDateToReadableDate`](#formatdatetoreadabledate) · [`formatDateToReadableDateTime`](#formatdatetoreadabledatetime) · [`formatDateToRelative`](#formatdatetorelative) · [`formatDateToRelativeShort`](#formatdatetorelativeshort) · [`formatDateToShortDate`](#formatdatetoshortdate) · [`formatIsoToOrdinalDate`](#formatisotoordinaldate) · [`formatIsoToReadableDate`](#formatisotoreadabledate) · [`formatIsoToReadableDateTime`](#formatisotoreadabledatetime) · [`formatIsoToRelative`](#formatisotorelative) · [`formatIsoToRelativeShort`](#formatisotorelativeshort) · [`formatIsoToShortDate`](#formatisotoshortdate) · [`formatMillisToIsoDate`](#formatmillistoisodate) · [`formatMillisToReadableDate`](#formatmillistoreadabledate) · [`formatMillisToReadableDateTime`](#formatmillistoreadabledatetime) · [`formatMillisToRelative`](#formatmillistorelative) · [`formatMillisToRelativeShort`](#formatmillistorelativeshort) · [`formatMillisToShortDate`](#formatmillistoshortdate) · [`getCurrentDate`](#getcurrentdate) · [`getCurrentIsoString`](#getcurrentisostring) · [`getCurrentMillis`](#getcurrentmillis) · [`getCurrentUnixSeconds`](#getcurrentunixseconds) · [`getCurrentYear`](#getcurrentyear) · [`getDaysBetweenDates`](#getdaysbetweendates) · [`getDaysBetweenIsoDates`](#getdaysbetweenisodates) · [`getEndOfDay`](#getendofday) · [`getEndOfDayMillis`](#getendofdaymillis) · [`getEndOfMonth`](#getendofmonth) · [`getEndOfMonthMillis`](#getendofmonthmillis) · [`getEndOfTodayMillis`](#getendoftodaymillis) · [`getMillisDifference`](#getmillisdifference) · [`getMillisSinceDate`](#getmillissincedate) · [`getMillisSinceIsoDate`](#getmillissinceisodate) · [`getMillisSinceMillis`](#getmillissincemillis) · [`getMillisUntilDate`](#getmillisuntildate) · [`getMillisUntilIsoDate`](#getmillisuntilisodate) · [`getMillisUntilMillis`](#getmillisuntilmillis) · [`getNextWeekdayDate`](#getnextweekdaydate) · [`getSecondsSinceDate`](#getsecondssincedate) · [`getSecondsSinceIsoDate`](#getsecondssinceisodate) · [`getSecondsSinceMillis`](#getsecondssincemillis) · [`getSecondsUntilDate`](#getsecondsuntildate) · [`getSecondsUntilIsoDate`](#getsecondsuntilisodate) · [`getSecondsUntilMillis`](#getsecondsuntilmillis) · [`getStartOfDay`](#getstartofday) · [`getStartOfDayMillis`](#getstartofdaymillis) · [`getStartOfMonth`](#getstartofmonth) · [`getStartOfMonthMillis`](#getstartofmonthmillis) · [`getStartOfTodayMillis`](#getstartoftodaymillis) · [`getTimeZoneOffsetInMinutes`](#gettimezoneoffsetinminutes) · [`getTodayIsoDate`](#gettodayisodate) · [`isDateInFuture`](#isdateinfuture) · [`isDateInPast`](#isdateinpast) · [`isDateToday`](#isdatetoday) · [`isIsoDateAfter`](#isisodateafter) · [`isIsoDateBefore`](#isisodatebefore) · [`isIsoDateInFuture`](#isisodateinfuture) · [`isIsoDateInPast`](#isisodateinpast) · [`isIsoDateToday`](#isisodatetoday) · [`isMillisInFuture`](#ismillisinfuture) · [`isMillisInPast`](#ismillisinpast) · [`isMillisToday`](#ismillistoday) · [`isUnixSecondsInFuture`](#isunixsecondsinfuture) · [`isUnixSecondsInPast`](#isunixsecondsinpast) · [`isUnixSecondsToday`](#isunixsecondstoday) · [`isValidDate`](#isvaliddate) · [`isValidIsoDate`](#isvalidisodate) · [`isValidIsoDateTime`](#isvalidisodatetime) · [`isValidMillis`](#isvalidmillis) · [`isValidUnixSeconds`](#isvalidunixseconds) · [`parseDateTimeLocal`](#parsedatetimelocal) · [`subtractDaysFromDate`](#subtractdaysfromdate) · [`subtractDaysFromIsoDate`](#subtractdaysfromisodate) · [`subtractDaysFromMillis`](#subtractdaysfrommillis) · [`subtractHoursFromDate`](#subtracthoursfromdate) · [`subtractHoursFromIsoDate`](#subtracthoursfromisodate) · [`subtractHoursFromMillis`](#subtracthoursfrommillis) · [`subtractMinutesFromDate`](#subtractminutesfromdate) · [`subtractMinutesFromIsoDate`](#subtractminutesfromisodate) · [`subtractMinutesFromMillis`](#subtractminutesfrommillis) · [`subtractMonthsFromDate`](#subtractmonthsfromdate) · [`subtractMonthsFromIsoDate`](#subtractmonthsfromisodate) · [`subtractMonthsFromMillis`](#subtractmonthsfrommillis) · [`subtractYearsFromDate`](#subtractyearsfromdate) · [`subtractYearsFromIsoDate`](#subtractyearsfromisodate) · [`subtractYearsFromMillis`](#subtractyearsfrommillis)
 
 ### `addDaysToDate`
 
@@ -1111,6 +1112,90 @@ Example:
 getMillisDifference(1705276800000, 1705708800000, { unit: "days" }); // 5
 ```
 
+### `getMillisSinceDate`
+
+Milliseconds from a date until now, or 0 while it is still ahead. `NaN` for an Invalid Date or `null`.
+
+```ts
+getMillisSinceDate(date: Date | null | undefined): number
+```
+
+Example:
+
+```ts
+getMillisSinceDate(new Date(Date.now() - 90_000)); // 90000
+```
+
+### `getMillisSinceIsoDate`
+
+Milliseconds from an ISO string until now, or 0 while it is still ahead. A bare YYYY-MM-DD means local midnight. `NaN` for a string that isn't ISO or `null`.
+
+```ts
+getMillisSinceIsoDate(isoString: string | null | undefined): number
+```
+
+Example:
+
+```ts
+getMillisSinceIsoDate(new Date(Date.now() - 90_000).toISOString()); // 90000
+```
+
+### `getMillisSinceMillis`
+
+Milliseconds from a millis timestamp until now, or 0 while it is still ahead. `NaN` for `null`, `NaN` or millis beyond a Date's range.
+
+```ts
+getMillisSinceMillis(millis: number | null | undefined): number
+```
+
+Example:
+
+```ts
+getMillisSinceMillis(Date.now() - 90_000); // 90000
+```
+
+### `getMillisUntilDate`
+
+Milliseconds from now until a date, or 0 once it has passed. `NaN` for an Invalid Date or `null`.
+
+```ts
+getMillisUntilDate(date: Date | null | undefined): number
+```
+
+Example:
+
+```ts
+getMillisUntilDate(new Date(Date.now() + 90_000)); // 90000
+```
+
+### `getMillisUntilIsoDate`
+
+Milliseconds from now until an ISO string, or 0 once it has passed. A bare YYYY-MM-DD means local midnight. `NaN` for a string that isn't ISO or `null`.
+
+```ts
+getMillisUntilIsoDate(isoString: string | null | undefined): number
+```
+
+Example:
+
+```ts
+getMillisUntilIsoDate(new Date(Date.now() + 90_000).toISOString()); // 90000
+```
+
+### `getMillisUntilMillis`
+
+Milliseconds from now until a millis timestamp, or 0 once it has passed. `NaN` for `null`, `NaN` or millis beyond a Date's range.
+
+```ts
+getMillisUntilMillis(millis: number | null | undefined): number
+```
+
+Example:
+
+```ts
+getMillisUntilMillis(Date.now() + 90_000); // 90000
+```
+
 ### `getNextWeekdayDate`
 
 The next date falling on a weekday (0 = Sunday … 6 = Saturday), on or after `from` (now by default), keeping `from`'s time of day. Pass 5 for the coming Friday. Invalid Date for a weekday that isn't a whole number from 0 to 6, or a `null` or invalid `from`.
@@ -1123,6 +1208,90 @@ Example:
 
 ```ts
 getNextWeekdayDate(5, new Date(2024, 0, 15)).toDateString(); // "Fri Jan 19 2024"
+```
+
+### `getSecondsSinceDate`
+
+Whole seconds from a date until now, or 0 while it is still ahead. Rounds down, so a second counts only once it is complete. `NaN` for an Invalid Date or `null`.
+
+```ts
+getSecondsSinceDate(date: Date | null | undefined): number
+```
+
+Example:
+
+```ts
+getSecondsSinceDate(new Date(Date.now() - 90_000)); // 90
+```
+
+### `getSecondsSinceIsoDate`
+
+Whole seconds from an ISO string until now, or 0 while it is still ahead. Rounds down, so a second counts only once it is complete. A bare YYYY-MM-DD means local midnight. `NaN` for a string that isn't ISO or `null`.
+
+```ts
+getSecondsSinceIsoDate(isoString: string | null | undefined): number
+```
+
+Example:
+
+```ts
+getSecondsSinceIsoDate(new Date(Date.now() - 90_000).toISOString()); // 90
+```
+
+### `getSecondsSinceMillis`
+
+Whole seconds from a millis timestamp until now, or 0 while it is still ahead. Rounds down, so a second counts only once it is complete. `NaN` for `null`, `NaN` or millis beyond a Date's range.
+
+```ts
+getSecondsSinceMillis(millis: number | null | undefined): number
+```
+
+Example:
+
+```ts
+getSecondsSinceMillis(Date.now() - 90_000); // 90
+```
+
+### `getSecondsUntilDate`
+
+Whole seconds from now until a date, or 0 once it has passed. Rounds up, so it reaches 0 only when the moment arrives. `NaN` for an Invalid Date or `null`.
+
+```ts
+getSecondsUntilDate(date: Date | null | undefined): number
+```
+
+Example:
+
+```ts
+getSecondsUntilDate(new Date(Date.now() + 90_000)); // 90
+```
+
+### `getSecondsUntilIsoDate`
+
+Whole seconds from now until an ISO string, or 0 once it has passed. Rounds up, so it reaches 0 only when the moment arrives. A bare YYYY-MM-DD means local midnight. `NaN` for a string that isn't ISO or `null`.
+
+```ts
+getSecondsUntilIsoDate(isoString: string | null | undefined): number
+```
+
+Example:
+
+```ts
+getSecondsUntilIsoDate(new Date(Date.now() + 90_000).toISOString()); // 90
+```
+
+### `getSecondsUntilMillis`
+
+Whole seconds from now until a millis timestamp, or 0 once it has passed. Rounds up, so it reaches 0 only when the moment arrives. `NaN` for `null`, `NaN` or millis beyond a Date's range.
+
+```ts
+getSecondsUntilMillis(millis: number | null | undefined): number
+```
+
+Example:
+
+```ts
+getSecondsUntilMillis(Date.now() + 90_000); // 90
 ```
 
 ### `getStartOfDay`

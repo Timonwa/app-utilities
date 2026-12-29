@@ -147,7 +147,19 @@ export {
   type GetMillisDifferenceOptions,
   getMillisDifference,
 } from "./get-millis-difference.js";
+export { getMillisSinceDate } from "./get-millis-since-date.js";
+export { getMillisSinceIsoDate } from "./get-millis-since-iso-date.js";
+export { getMillisSinceMillis } from "./get-millis-since-millis.js";
+export { getMillisUntilDate } from "./get-millis-until-date.js";
+export { getMillisUntilIsoDate } from "./get-millis-until-iso-date.js";
+export { getMillisUntilMillis } from "./get-millis-until-millis.js";
 export { getNextWeekdayDate } from "./get-next-weekday-date.js";
+export { getSecondsSinceDate } from "./get-seconds-since-date.js";
+export { getSecondsSinceIsoDate } from "./get-seconds-since-iso-date.js";
+export { getSecondsSinceMillis } from "./get-seconds-since-millis.js";
+export { getSecondsUntilDate } from "./get-seconds-until-date.js";
+export { getSecondsUntilIsoDate } from "./get-seconds-until-iso-date.js";
+export { getSecondsUntilMillis } from "./get-seconds-until-millis.js";
 export { getStartOfDay } from "./get-start-of-day.js";
 export {
   type GetStartOfDayMillisOptions,

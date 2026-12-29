@@ -62,7 +62,8 @@ const amount = parseCurrencyString(input); // number | null — "free" is not 0`
     usage: `formatDateToRelative(post.createdAt, { locale: "en" }); // "2 hours ago"
 const due = addMonthsToDate(new Date(), 1); // clamps: Jan 31 + 1mo = Feb 28/29
 getTodayIsoDate({ timeZone: "Africa/Lagos" }); // that zone's calendar date, never UTC-shifted
-const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" }); // Date | null`,
+const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" }); // Date | null
+const maxAge = getSecondsUntilIsoDate(session.expiresAt); // for a cookie; 0 once it has expired`,
   },
   error: {
     summary: "Turn an unknown error of any shape into a message, status code or retry delay you can show or act on.",
