@@ -1648,6 +1648,30 @@ subtractYearsFromMillis(Date.UTC(2024, 1, 29, 12), 1, { timeZone: "UTC" }); // 1
 
 ## Constants
 
+### `DAYS_PER_WEEK`
+
+Days in one week.
+
+```ts
+const DAYS_PER_WEEK: 7;
+```
+
+### `HOURS_PER_DAY`
+
+Hours in one day.
+
+```ts
+const HOURS_PER_DAY: 24;
+```
+
+### `HOURS_PER_WEEK`
+
+Hours in one week.
+
+```ts
+const HOURS_PER_WEEK: number;
+```
+
 ### `MILLIS_PER_DAY`
 
 Milliseconds in one day.
@@ -1686,6 +1710,70 @@ Milliseconds in one week.
 
 ```ts
 const MILLIS_PER_WEEK: number;
+```
+
+### `MINUTES_PER_DAY`
+
+Minutes in one day.
+
+```ts
+const MINUTES_PER_DAY: number;
+```
+
+### `MINUTES_PER_HOUR`
+
+Minutes in one hour.
+
+```ts
+const MINUTES_PER_HOUR: 60;
+```
+
+### `MINUTES_PER_WEEK`
+
+Minutes in one week.
+
+```ts
+const MINUTES_PER_WEEK: number;
+```
+
+### `MONTHS_PER_YEAR`
+
+Months in one year.
+
+```ts
+const MONTHS_PER_YEAR: 12;
+```
+
+### `SECONDS_PER_DAY`
+
+Seconds in one day.
+
+```ts
+const SECONDS_PER_DAY: number;
+```
+
+### `SECONDS_PER_HOUR`
+
+Seconds in one hour.
+
+```ts
+const SECONDS_PER_HOUR: number;
+```
+
+### `SECONDS_PER_MINUTE`
+
+Seconds in one minute.
+
+```ts
+const SECONDS_PER_MINUTE: 60;
+```
+
+### `SECONDS_PER_WEEK`
+
+Seconds in one week.
+
+```ts
+const SECONDS_PER_WEEK: number;
 ```
 
 ## Types

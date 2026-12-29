@@ -37,6 +37,7 @@ export {
   type CreateDateFromComponentsOptions,
   createDateFromComponents,
 } from "./create-date-from-components.js";
+export { DAYS_PER_WEEK } from "./days-constants.js";
 export { extractDateFromIsoString } from "./extract-date-from-iso-string.js";
 export { extractTimeFromIsoString } from "./extract-time-from-iso-string.js";
 export {
@@ -156,6 +157,7 @@ export {
 } from "./get-start-of-today-millis.js";
 export { getTimeZoneOffsetInMinutes } from "./get-time-zone-offset-in-minutes.js";
 export { type GetTodayIsoDateOptions, getTodayIsoDate } from "./get-today-iso-date.js";
+export { HOURS_PER_DAY, HOURS_PER_WEEK } from "./hours-constants.js";
 export { isDateInFuture } from "./is-date-in-future.js";
 export { isDateInPast } from "./is-date-in-past.js";
 export { type IsDateTodayOptions, isDateToday } from "./is-date-today.js";
@@ -179,9 +181,21 @@ export {
   MILLIS_PER_WEEK,
 } from "./millis-constants.js";
 export {
+  MINUTES_PER_DAY,
+  MINUTES_PER_HOUR,
+  MINUTES_PER_WEEK,
+} from "./minutes-constants.js";
+export { MONTHS_PER_YEAR } from "./months-constants.js";
+export {
   type ParseDateTimeLocalOptions,
   parseDateTimeLocal,
 } from "./parse-date-time-local.js";
+export {
+  SECONDS_PER_DAY,
+  SECONDS_PER_HOUR,
+  SECONDS_PER_MINUTE,
+  SECONDS_PER_WEEK,
+} from "./seconds-constants.js";
 export { subtractDaysFromDate } from "./subtract-days-from-date.js";
 export {
   type SubtractDaysFromIsoDateOptions,
