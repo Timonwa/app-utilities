@@ -66,10 +66,11 @@ const startsAt = parseDateTimeLocal(form.startsAt, { timeZone: "Africa/Lagos" })
 const maxAge = getSecondsUntilIsoDate(session.expiresAt); // for a cookie; 0 once it has expired`,
   },
   error: {
-    summary: "Turn an unknown error of any shape into a message, status code or retry delay you can show or act on.",
+    summary: "Turn an unknown error of any shape into a message, error code, status code or retry delay you can show or act on.",
     usage: `catch (error) {
   toast.error(formatError(error, { messageForCode: (c) => AUTH_MESSAGES[c] }));
   if (hasErrorStatusCode(error, 429)) await waitForMillis((getErrorRetryAfterSeconds(error) ?? 1) * 1000);
+  if (hasErrorCode(error, "auth/user-disabled")) await signOut();
 }`,
   },
   firestore: {

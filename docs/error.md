@@ -2,7 +2,7 @@
 
 [← All modules](README.md)
 
-Turn an unknown error of any shape into a message, status code or retry delay you can show or act on. Import from `@timonwa/app-utilities`.
+Turn an unknown error of any shape into a message, error code, status code or retry delay you can show or act on. Import from `@timonwa/app-utilities`.
 
 A typical use:
 
@@ -10,12 +10,13 @@ A typical use:
 catch (error) {
   toast.error(formatError(error, { messageForCode: (c) => AUTH_MESSAGES[c] }));
   if (hasErrorStatusCode(error, 429)) await waitForMillis((getErrorRetryAfterSeconds(error) ?? 1) * 1000);
+  if (hasErrorCode(error, "auth/user-disabled")) await signOut();
 }
 ```
 
 ## Functions
 
-[`formatAuthError`](#formatautherror) · [`formatError`](#formaterror) · [`getErrorMessage`](#geterrormessage) · [`getErrorRetryAfterSeconds`](#geterrorretryafterseconds) · [`getErrorStatusCode`](#geterrorstatuscode) · [`hasErrorStatusCode`](#haserrorstatuscode) · [`isError`](#iserror) · [`isFetchNetworkError`](#isfetchnetworkerror) · [`isHttpError`](#ishttperror) · [`isMaintenanceError`](#ismaintenanceerror)
+[`formatAuthError`](#formatautherror) · [`formatError`](#formaterror) · [`getErrorCode`](#geterrorcode) · [`getErrorMessage`](#geterrormessage) · [`getErrorRetryAfterSeconds`](#geterrorretryafterseconds) · [`getErrorStatusCode`](#geterrorstatuscode) · [`hasErrorCode`](#haserrorcode) · [`hasErrorStatusCode`](#haserrorstatuscode) · [`isError`](#iserror) · [`isFetchNetworkError`](#isfetchnetworkerror) · [`isHttpError`](#ishttperror) · [`isMaintenanceError`](#ismaintenanceerror)
 
 ### `formatAuthError`
 
@@ -62,6 +63,20 @@ formatError(
       code === "auth/wrong-password" ? "Incorrect password" : undefined,
   },
 ); // "Incorrect password"
+```
+
+### `getErrorCode`
+
+Reads the `code` an error carries: a string such as Firebase's `"auth/user-not-found"`, Node's `"ENOENT"` or axios's `"ERR_NETWORK"`, or a whole number such as gRPC's 6. `undefined` for a blank or missing code, and it never throws. Only the error's own code counts; for a wrapped error, such as Node's "fetch failed", pass `error.cause`.
+
+```ts
+getErrorCode(error: unknown): string | number | undefined
+```
+
+Example:
+
+```ts
+getErrorCode({ code: "auth/user-not-found" }); // "auth/user-not-found"
 ```
 
 ### `getErrorMessage`
@@ -113,6 +128,20 @@ Example:
 
 ```ts
 getErrorStatusCode({ status: 400, response: { status: 404 } }); // 404
+```
+
+### `hasErrorCode`
+
+Checks whether an error carries a specific `code`, read as `getErrorCode` does; never throws. The match is exact, so `6` and `"6"` are different codes.
+
+```ts
+hasErrorCode(error: unknown, code: string | number): boolean
+```
+
+Example:
+
+```ts
+hasErrorCode({ code: "ENOENT" }, "ENOENT"); // true
 ```
 
 ### `hasErrorStatusCode`
